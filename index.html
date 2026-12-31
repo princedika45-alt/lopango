@@ -5,52 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Kolo Lopango — Chaque loyer compte</title>
 <!-- ============================================================
-     KOLO LOPANGO V2.3 — PWA installable + localStorage + États des lieux
+     KOLO LOPANGO V2.5 — IndexedDB + PWA + QR + PDF + Recherche + Logo PNG
      ============================================================ -->
-<!-- === PWA === -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#B89452">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kolo">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" type="image/svg+xml" href="./icon.svg">
-<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 
 <script>
-/* Logo vectoriel doré fidélisé (badge KOLO LOPANGO) encodé en Base64 */
+/* Fallback logo vectoriel (utilisé seulement si logo.png absent) */
 const KL_LOGO_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">' +
   '<defs>' +
   '<linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">' +
-  '<stop offset="0%" stop-color="#F2DCAA"/>' +
-  '<stop offset="50%" stop-color="#B89452"/>' +
-  '<stop offset="100%" stop-color="#7A5C26"/>' +
+  '<stop offset="0%" stop-color="#F2DCAA"/><stop offset="50%" stop-color="#B89452"/><stop offset="100%" stop-color="#7A5C26"/>' +
   '</linearGradient>' +
   '<linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">' +
-  '<stop offset="0%" stop-color="#FFF0C7"/>' +
-  '<stop offset="55%" stop-color="#C8A258"/>' +
-  '<stop offset="100%" stop-color="#785822"/>' +
+  '<stop offset="0%" stop-color="#FFF0C7"/><stop offset="55%" stop-color="#C8A258"/><stop offset="100%" stop-color="#785822"/>' +
   '</linearGradient>' +
   '</defs>' +
   '<circle cx="100" cy="100" r="96" fill="#1A1917" stroke="url(#g1)" stroke-width="3"/>' +
-  '<path d="M 28 134 A 82 82 0 1 1 174 72" fill="none" stroke="url(#g1)" stroke-width="7" stroke-linecap="round"/>' +
-  '<path d="M 181 96 A 82 82 0 0 1 172 134" fill="none" stroke="url(#g1)" stroke-width="7" stroke-linecap="round"/>' +
-  '<path d="M 50 171 A 82 82 0 0 0 150 171" fill="none" stroke="url(#g1)" stroke-width="6" stroke-linecap="round"/>' +
   '<path d="M 42 78 L 100 32 L 140 68" fill="none" stroke="url(#g1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>' +
-  '<path d="M 124 54 V 40 H 134 V 62" fill="url(#g1)"/>' +
-  '<path d="M 56 68 V 92" stroke="url(#g1)" stroke-width="8" stroke-linecap="round"/>' +
-  '<rect x="88" y="55" width="10" height="10" fill="url(#g1)"/>' +
-  '<rect x="102" y="55" width="10" height="10" fill="url(#g1)"/>' +
-  '<rect x="88" y="69" width="10" height="10" fill="url(#g1)"/>' +
-  '<rect x="102" y="69" width="10" height="10" fill="url(#g1)"/>' +
   '<path d="M 38 112 L 86 84 L 104 97 L 166 56" fill="none" stroke="url(#g2)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
-  '<polygon points="178,48 148,53 163,75" fill="url(#g2)"/>' +
-  '<text x="100" y="132" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="25" letter-spacing="2" fill="url(#g2)">KOLO</text>' +
-  '<text x="100" y="158" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="25" letter-spacing="1.5" fill="url(#g2)">LOPANGO</text>' +
-  '<path d="M 42 167 Q 100 159 158 167" fill="none" stroke="url(#g1)" stroke-width="2.5" stroke-linecap="round"/>' +
+  '<text x="100" y="140" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="28" fill="url(#g2)">KOLO</text>' +
+  '<text x="100" y="170" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="24" fill="url(#g2)">LOPANGO</text>' +
   '</svg>';
 const KL_LOGO_BASE64 = 'data:image/svg+xml;base64,' + btoa(KL_LOGO_SVG);
 </script>
+
 <style>
 :root{
   --beige:#EDE3D3; --creme:#FAF7F2; --anthracite:#202020; --noir:#111111; --or:#B89452;
@@ -106,7 +91,7 @@ input[readonly],textarea[readonly]{background:#F7F2E8;color:#4B4236}
 
 .topbar{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,#161616,var(--noir));color:var(--beige);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:2px solid var(--or)}
 .brand{display:flex;gap:10px;align-items:center}
-.brand img{width:46px;height:46px;object-fit:contain;flex:none}
+.brand img{width:46px;height:46px;object-fit:contain;flex:none;border-radius:8px}
 .brand strong{font-family:Georgia,serif;color:var(--or-clair);letter-spacing:1.5px;font-size:17px}
 .brand small{display:block;color:#cbbfa8;font-size:11px;font-style:italic}
 .top-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
@@ -179,7 +164,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 <!-- ÉCRAN D'ACTIVATION OFFICIELLE -->
 <div id="klActivation" class="overlay">
   <div class="card auth">
-    <div id="klActLogo" style="width:96px;height:96px;margin:0 auto"></div>
+    <div id="klActLogo" style="width:110px;height:110px;margin:0 auto"></div>
     <h1 style="margin:8px 0 0;color:var(--anthracite)">KOLO LOPANGO</h1>
     <p class="slogan">« Kolo Lopango — chaque loyer compte. »</p>
     <div><span class="badge warn" id="klActState">Non activée</span></div>
@@ -212,7 +197,9 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
   <div class="top-actions">
     <span class="badge warn" id="klLicBadge">Non activée</span>
     <button type="button" class="tbtn" id="btnInstall" style="display:none" onclick="KL.installApp()">⬇ Installer</button>
-    <span class="badge" id="klStorageBadge" style="display:none;font-size:10px">0 Ko</span>
+    <span class="badge" id="klStorageBadge" style="display:none;font-size:10px">0 Mo</span>
+    <button type="button" class="tbtn" onclick="KL.ouvrirRecherche()"> Recherche</button>
+    <button type="button" class="tbtn" onclick="KL.ouvrirVerifQR()"> Vérifier reçu</button>
     <button type="button" class="tbtn" id="btnSons" onclick="KL.sonsToggle()">Sons : ON</button>
     <button type="button" class="tbtn" onclick="KL.ouvrirLicences()">Licences</button>
     <button type="button" class="tbtn" onclick="KL.ouvrirParite()"><span id="klPariteLbl">1$ = 2 800 FC</span></button>
@@ -253,7 +240,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 
   <div class="panel">
     <h3>Alertes automatiques du propriétaire</h3>
-    <p class="muted">Silence radio par défaut : le propriétaire n'est alerté qu'en cas d'anomalie (loyer impayé &gt; 7 jours, arriéré &gt; 30 jours, billet USD usé ou déchiré reçu, déduction travaux sans justificatif, bail échéant dans 30 jours).</p>
+    <p class="muted">Silence radio par défaut : le propriétaire n'est alerté qu'en cas d'anomalie (loyer impayé &gt; 7 jours, arriéré &gt; 30 jours, billet USD usé ou déchiré reçu, déduction travaux sans justificatif, bail échéant dans 30 jours, état des lieux manquant).</p>
     <div id="klAlertes"><div class="alert ok">[OK] Silence radio : aucune anomalie détectée. Le propriétaire n'est pas dérangé.</div></div>
   </div>
 
@@ -561,7 +548,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
     <h3>Règles de gestion</h3>
     <div class="alert warn">Un <b>état des lieux d'entrée</b> est indispensable dès la signature du bail : il fixe l'état de référence des lieux.</div>
     <div class="alert warn">L'<b>état des lieux de sortie</b> permet de calculer les <b>retenues sur garantie</b> (frais de remise en état, dégradations) et de restituer le solde au locataire.</div>
-    <div class="alert ok">Les photos sont compressées (~50 Ko) et stockées en <b>localStorage</b>. Surveillez le compteur en haut à droite : au-delà de 80 % (4 Mo), exportez une sauvegarde et allégez les états des lieux anciens.</div>
+    <div class="alert ok">Les photos sont stockées dans <b>IndexedDB</b> (quota de plusieurs centaines de Mo sur Android). Le badge en haut à droite affiche l'espace réellement utilisé par l'application.</div>
   </div>
 </section>
 
@@ -581,7 +568,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 
   <div class="panel">
     <h3>Alertes automatiques du propriétaire</h3>
-    <p class="muted">Déclencheurs : loyer impayé &gt; 7 jours, arriéré &gt; 30 jours, billet USD usé/déchiré reçu, déduction travaux sans justificatif, bail échéant &lt; 30 jours, bail sans état des lieux.</p>
+    <p class="muted">Déclencheurs : loyer impayé &gt; 7 jours, arriéré &gt; 30 jours, billet USD usé/déchiré reçu, déduction travaux sans justificatif, bail échéant &lt; 30 jours, état des lieux manquant.</p>
     <div id="rapAlertes"></div>
     <div class="row no-print">
       <button type="button" class="btn ghost sm" onclick="KL.calcAlertes()">Recalculer maintenant</button>
@@ -606,11 +593,21 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 
   <div class="panel">
     <h3>Sauvegarde intégrale &amp; restauration [PIN]</h3>
-    <p class="muted">Exportez toutes vos données (parcelles, baux, cahiers, signatures, billets, états des lieux) pour changer d'appareil sans perte.</p>
+    <p class="muted">Exportez toutes vos données (parcelles, baux, cahiers, signatures, billets, états des lieux, photos) pour changer d'appareil sans perte.</p>
     <div class="row no-print">
       <button type="button" class="btn or sm" onclick="KL.backup()">Télécharger l'archive (.json)</button>
       <label class="btn ghost sm">Restaurer une sauvegarde<input type="file" id="klRestoreFile" accept=".json" hidden onchange="KL.restore(this)"></label>
     </div>
+  </div>
+
+  <div class="panel">
+    <h3>Logo &amp; icônes PNG de l'application</h3>
+    <p class="muted">Le logo affiché est <code>logo.png</code> (à placer à la racine du dépôt). Générez les icônes PWA <code>icon-192.png</code> et <code>icon-512.png</code> à partir de <code>logo.png</code>, puis envoyez-les sur GitHub.</p>
+    <div class="row no-print">
+      <button type="button" class="btn or sm" onclick="KL.exportIconsFromPNG()">Générer icon-192.png &amp; icon-512.png</button>
+      <button type="button" class="btn ghost sm" onclick="KL.exportLogoPNG(512,'logo-512.png')">Télécharger logo-512.png (depuis le SVG)</button>
+    </div>
+    <div class="alert ok">Fichiers attendus à la racine du dépôt : <code>logo.png</code>, <code>icon-192.png</code>, <code>icon-512.png</code>, <code>icon.svg</code>.</div>
   </div>
 
   <div class="panel">
@@ -962,7 +959,9 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
   <h3>Quittance de loyer</h3>
   <div id="quittanceContent" style="border:1px solid var(--ligne);border-radius:10px;background:#fff;padding:16px"></div>
   <div class="row" style="margin-top:10px">
-    <button type="button" class="btn or sm" onclick="KL.printQuittance()">Imprimer</button>
+    <button type="button" class="btn or sm" onclick="KL.pdfQuittance()">⬇ Télécharger PDF</button>
+    <button type="button" class="btn ghost sm" onclick="KL.verifQRQuittance()">Vérifier le QR</button>
+    <button type="button" class="btn ghost sm" onclick="KL.printQuittance()">Imprimer</button>
     <button type="button" class="btn ghost sm" onclick="KL.fermer('modQuittance')">Fermer</button>
   </div>
 </div></div>
@@ -1024,27 +1023,74 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
   </div>
 </div>
 
+<!-- ==================== MODALE RECHERCHE GLOBALE ==================== -->
+<div class="modal" id="modSearch" role="dialog" aria-modal="true">
+  <div class="card" style="max-width:980px">
+    <h3> Recherche globale</h3>
+    <div class="fld">
+      <input id="klSearchInput" placeholder="Nom, téléphone, bien, n° quittance, n° billet, montant..." oninput="KL.renderSearch()">
+    </div>
+    <div class="row" style="margin-bottom:8px">
+      <select id="klSearchType" onchange="KL.renderSearch()" style="width:auto">
+        <option value="all">Tout</option>
+        <option value="baux">Locataires / Baux</option>
+        <option value="paiements">Quittances / Paiements</option>
+        <option value="billets">Billets USD</option>
+        <option value="biens">Biens / Parcelles</option>
+        <option value="etatslieux">États des lieux</option>
+      </select>
+      <span class="muted" id="klSearchCount"></span>
+    </div>
+    <div id="klSearchResults" style="max-height:65vh;overflow:auto"></div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="btn ghost sm" onclick="KL.fermer('modSearch')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODALE VÉRIFICATION QR ==================== -->
+<div class="modal" id="modVerify" role="dialog" aria-modal="true">
+  <div class="card" style="max-width:760px">
+    <h3> Vérification d'un reçu (QR)</h3>
+    <p class="muted">Scannez le QR d'une quittance ou collez son contenu. Le système vérifie l'empreinte cryptographique et la présence dans le registre local.</p>
+    <div class="row no-print" style="margin-bottom:8px">
+      <label class="btn or sm">📷 Scanner avec la caméra
+        <input type="file" accept="image/*" capture="environment" hidden onchange="KL.scanQR(this)">
+      </label>
+    </div>
+    <div class="fld">
+      <label>Contenu du QR (ou saisir)</label>
+      <textarea id="klVerifyInput" rows="3" placeholder="KLQ1|Q-20261231-1|..."></textarea>
+    </div>
+    <div class="row">
+      <button type="button" class="btn or sm" onclick="KL.verifyQRText()">Vérifier</button>
+      <button type="button" class="btn ghost sm" onclick="KL.fermer('modVerify')">Fermer</button>
+    </div>
+    <div id="klVerifyResult"></div>
+  </div>
+</div>
+
 <div id="klPrintArea" class="print-only"></div>
 <div id="klToast" class="alert ok" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1200;display:none;max-width:90%;box-shadow:var(--shadow)"></div>
 
 <!-- ====== @@SUITE_PARTIE_4@@ ====== -->
 <!-- ============================================================
-     KOLO LOPANGO V2.3 — MOTEUR JS
+     KOLO LOPANGO V2.5 — MOTEUR JS
      ============================================================ -->
 <script>
 (()=>{
 'use strict';
 
-/* ================= BASE UTILITAIRES ================= */
+/* ================= BASE ================= */
 const $=id=>document.getElementById(id);
 const MOIS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 const moisLbl=n=>MOIS[(+n||0)-1]||('Mois '+(n||'?'));
 
-/* ================= CONFIGURATION ================= */
 const CONFIG={
-  storageKey:'KOLO_LOPANGO_V1_3',
-  storageKeyLegacy:'KOLO_LOPANGO_V1_2',
-  storageKeyLegacy1:'KOLO_LOPANGO_V1',
+  storageKey:'KOLO_LOPANGO_V1_5',
+  storageKeyLegacy:'KOLO_LOPANGO_V1_3',
+  storageKeyLegacy1:'KOLO_LOPANGO_V1_2',
+  storageKeyLegacy2:'KOLO_LOPANGO_V1',
   totpStepMs:120000,
   totpWindowSteps:1,
   saltChars:'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ',
@@ -1057,7 +1103,6 @@ const CONFIG={
   photoQuality:0.76,
   etatPhotoMaxSide:800,
   etatPhotoQuality:0.60,
-  storageLimit:5*1024*1024,
   lockTabs:{parcelles:1,baux:1,arrieres:1,etatslieux:1,rapports:1}
 };
 const PACKS={
@@ -1079,9 +1124,9 @@ function sha256Bytes(bytes){
   const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
   let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
   const l=bytes.length, bitLen=l*8, paddedLen=((l+9+63)>>6)<<6;
-  const msg=new Uint8Array(paddedLen); msg.set(bytes); msg[l]=0x80;
+  const msg=new Uint8Array(paddedLen);msg.set(bytes);msg[l]=0x80;
   const dv=new DataView(msg.buffer);
-  dv.setUint32(paddedLen-4,bitLen>>>0); dv.setUint32(paddedLen-8,Math.floor(bitLen/0x100000000));
+  dv.setUint32(paddedLen-4,bitLen>>>0);dv.setUint32(paddedLen-8,Math.floor(bitLen/0x100000000));
   const w=new Uint32Array(64);
   for(let i=0;i<paddedLen;i+=64){
     for(let j=0;j<16;j++)w[j]=dv.getUint32(i+j*4);
@@ -1143,11 +1188,9 @@ const curStep=()=>Math.floor(Date.now()/CONFIG.totpStepMs);
 function randomSalt3(){
   let out='';
   if(window.crypto&&window.crypto.getRandomValues){
-    const arr=new Uint32Array(3); window.crypto.getRandomValues(arr);
+    const arr=new Uint32Array(3);window.crypto.getRandomValues(arr);
     for(let i=0;i<3;i++)out+=CONFIG.saltChars[arr[i]%CONFIG.saltChars.length];
-  }else{
-    for(let i=0;i<3;i++)out+=CONFIG.saltChars[Math.floor(Math.random()*CONFIG.saltChars.length)];
-  }
+  }else for(let i=0;i<3;i++)out+=CONFIG.saltChars[Math.floor(Math.random()*CONFIG.saltChars.length)];
   return out;
 }
 const cleanSalt=v=>String(v||'').toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,3);
@@ -1179,7 +1222,48 @@ function parseLocalDate(s){if(!s)return new Date();const m=String(s).match(/^(\d
 const moisDebut=d=>{const x=parseLocalDate(d);return new Date(x.getFullYear(),x.getMonth(),1);};
 const moisEntre=(a,b)=>{const x=parseLocalDate(a),y=parseLocalDate(b);return (y.getFullYear()-x.getFullYear())*12+(y.getMonth()-x.getMonth());};
 
-/* ================= ÉTAT & PERSISTANCE localStorage ================= */
+/* ================= INDEXEDDB ================= */
+const DB={
+  _p:null,
+  open(){
+    if(this._p)return this._p;
+    this._p=new Promise((res,rej)=>{
+      const req=indexedDB.open('kolo_lopango_db',1);
+      req.onupgradeneeded=e=>{
+        const db=e.target.result;
+        if(!db.objectStoreNames.contains('kv'))db.createObjectStore('kv');
+      };
+      req.onsuccess=e=>res(e.target.result);
+      req.onerror=()=>rej(req.error);
+    });
+    return this._p;
+  },
+  async get(k){
+    try{
+      const db=await this.open();
+      return await new Promise((res,rej)=>{
+        const tx=db.transaction('kv','readonly');
+        const r=tx.objectStore('kv').get(k);
+        r.onsuccess=()=>res(r.result);
+        r.onerror=()=>rej(r.error);
+      });
+    }catch(e){return null;}
+  },
+  async set(k,v){
+    try{
+      const db=await this.open();
+      await new Promise((res,rej)=>{
+        const tx=db.transaction('kv','readwrite');
+        tx.objectStore('kv').put(v,k);
+        tx.oncomplete=()=>res();
+        tx.onerror=()=>rej(tx.error);
+      });
+      return true;
+    }catch(e){return false;}
+  }
+};
+
+/* ================= ÉTAT ================= */
 function defaultState(){
   return {
     lic:{code:'',pack:'',dateAct:'',active:false},
@@ -1192,24 +1276,35 @@ function defaultState(){
     parcelles:[],biens:[],baux:[],paiements:[],utilities:[],billets:[],arrieres:[],travaux:[],etatsLieux:[],journal:[],seq:1
   };
 }
-function save(){
-  try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(S));}
-  catch(e){toast('Stockage saturé ! Exportez une sauvegarde JSON et allégez les photos.','danger');}
-}
-function load(){
-  try{S=JSON.parse(localStorage.getItem(CONFIG.storageKey)||localStorage.getItem(CONFIG.storageKeyLegacy)||localStorage.getItem(CONFIG.storageKeyLegacy1));}catch(e){S=null;}
+function normalizeState(raw){
   const def=defaultState();
-  if(!S||typeof S!=='object'){S=def;return;}
-  S=Object.assign(def,S);
-  S.lic=Object.assign(def.lic,S.lic||{});
-  S.masterCfg=Object.assign(def.masterCfg,S.masterCfg||{});
-  if(!S.masterCfg.codeHash)S.masterCfg.codeHash=def.masterCfg.codeHash;
-  if(!S.masterCfg.aHash)S.masterCfg.aHash=def.masterCfg.aHash;
-  if(!S.masterCfg.q)S.masterCfg.q=def.masterCfg.q;
-  if(!S.masterCfg.totpSecret)S.masterCfg.totpSecret=def.masterCfg.totpSecret;
-  S.gerant=Object.assign(def.gerant,S.gerant||{});
-  S.bailleur=Object.assign(def.bailleur,S.bailleur||{});
-  ['parcelles','biens','baux','paiements','utilities','billets','arrieres','travaux','etatsLieux','journal','usedTokens'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[];});
+  if(!raw||typeof raw!=='object')return def;
+  const s=Object.assign(def,raw);
+  s.lic=Object.assign(def.lic,s.lic||{});
+  s.masterCfg=Object.assign(def.masterCfg,s.masterCfg||{});
+  if(!s.masterCfg.codeHash)s.masterCfg.codeHash=def.masterCfg.codeHash;
+  if(!s.masterCfg.aHash)s.masterCfg.aHash=def.masterCfg.aHash;
+  if(!s.masterCfg.q)s.masterCfg.q=def.masterCfg.q;
+  if(!s.masterCfg.totpSecret)s.masterCfg.totpSecret=def.masterCfg.totpSecret;
+  s.gerant=Object.assign(def.gerant,s.gerant||{});
+  s.bailleur=Object.assign(def.bailleur,s.bailleur||{});
+  ['parcelles','biens','baux','paiements','utilities','billets','arrieres','travaux','etatsLieux','journal','usedTokens'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[];});
+  return s;
+}
+function save(){
+  try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(S));}catch(e){}
+  DB.set('main',S);
+}
+async function loadAsync(){
+  let raw=null;
+  try{raw=await DB.get('main');}catch(e){}
+  if(!raw){
+    try{
+      const ls=localStorage.getItem(CONFIG.storageKey)||localStorage.getItem(CONFIG.storageKeyLegacy)||localStorage.getItem(CONFIG.storageKeyLegacy1)||localStorage.getItem(CONFIG.storageKeyLegacy2);
+      if(ls){raw=JSON.parse(ls);await DB.set('main',raw);console.log('[Kolo] Migration localStorage → IndexedDB');}
+    }catch(e){}
+  }
+  S=normalizeState(raw);
 }
 function rebuildIndexes(){
   idxParcelles=new Map(S.parcelles.map(p=>[p.id,p]));
@@ -1222,7 +1317,7 @@ const locNom=b=>b&&b.locataire?((b.locataire.nom||'')+' '+(b.locataire.postnom||
 const bailLbl=b=>locNom(b)+' — '+(bienOf(b).label||'?');
 const actifs=()=>S.baux.filter(b=>b.statut==='actif');
 
-/* ================= AUDIO & TOAST ================= */
+/* ================= AUDIO / TOAST ================= */
 function beep(f=880){
   if(!S.sons)return;
   try{
@@ -1237,8 +1332,6 @@ function toast(msg,type='ok'){
   beep(type==='ok'?880:320);
   clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',CONFIG.toastMs);
 }
-
-/* ================= MODALES ================= */
 function ouvrir(id){
   const m=$(id);if(!m)return;
   m.classList.add('open');m.setAttribute('aria-hidden','false');
@@ -1256,7 +1349,7 @@ document.addEventListener('keydown',e=>{
 });
 const gerantOK=()=>S.master||Date.now()<S.gerant.session;
 
-/* ================= OPTIONS DROPDOWN ================= */
+/* ================= OPTIONS ================= */
 function optsLoc(sel,keep){
   const el=$(sel);if(!el)return;
   const v=keep?el.value:'';
@@ -1272,13 +1365,9 @@ function optsLocAll(sel){
     if(a.statut===b.statut)return bailLbl(a).localeCompare(bailLbl(b));
     return a.statut==='actif'?-1:1;
   });
-  el.innerHTML='<option value="">— Choisir —</option>'+list.map(b=>
-    `<option value="${esc(b.id)}">${esc(bailLbl(b))}${b.statut==='cloture'?' [clôturé]':''}</option>`
-  ).join('');
+  el.innerHTML='<option value="">— Choisir —</option>'+list.map(b=>`<option value="${esc(b.id)}">${esc(bailLbl(b))}${b.statut==='cloture'?' [clôturé]':''}</option>`).join('');
   if(v&&list.some(b=>b.id===v))el.value=v;
 }
-
-/* ================= COMPRESSION PHOTO ================= */
 function compress(inp,cb,maxSide,quality){
   maxSide=maxSide||CONFIG.photoMaxSide;quality=quality||CONFIG.photoQuality;
   const f=inp.files[0];if(!f)return;
@@ -1309,7 +1398,7 @@ function initPad(cv){
   if(cv._ok)return;cv._ok=1;
   cv.style.touchAction='none';cv.style.userSelect='none';
   const c=ensurePadSetup(cv);c.fillStyle='#FFFFFF';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#000000';
-  let drawing=false, lastPt=null, lastMid=null, activePid=null;
+  let drawing=false,lastPt=null,lastMid=null,activePid=null;
   const pt=e=>{const r=cv.getBoundingClientRect();const w=r.width||480,h=r.height||150;return [((e.clientX-r.left)/w)*cv.width,((e.clientY-r.top)/h)*cv.height];};
   const stop=()=>{drawing=false;lastPt=null;lastMid=null;activePid=null;};
   cv.addEventListener('pointerdown',e=>{
@@ -1324,7 +1413,7 @@ function initPad(cv){
   cv.addEventListener('pointermove',e=>{
     if(!drawing||e.pointerId!==activePid)return;
     e.preventDefault();const ctx=ensurePadSetup(cv);
-    const p=pt(e), mid=[(lastPt[0]+p[0])/2,(lastPt[1]+p[1])/2];
+    const p=pt(e),mid=[(lastPt[0]+p[0])/2,(lastPt[1]+p[1])/2];
     ctx.beginPath();ctx.moveTo(lastMid[0],lastMid[1]);
     ctx.quadraticCurveTo(lastPt[0],lastPt[1],mid[0],mid[1]);ctx.stroke();
     lastPt=p;lastMid=mid;
@@ -1373,7 +1462,7 @@ function activer(code){
   if(!code)return toast('Saisissez un jeton d\'activation.','danger');
   const m=code.match(/^KL-(DEMO|ESSENTIEL|PRO|RESEAU)-([0-9A-Z]{3})-?(\d{6})$/);
   if(!m)return toast('Format attendu : KL-PACK-SEL-XXXXXX.','danger');
-  const pack=m[1].toLowerCase(), salt=m[2], code6=m[3];
+  const pack=m[1].toLowerCase(),salt=m[2],code6=m[3];
   const canonical=`KL-${m[1]}-${salt}-${code6}`;
   if(S.usedTokens.includes(canonical))return toast('Ce jeton a déjà été utilisé.','danger');
   if(!verifyTotp(pack,salt,code6))return toast('Jeton expiré ou invalide.','danger');
@@ -1400,10 +1489,7 @@ function masterValider(){
     toast('Mode Master débloqué.');
   }else toast('Code Master incorrect.','danger');
 }
-function masterQShow(b){
-  $('klMasterQBox').style.display=b?'block':'none';
-  if(b)$('klMasterQLabel').textContent=S.masterCfg.q||'Question secrète';
-}
+function masterQShow(b){$('klMasterQBox').style.display=b?'block':'none';if(b)$('klMasterQLabel').textContent=S.masterCfg.q||'Question secrète';}
 function masterQValider(){
   const raw=$('klMasterQ').value.trim().toLowerCase();
   if(verifySecret(raw,S.masterCfg.aHash)){
@@ -1427,10 +1513,7 @@ function startTotpTicker(){
     const rem=120-(Math.floor(Date.now()/1000)%120);
     const ring=$('totpRing');
     if(ring)ring.style.strokeDashoffset=283*(1-(rem/120));
-    if($('totpSec')){
-      const mm=Math.floor(rem/60),ss=String(rem%60).padStart(2,'0');
-      $('totpSec').textContent=`${mm}:${ss}`;
-    }
+    if($('totpSec')){const mm=Math.floor(rem/60),ss=String(rem%60).padStart(2,'0');$('totpSec').textContent=`${mm}:${ss}`;}
     if(ns!==lastStep){lastStep=ns;majTotpLive();}
   };
   tick();totpTimer=setInterval(tick,400);
@@ -1459,14 +1542,12 @@ function licWhatsapp(){
 }
 function licActiverIci(){if(!$('klLicOut').value)genLicence();activer($('klLicOut').value);}
 function saveMasterCfg(){
-  const c=$('cfgMasterCode').value.trim(), q=$('cfgMasterQ').value.trim();
-  const a=$('cfgMasterA').value.trim(), t=$('cfgTotpSecret').value.trim();
+  const c=$('cfgMasterCode').value.trim(),q=$('cfgMasterQ').value.trim(),a=$('cfgMasterA').value.trim(),t=$('cfgTotpSecret').value.trim();
   if(c)S.masterCfg.codeHash=sha256Hex(c);
   if(q)S.masterCfg.q=q;
   if(a)S.masterCfg.aHash=sha256Hex(a.toLowerCase());
   if(t)S.masterCfg.totpSecret=t;
-  save();
-  $('cfgMasterCode').value='';$('cfgMasterQ').value='';$('cfgMasterA').value='';$('cfgTotpSecret').value='';
+  save();$('cfgMasterCode').value='';$('cfgMasterQ').value='';$('cfgMasterA').value='';$('cfgTotpSecret').value='';
   majTotpLive();toast('Configuration Master mise à jour.');
 }
 function whatsEditeur(){location.href='https://wa.me/243852034259?text='+encodeURIComponent('Bonjour, je souhaite une licence Kolo Lopango.');}
@@ -1483,10 +1564,10 @@ function limite(kind){
   return true;
 }
 
-/* ================= GÉRANT & PURGE ================= */
+/* ================= GÉRANT ================= */
 function syncGerantUI(){
   const ok=gerantOK();
-  const b=$('btnGerant'), l=$('btnLockGerant');
+  const b=$('btnGerant'),l=$('btnLockGerant');
   if(b){b.classList.toggle('on',ok);b.textContent=S.master?'Gérant [Master]':(ok?'Gérant : ON':'Gérant [PIN]');}
   if(l)l.style.display=(ok&&!S.master)?'inline-block':'none';
 }
@@ -1511,7 +1592,7 @@ function gerantOuvrir(){
 }
 function gerantCfgShow(b){if(b)ouvrir('modGerantCfg');$('klQShow').textContent=S.gerant.q||'—';}
 function gerantSave(){
-  const p=$('klPinNew').value.trim(), q=$('klPinQ').value.trim(), a=$('klPinA').value.trim();
+  const p=$('klPinNew').value.trim(),q=$('klPinQ').value.trim(),a=$('klPinA').value.trim();
   if(!/^\d{6}$/.test(p))return toast('PIN : 6 chiffres.','danger');
   if(!q||!a)return toast('Question et réponse requises.','danger');
   S.gerant.pinHash=sha256Hex(p);S.gerant.q=q;S.gerant.aHash=sha256Hex(a.toLowerCase());
@@ -1522,7 +1603,7 @@ function gerantSave(){
 function genRecKey(){S.gerant.rec='KL-REC-'+r4();save();$('klRecKey').value=S.gerant.rec;$('klRecBox').style.display='block';}
 function recAck(){$('klRecBox').style.display='none';toast('Clé maître confirmée.');}
 function gerantUnlock(){
-  const k=$('klRecIn').value.trim(), a=$('klAIn').value.trim().toLowerCase();
+  const k=$('klRecIn').value.trim(),a=$('klAIn').value.trim().toLowerCase();
   if((S.gerant.rec&&k===S.gerant.rec)||(S.gerant.aHash&&verifySecret(a,S.gerant.aHash))){
     S.gerant.pinHash='';S.gerant.session=Date.now()+CONFIG.sessionMs;save();
     toast('Débloqué : définissez un nouveau PIN.');
@@ -1534,13 +1615,13 @@ function reset(){
 }
 function resetConfirmer(){
   if(!verifySecret($('klResetPin').value,S.gerant.pinHash))return toast('PIN incorrect.','danger');
-  const lic=S.lic, ut=S.usedTokens, mc=S.masterCfg, parite=S.parite, affUSD=S.affUSD, sons=S.sons;
+  const lic=S.lic,ut=S.usedTokens,mc=S.masterCfg,parite=S.parite,affUSD=S.affUSD,sons=S.sons;
   S=defaultState();S.lic=lic;S.usedTokens=ut;S.masterCfg=mc;S.parite=parite;S.affUSD=affUSD;S.sons=sons;
   curParcelle=null;save();fermer('modReset');
   toast('Purge effectuée.');gerantCfgShow(true);renderAll();
 }
 
-/* ================= PARITÉ & UI ================= */
+/* ================= PARITÉ ================= */
 function ouvrirParite(){$('klParite').value=S.parite;majPariteEq();ouvrir('modParite');}
 function majPariteEq(){const t=+$('klParite').value||S.parite;$('klPariteEq').innerHTML='1 USD = <b>'+fmt(t)+' FC</b> • 10 USD = <b>'+fmt(t*10)+' FC</b> • 100 USD = <b>'+fmt(t*100)+' FC</b>';}
 function pariteAppliquer(){const t=+$('klParite').value;if(t<1)return toast('Taux invalide.','danger');S.parite=t;save();fermer('modParite');toast('Parité appliquée.');renderAll();}
@@ -1561,13 +1642,10 @@ $('klTabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t)a
 /* ================= BAILLEUR / PARCELLES / BIENS ================= */
 function saveBailleur(){
   const b=S.bailleur;
-  ['Nom','Postnom','Prenoms','EtatCivil','Province','Commune','Adresse','Telephone'].forEach(k=>{
-    b[k.charAt(0).toLowerCase()+k.slice(1)]=$('b'+k).value.trim();
-  });
+  ['Nom','Postnom','Prenoms','EtatCivil','Province','Commune','Adresse','Telephone'].forEach(k=>{b[k.charAt(0).toLowerCase()+k.slice(1)]=$('b'+k).value.trim();});
   save();toast('Identité bailleur enregistrée.');renderAll();
 }
 $('bPhoto').onchange=e=>compress(e.target,d=>{S.bailleur.photo=d;save();renderAll();});
-
 function nouvelleParcelle(){
   if(!limite('parc'))return;
   ['klParId','klParAvenue','klParNumero','klParQuartier','klParCommune','klParVille','klParObs'].forEach(i=>$(i).value='');
@@ -1580,11 +1658,9 @@ function editParcelle(id){
   $('klParTitre').textContent='Modifier la parcelle';ouvrir('modParcelle');
 }
 function saveParcelle(){
-  const a=$('klParAvenue').value.trim(), n=$('klParNumero').value.trim();
-  const q=$('klParQuartier').value.trim(), c=$('klParCommune').value.trim(), v=$('klParVille').value.trim();
+  const a=$('klParAvenue').value.trim(),n=$('klParNumero').value.trim(),q=$('klParQuartier').value.trim(),c=$('klParCommune').value.trim(),v=$('klParVille').value.trim();
   if(!a||!n||!q||!c||!v)return toast('Tous les champs obligatoires (*) requis.','danger');
-  const id=$('klParId').value||uid();
-  const p=idxParcelles.get(id)||{id};
+  const id=$('klParId').value||uid(),p=idxParcelles.get(id)||{id};
   Object.assign(p,{avenue:a,numero:n,quartier:q,commune:c,ville:v,obs:$('klParObs').value.trim()});
   if(!idxParcelles.has(id))S.parcelles.push(p);
   curParcelle=id;save();fermer('modParcelle');toast('Parcelle enregistrée.');renderAll();
@@ -1597,12 +1673,10 @@ function delParcelle(id){
   save();renderAll();
 }
 function voirBiens(id){curParcelle=id;renderParcelles();if(id)$('biensTitre').scrollIntoView({behavior:'smooth'});}
-
 function nouveauBien(){
   if(!S.parcelles.length)return toast('Créez d\'abord une parcelle.','warn');
   ['klBienId','klBienLabel','klBienLoyer','klBienObs'].forEach(i=>$(i).value='');
-  $('klBienDevise').value='USD';
-  $('klBienParcelle').value=curParcelle||S.parcelles[0].id;
+  $('klBienDevise').value='USD';$('klBienParcelle').value=curParcelle||S.parcelles[0].id;
   $('klBienTitre').textContent='Nouveau bien';ouvrir('modBien');
 }
 function editBien(id){
@@ -1612,10 +1686,9 @@ function editBien(id){
   $('klBienTitre').textContent='Modifier le bien';ouvrir('modBien');
 }
 function saveBien(){
-  const l=$('klBienLabel').value.trim(), loy=+$('klBienLoyer').value;
+  const l=$('klBienLabel').value.trim(),loy=+$('klBienLoyer').value;
   if(!l||loy<=0)return toast('Désignation et loyer obligatoires.','danger');
-  const id=$('klBienId').value||uid();
-  const b=idxBiens.get(id)||{id};
+  const id=$('klBienId').value||uid(),b=idxBiens.get(id)||{id};
   Object.assign(b,{parcelleId:$('klBienParcelle').value,label:l,type:$('klBienType').value,loyer:loy,devise:$('klBienDevise').value,obs:$('klBienObs').value.trim()});
   if(!idxBiens.has(id))S.biens.push(b);
   save();fermer('modBien');toast('Bien enregistré.');renderAll();
@@ -1630,9 +1703,7 @@ function delBien(id){
 function optsBien(){
   const el=$('klBailBien');if(!el)return;
   const v=el.value;
-  el.innerHTML='<option value="">— Choisir —</option>'+S.biens.map(b=>{
-    const p=parcOf(b);return `<option value="${esc(b.id)}">${esc((p.avenue||'')+' N°'+(p.numero||'')+' / '+b.label)}</option>`;
-  }).join('');
+  el.innerHTML='<option value="">— Choisir —</option>'+S.biens.map(b=>{const p=parcOf(b);return `<option value="${esc(b.id)}">${esc((p.avenue||'')+' N°'+(p.numero||'')+' / '+b.label)}</option>`;}).join('');
   if(v)el.value=v;
 }
 function onSelectBienBail(){
@@ -1655,8 +1726,7 @@ function editBail(id){
   $('klBailNom').value=L.nom||'';$('klBailPostnom').value=L.postnom||'';$('klBailPrenoms').value=L.prenoms||'';
   $('klBailEtatCivil').value=L.etatCivil||'Célibataire';$('klBailProvince').value=L.province||'';
   $('klBailCommune').value=L.commune||'';$('klBailAdresse').value=L.adresse||'';$('klBailTelephone').value=L.telephone||'';
-  const ph=safeImgSrc(L.photo);
-  $('boxPhotoLoc').innerHTML=ph?'<img src="'+ph+'">':'PHOTO';$('boxPhotoLoc').dataset.photo=ph;
+  const ph=safeImgSrc(L.photo);$('boxPhotoLoc').innerHTML=ph?'<img src="'+ph+'">':'PHOTO';$('boxPhotoLoc').dataset.photo=ph;
   $('klBailBien').value=b.bienId;$('klBailStatut').value=b.statut||'actif';
   $('klBailDebut').value=b.debut;$('klBailDuree').value=b.duree;
   $('klBailLoyer').value=b.loyer;$('klBailDevise').value=b.devise;
@@ -1669,33 +1739,27 @@ function editBail(id){
   loadPad('sigActeT2',(b.sigs||{}).t2,b.sigsAt);
 }
 function saveBail(){
-  const bien=$('klBailBien').value, nom=$('klBailNom').value.trim(), loy=+$('klBailLoyer').value;
+  const bien=$('klBailBien').value,nom=$('klBailNom').value.trim(),loy=+$('klBailLoyer').value;
   if(!nom||!bien||loy<=0)return toast('Nom, bien et loyer obligatoires.','danger');
-  const id=$('klBailId').value||uid(), statut=$('klBailStatut').value||'actif';
+  const id=$('klBailId').value||uid(),statut=$('klBailStatut').value||'actif';
   if(statut==='actif'){
     const clash=actifs().find(x=>x.bienId===bien&&x.id!==id);
     if(clash&&!confirm('Ce bien a déjà un bail actif ('+locNom(clash)+'). Continuer ?'))return;
   }
-  const b=idxBaux.get(id)||{id};
-  b.statut=statut;
+  const b=idxBaux.get(id)||{id};b.statut=statut;
   b.locataire={nom,postnom:$('klBailPostnom').value.trim(),prenoms:$('klBailPrenoms').value.trim(),etatCivil:$('klBailEtatCivil').value,province:$('klBailProvince').value.trim(),commune:$('klBailCommune').value.trim(),adresse:$('klBailAdresse').value.trim(),telephone:$('klBailTelephone').value.trim(),photo:$('boxPhotoLoc').dataset.photo||''};
   const sigs={proprio:padData('sigActeProprio'),loc:padData('sigActeLoc'),t1:padData('sigActeT1'),t2:padData('sigActeT2')};
   const hasSig=Boolean(sigs.proprio||sigs.loc||sigs.t1||sigs.t2);
-  const prevSigs=b.sigs||{};
-  const changed=hasSig&&['proprio','loc','t1','t2'].some(k=>sigs[k]!==(prevSigs[k]||''));
-  let sigsAt=b.sigsAt||'';
-  if(!hasSig)sigsAt=''; else if(changed||!sigsAt)sigsAt=nowDateTime();
+  const prevSigs=b.sigs||{};const changed=hasSig&&['proprio','loc','t1','t2'].some(k=>sigs[k]!==(prevSigs[k]||''));
+  let sigsAt=b.sigsAt||'';if(!hasSig)sigsAt='';else if(changed||!sigsAt)sigsAt=nowDateTime();
   Object.assign(b,{bienId:bien,debut:$('klBailDebut').value||today(),duree:+$('klBailDuree').value||12,loyer:loy,devise:$('klBailDevise').value,garantMontant:+$('klBailGarantMontant').value||0,garantMois:+$('klBailGarantMois').value||0,temoin1:$('klBailTemoin1').value.trim(),temoin2:$('klBailTemoin2').value.trim(),sigs,sigsAt});
   if(!idxBaux.has(id))S.baux.push(b);
   save();fermer('modBail');toast('Bail enregistré.');renderAll();
 }
-function delBail(id){
-  if(!confirm('Supprimer ce bail ?'))return;
-  S.baux=S.baux.filter(b=>b.id!==id);save();renderAll();
-}
+function delBail(id){if(!confirm('Supprimer ce bail ?'))return;S.baux=S.baux.filter(b=>b.id!==id);save();renderAll();}
 function acteHTML(b){
   if(!b)return '';
-  const bi=bienOf(b), p=parcOf(bi), B=S.bailleur;
+  const bi=bienOf(b),p=parcOf(bi),B=S.bailleur;
   const sigs=[b.sigs&&safeImgSrc(b.sigs.proprio),b.sigs&&safeImgSrc(b.sigs.loc),b.sigs&&safeImgSrc(b.sigs.t1),b.sigs&&safeImgSrc(b.sigs.t2)];
   return `<div style="font-family:Georgia,serif;color:#202020">
     <h2 style="text-align:center;margin:0">ACTE DE RECONNAISSANCE</h2>
@@ -1712,29 +1776,23 @@ function acteHTML(b){
 function printActe(){const b=idxBaux.get($('klBailId').value);if(!b)return toast('Enregistrez d\'abord.','warn');printVia(acteHTML(b));}
 function printActeOf(id){printVia(acteHTML(idxBaux.get(id)));}
 
-/* ================= ENCAISSEMENTS & CAHIER ================= */
-function nouvelEncaissement(){
-  if($('loyLocataire').value)$('encaLocataire').value=$('loyLocataire').value;
-  aller('encaissements');majEquiv();
-}
+/* ================= ENCAISSEMENTS & QUITTANCE ================= */
+function nouvelEncaissement(){if($('loyLocataire').value)$('encaLocataire').value=$('loyLocataire').value;aller('encaissements');majEquiv();}
 function majEquiv(){
-  const m=+$('encaMontant').value||0, d=$('encaDevise').value, fc=toFC(m,d);
+  const m=+$('encaMontant').value||0,d=$('encaDevise').value,fc=toFC(m,d);
   $('encaEquiv').innerHTML='Équivalence (1$ = '+fmt(S.parite)+' FC) : <b>'+fmt(fc)+' FC</b> • ≈ <b>'+(fc/S.parite).toLocaleString('fr-FR',{maximumFractionDigits:2})+' $</b>';
 }
 function addBillet(){
   const d=document.createElement('div');d.className='brow';
-  d.innerHTML=`<select class="b-coupure">${[1,5,10,20,50,100].map(c=>`<option>${c}$</option>`).join('')}</select>`+
-    `<input class="b-serie" placeholder="N° de série">`+
-    `<select class="b-etat"><option>Neuf</option><option>Moyen</option><option>Usé</option><option>Déchiré (refusable)</option></select>`+
-    `<button type="button" class="btn danger sm" onclick="this.parentNode.remove()">X</button>`;
+  d.innerHTML=`<select class="b-coupure">${[1,5,10,20,50,100].map(c=>`<option>${c}$</option>`).join('')}</select><input class="b-serie" placeholder="N° de série"><select class="b-etat"><option>Neuf</option><option>Moyen</option><option>Usé</option><option>Déchiré (refusable)</option></select><button type="button" class="btn danger sm" onclick="this.parentNode.remove()">X</button>`;
   $('billetsList').appendChild(d);
 }
 function encaisser(){
-  const bid=$('encaLocataire').value, b=idxBaux.get(bid);if(!b)return toast('Choisissez un locataire.','danger');
+  const bid=$('encaLocataire').value,b=idxBaux.get(bid);if(!b)return toast('Choisissez un locataire.','danger');
   const m=+$('encaMontant').value;if(m<=0)return toast('Montant obligatoire.','danger');
-  const sigLoc=padData('sigLoc'), sigBail=padData('sigBail');
+  const sigLoc=padData('sigLoc'),sigBail=padData('sigBail');
   if(!sigLoc&&!sigBail&&!confirm('Aucune signature. Délivrer la quittance sans signature ?'))return;
-  const dv=$('encaDevise').value, fc=toFC(m,dv), dt=today(), signedAt=(sigLoc||sigBail)?nowDateTime():'';
+  const dv=$('encaDevise').value,fc=toFC(m,dv),dt=today(),signedAt=(sigLoc||sigBail)?nowDateTime():'';
   const rows=[...$('billetsList').children].map(r=>({coupure:r.querySelector('.b-coupure').value,serie:r.querySelector('.b-serie').value.trim(),etat:r.querySelector('.b-etat').value,sortie:false}));
   const num='Q-'+dt.replace(/-/g,'')+'-'+S.seq;
   const p={id:uid(),num,bailId:bid,mois:+$('encaMois').value,annee:+$('encaAnnee').value,date:dt,montant:m,devise:dv,montantFC:fc,type:$('encaType').value,obs:$('encaObs').value.trim(),sigLoc,sigBail,signedAt,billets:rows};
@@ -1753,9 +1811,11 @@ function encaisser(){
 }
 function quittance(id){
   const p=S.paiements.find(x=>x.id===id);if(!p)return;
-  const b=idxBaux.get(p.bailId)||{locataire:{nom:'?'}}, bi=bienOf(b), pa=parcOf(bi);
+  window._lastQuittanceId=p.id;
+  const b=idxBaux.get(p.bailId)||{locataire:{nom:'?'}},bi=bienOf(b),pa=parcOf(bi);
   const qNum=p.num||('Q-'+p.date.replace(/-/g,''));
-  const sL=safeImgSrc(p.sigLoc), sB=safeImgSrc(p.sigBail);
+  const sL=safeImgSrc(p.sigLoc),sB=safeImgSrc(p.sigBail);
+  const payload=qrPayload(p),qrSvg=QR.svg(payload,3);
   $('quittanceContent').innerHTML=`<div style="font-family:Georgia,serif;color:#202020">
     <h3 style="margin:0;text-align:center">QUITTANCE N° ${esc(qNum)}</h3>
     <p style="text-align:center;margin:2px 0 10px" class="muted">Kolo Lopango — ${esc(pa.avenue||'')} N° ${esc(pa.numero||'')}</p>
@@ -1766,31 +1826,31 @@ function quittance(id){
     <table style="width:100%;margin-top:14px"><tr>
       <td style="text-align:center;width:50%;vertical-align:bottom">${sL?`<img src="${sL}" style="width:100%;max-width:200px;height:58px;object-fit:contain;display:block;margin:0 auto">`:'<div style="height:58px"></div>'}________<br><b>Le Locataire</b></td>
       <td style="text-align:center;width:50%;vertical-align:bottom">${sB?`<img src="${sB}" style="width:100%;max-width:200px;height:58px;object-fit:contain;display:block;margin:0 auto">`:'<div style="height:58px"></div>'}________<br><b>Le Bailleur</b></td>
-    </tr></table></div>`;
+    </tr></table>
+    <div style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;border-top:1px dashed var(--ligne);padding-top:10px">
+      <div style="width:110px;flex:none">${qrSvg}</div>
+      <div class="muted" style="font-size:11px"><b>QR anti-faux reçu</b><br>Empreinte : ${esc(receiptFingerprint(p))}<br>Payload : <code style="font-size:10px;word-break:break-all">${esc(payload)}</code></div>
+    </div>
+  </div>`;
   ouvrir('modQuittance');
 }
 function printQuittance(){printVia($('quittanceContent').innerHTML);}
 function renderCahier(){
-  const bid=$('loyLocataire').value, y=+$('loyAnnee').value||new Date().getFullYear(), tb=$('tbLoyMois');
+  const bid=$('loyLocataire').value,y=+$('loyAnnee').value||new Date().getFullYear(),tb=$('tbLoyMois');
   if(!bid){tb.innerHTML='<tr><td colspan="8" class="muted">Sélectionnez un locataire.</td></tr>';return;}
   const payMap=new Map();
   S.paiements.forEach(x=>{if(x.bailId===bid&&x.annee===y&&x.type==='loyer'){if(!payMap.has(x.mois))payMap.set(x.mois,[]);payMap.get(x.mois).push(x);}});
   tb.innerHTML=MOIS.map((m,i)=>{
     const list=payMap.get(i+1)||[];
-    if(!list.length){
-      return `<tr><td>—</td><td><b>${m}</b></td><td class="num">—</td><td class="num">—</td><td><span class="pill warn">—</span></td><td><span class="pill warn">—</span></td><td></td><td><button type="button" class="btn or sm" onclick="KL.preEncaisser('${esc(bid)}',${i+1},${y})">+</button></td></tr>`;
-    }
-    const totFC=list.reduce((s,p)=>s+p.montantFC,0);
-    const dates=list.map(p=>p.date).join('<br>');
-    const allLoc=list.every(p=>p.sigLoc), anyLoc=list.some(p=>p.sigLoc);
-    const allBail=list.every(p=>p.sigBail), anyBail=list.some(p=>p.sigBail);
+    if(!list.length)return `<tr><td>—</td><td><b>${m}</b></td><td class="num">—</td><td class="num">—</td><td><span class="pill warn">—</span></td><td><span class="pill warn">—</span></td><td></td><td><button type="button" class="btn or sm" onclick="KL.preEncaisser('${esc(bid)}',${i+1},${y})">+</button></td></tr>`;
+    const totFC=list.reduce((s,p)=>s+p.montantFC,0),dates=list.map(p=>p.date).join('<br>');
+    const allLoc=list.every(p=>p.sigLoc),anyLoc=list.some(p=>p.sigLoc),allBail=list.every(p=>p.sigBail),anyBail=list.some(p=>p.sigBail);
     const obs=list.map(p=>p.obs).filter(Boolean).join(' / ');
     const btns=list.map((p,idx)=>`<button type="button" class="btn ghost sm" onclick="KL.quittance('${esc(p.id)}')">${list.length>1?'Q'+(idx+1):'Quittance'}</button>`).join(' ');
     return `<tr><td>${dates}</td><td><b>${m}</b>${list.length>1?' <span class="pill info">'+list.length+' tranches</span>':''}</td><td class="num">${fmt(totFC)} FC</td><td class="num">≈ ${(totFC/S.parite).toFixed(2)} $</td><td>${allLoc?'<span class="pill ok">Signé</span>':(anyLoc?'<span class="pill warn">Partiel</span>':'<span class="pill warn">—</span>')}</td><td>${allBail?'<span class="pill ok">Signé</span>':(anyBail?'<span class="pill warn">Partiel</span>':'<span class="pill warn">—</span>')}</td><td>${esc(obs)}</td><td><div class="row">${btns}<button type="button" class="btn or sm" onclick="KL.preEncaisser('${esc(bid)}',${i+1},${y})">+</button></div></td></tr>`;
   }).join('');
-  const arr=S.arrieres.filter(x=>x.bailId===bid&&x.annee===y&&x.type==='arriere');
-  const av=S.arrieres.filter(x=>x.bailId===bid&&x.annee===y&&x.type==='avance');
-  const rArr=arr.reduce((s,x)=>s+(x.reste!=null?x.reste:x.montant),0), rAv=av.reduce((s,x)=>s+(x.reste!=null?x.reste:x.montant),0);
+  const arr=S.arrieres.filter(x=>x.bailId===bid&&x.annee===y&&x.type==='arriere'),av=S.arrieres.filter(x=>x.bailId===bid&&x.annee===y&&x.type==='avance');
+  const rArr=arr.reduce((s,x)=>s+(x.reste!=null?x.reste:x.montant),0),rAv=av.reduce((s,x)=>s+(x.reste!=null?x.reste:x.montant),0);
   $('loyArriere').value=dispFC(rArr);$('loyAvance').value=dispFC(rAv);$('loyReste').value=dispFC(Math.max(0,rArr-rAv));
   $('loyArriereDate').value=arr.map(x=>x.datePaiement||x.date).sort().pop()||'—';
   $('loyObs').value=S.paiements.filter(x=>x.bailId===bid&&x.annee===y&&x.obs).map(x=>moisLbl(x.mois)+' : '+x.obs).join(' | ');
@@ -1801,21 +1861,12 @@ function renderCahier(){
 }
 function preEncaisser(bid,m,y){aller('encaissements');$('encaLocataire').value=bid;$('encaMois').value=m;$('encaAnnee').value=y;majEquiv();}
 function printCahier(){
-  const bid=$('loyLocataire').value, y=+$('loyAnnee').value;
-  if(!bid)return toast('Choisissez un locataire.','warn');
+  const bid=$('loyLocataire').value,y=+$('loyAnnee').value;if(!bid)return toast('Choisissez un locataire.','warn');
   const b=idxBaux.get(bid);
-  printVia(`<h2 style="font-family:Georgia,serif">CAHIER DE LOYERS — ${esc(bailLbl(b))} — ${y}</h2>
-    <table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:12px">
-    <tr><th>DATE(S)</th><th>MOIS</th><th>MONTANT CUMULÉ (FC)</th><th>SIGN. LOC.</th><th>SIGN. BAIL.</th><th>OBS.</th></tr>
-    ${MOIS.map((m,i)=>{
-      const list=S.paiements.filter(x=>x.bailId===bid&&x.annee===y&&x.mois===i+1&&x.type==='loyer');
-      const tot=list.reduce((s,x)=>s+x.montantFC,0);
-      return `<tr><td>${list.map(x=>x.date).join(', ')}</td><td>${m}</td><td>${list.length?fmt(tot)+' FC':''}</td><td>${list.length&&list.every(x=>x.sigLoc)?'Signé':''}</td><td>${list.length&&list.every(x=>x.sigBail)?'Signé':''}</td><td>${list.map(x=>esc(x.obs||'')).filter(Boolean).join(' / ')}</td></tr>`;
-    }).join('')}
-    </table>`);
+  printVia(`<h2 style="font-family:Georgia,serif">CAHIER DE LOYERS — ${esc(bailLbl(b))} — ${y}</h2><table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:12px"><tr><th>DATE(S)</th><th>MOIS</th><th>MONTANT CUMULÉ (FC)</th><th>SIGN. LOC.</th><th>SIGN. BAIL.</th><th>OBS.</th></tr>${MOIS.map((m,i)=>{const list=S.paiements.filter(x=>x.bailId===bid&&x.annee===y&&x.mois===i+1&&x.type==='loyer');const tot=list.reduce((s,x)=>s+x.montantFC,0);return `<tr><td>${list.map(x=>x.date).join(', ')}</td><td>${m}</td><td>${list.length?fmt(tot)+' FC':''}</td><td>${list.length&&list.every(x=>x.sigLoc)?'Signé':''}</td><td>${list.length&&list.every(x=>x.sigBail)?'Signé':''}</td><td>${list.map(x=>esc(x.obs||'')).filter(Boolean).join(' / ')}</td></tr>`;}).join('')}</table>`);
 }
 
-/* ================= EAU & COURANT ================= */
+/* ================= UTILITIES ================= */
 function nouvelUtil(){
   ['klUtilId','klUtilRegideso','klUtilSnel','klUtilObs'].forEach(i=>$(i).value='');
   $('klUtilAnnee').value=new Date().getFullYear();$('klUtilMois').value=new Date().getMonth()+1;
@@ -1825,22 +1876,19 @@ function editUtil(id){
   const u=S.utilities.find(x=>x.id===id);if(!u)return;
   optsLoc('klUtilLocataire',1);$('klUtilLocataire').value=u.bailId;$('klUtilId').value=u.id;
   $('klUtilAnnee').value=u.annee;$('klUtilMois').value=u.mois;$('klUtilRegideso').value=u.regideso;$('klUtilSnel').value=u.snel;$('klUtilObs').value=u.obs||'';
-  ouvrir('modUtil');
-  loadPad('sigUtilLoc',u.sigLoc);loadPad('sigUtilBail',u.sigBail);
+  ouvrir('modUtil');loadPad('sigUtilLoc',u.sigLoc);loadPad('sigUtilBail',u.sigBail);
 }
 function saveUtil(){
   const bid=$('klUtilLocataire').value;if(!bid)return toast('Choisissez un locataire.','danger');
-  const id=$('klUtilId').value||uid(), idx=S.utilities.findIndex(x=>x.id===id);
-  const u=idx>=0?S.utilities[idx]:{id};
+  const id=$('klUtilId').value||uid(),idx=S.utilities.findIndex(x=>x.id===id),u=idx>=0?S.utilities[idx]:{id};
   Object.assign(u,{bailId:bid,annee:+$('klUtilAnnee').value,mois:+$('klUtilMois').value,regideso:+$('klUtilRegideso').value||0,snel:+$('klUtilSnel').value||0,obs:$('klUtilObs').value.trim(),sigLoc:padData('sigUtilLoc'),sigBail:padData('sigUtilBail'),date:today()});
   if(idx<0)S.utilities.push(u);
   save();fermer('modUtil');toast('Relevé enregistré.');renderAll();
 }
 function renderUtil(){
-  const bid=$('utilLocataire').value, y=+$('utilAnnee').value||new Date().getFullYear(), tb=$('tbUtilMois');
+  const bid=$('utilLocataire').value,y=+$('utilAnnee').value||new Date().getFullYear(),tb=$('tbUtilMois');
   if(!bid){tb.innerHTML='<tr><td colspan="8" class="muted">Sélectionnez un locataire.</td></tr>';return;}
-  const uMap=new Map();
-  S.utilities.forEach(u=>{if(u.bailId===bid&&u.annee===y)uMap.set(u.mois,u);});
+  const uMap=new Map();S.utilities.forEach(u=>{if(u.bailId===bid&&u.annee===y)uMap.set(u.mois,u);});
   tb.innerHTML=MOIS.map((m,i)=>{
     const u=uMap.get(i+1);
     return `<tr><td>${u?u.date:'—'}</td><td><b>${m}</b></td><td class="num">${u?fmt(u.regideso)+' FC':'—'}</td><td class="num">${u?fmt(u.snel)+' FC':'—'}</td><td>${u&&u.sigLoc?'<span class="pill ok">Signé</span>':'<span class="pill warn">—</span>'}</td><td>${u&&u.sigBail?'<span class="pill ok">Signé</span>':'<span class="pill warn">—</span>'}</td><td>${u?esc(u.obs||''):''}</td><td>${u?`<button type="button" class="btn ghost sm" onclick="KL.editUtil('${esc(u.id)}')">Modifier</button>`:`<button type="button" class="btn or sm" onclick="KL.nouvelUtilM(${i+1},${y})">+</button>`}</td></tr>`;
@@ -1855,10 +1903,9 @@ function nouvelArriere(){
   optsLoc('klArrLocataire');ouvrir('modArriere');
 }
 function saveArriere(){
-  const bid=$('klArrLocataire').value, m=+$('klArrMontant').value;
+  const bid=$('klArrLocataire').value,m=+$('klArrMontant').value;
   if(!bid||m<=0)return toast('Locataire et montant obligatoires.','danger');
-  const id=$('klArrId').value||uid(), idx=S.arrieres.findIndex(x=>x.id===id);
-  const a=idx>=0?S.arrieres[idx]:{id};
+  const id=$('klArrId').value||uid(),idx=S.arrieres.findIndex(x=>x.id===id),a=idx>=0?S.arrieres[idx]:{id};
   Object.assign(a,{bailId:bid,annee:+$('klArrAnnee').value,type:$('klArrType').value,montant:m,date:$('klArrDate').value||today(),obs:$('klArrObs').value.trim()});
   if(a.reste==null)a.reste=m;
   if(idx<0)S.arrieres.push(a);
@@ -1866,8 +1913,7 @@ function saveArriere(){
 }
 function reglerArriere(id){
   const a=S.arrieres.find(x=>x.id===id);if(!a)return;
-  const m=prompt('Montant réglé (FC) :',a.reste!=null?a.reste:a.montant);
-  if(m==null)return;
+  const m=prompt('Montant réglé (FC) :',a.reste!=null?a.reste:a.montant);if(m==null)return;
   const v=Math.max(0,+m||0);
   a.reste=Math.max(0,(a.reste!=null?a.reste:a.montant)-v);a.datePaiement=today();
   save();toast('Règlement consigné.');renderAll();
@@ -1884,15 +1930,13 @@ function editTravail(id){
   optsLoc('klTravLocataire',1);$('klTravLocataire').value=t.bailId;$('klTravId').value=t.id;
   $('klTravDate').value=t.date;$('klTravMontant').value=t.montant;$('klTravDeduction').value=t.deduction;
   $('klTravDebut').value=t.debut;$('klTravJustif').value=t.justif;$('klTravDesc').value=t.desc||'';
-  const ph=safeImgSrc(t.photo);
-  $('boxPhotoTrav').innerHTML=ph?'<img src="'+ph+'">':'PIÈCE';$('boxPhotoTrav').dataset.photo=ph;
+  const ph=safeImgSrc(t.photo);$('boxPhotoTrav').innerHTML=ph?'<img src="'+ph+'">':'PIÈCE';$('boxPhotoTrav').dataset.photo=ph;
   ouvrir('modTravail');
 }
 function saveTravail(){
-  const bid=$('klTravLocataire').value, m=+$('klTravMontant').value;
+  const bid=$('klTravLocataire').value,m=+$('klTravMontant').value;
   if(!bid||m<=0)return toast('Locataire et montant obligatoires.','danger');
-  const id=$('klTravId').value||uid(), idx=S.travaux.findIndex(x=>x.id===id);
-  const t=idx>=0?S.travaux[idx]:{id};
+  const id=$('klTravId').value||uid(),idx=S.travaux.findIndex(x=>x.id===id),t=idx>=0?S.travaux[idx]:{id};
   Object.assign(t,{bailId:bid,date:$('klTravDate').value||today(),montant:m,deduction:+$('klTravDeduction').value||0,debut:$('klTravDebut').value||today(),justif:$('klTravJustif').value,desc:$('klTravDesc').value.trim(),photo:$('boxPhotoTrav').dataset.photo||''});
   if(idx<0)S.travaux.push(t);
   save();fermer('modTravail');toast('Travaux consignés.');renderAll();
@@ -1917,169 +1961,79 @@ function relance(id){
 }
 
 /* ================= ÉTATS DES LIEUX ================= */
-function storageSize(){try{return new Blob([JSON.stringify(S)]).size;}catch(e){return 0;}}
-function checkStorage(){
-  const sz=storageSize();
-  const pct=Math.round((sz/CONFIG.storageLimit)*100);
-  const badge=$('klStorageBadge');
-  if(badge){
-    if(sz>1024){badge.style.display='inline-block';badge.textContent=(sz/1024/1024).toFixed(1)+' Mo / 5';}
-    badge.className='badge '+(pct>80?'warn':pct>60?'or':'ok');
-  }
-  if(pct>80)toast('Stockage à '+pct+'% : exportez une sauvegarde et allégez les photos.','danger');
-  return sz;
+async function checkStorage(){
+  let used=0,quota=0;
+  try{if(navigator.storage&&navigator.storage.estimate){const est=await navigator.storage.estimate();used=est.usage||0;quota=est.quota||0;}}catch(e){}
+  if(!used){try{used=new Blob([JSON.stringify(S)]).size;}catch(e){}}
+  const badge=$('klStorageBadge');if(!badge)return used;
+  badge.style.display='inline-block';
+  if(quota){const pct=Math.round((used/quota)*100);badge.textContent=(used/1048576).toFixed(1)+' Mo / '+(quota/1048576).toFixed(0)+' Mo';badge.className='badge '+(pct>85?'warn':pct>65?'or':'ok');if(pct>85)toast('Stockage presque plein : exportez une sauvegarde.','danger');}
+  else{badge.textContent=(used/1048576).toFixed(1)+' Mo';badge.className='badge ok';}
+  return used;
 }
+function storageSize(){try{return new Blob([JSON.stringify(S)]).size;}catch(e){return 0;}}
 function pieceTotalPhotos(pieces){return (pieces||[]).reduce((s,p)=>s+((p.photos||[]).length),0);}
 function pieceTotalRetenues(pieces){return (pieces||[]).reduce((s,p)=>s+(+p.retenue||0),0);}
-
 function renderEtatsLieux(){
   const tb=$('tbEtatsLieux');if(!tb)return;
   tb.innerHTML=S.etatsLieux.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(el=>{
-    const b=idxBaux.get(el.bailId);
-    const nbP=(el.pieces||[]).length, nbPh=pieceTotalPhotos(el.pieces);
-    const ret=pieceTotalRetenues(el.pieces);
-    const signed=(el.sigLoc&&el.sigBail);
-    return `<tr>
-      <td>${esc(el.date||'—')}</td>
-      <td>${b?esc(locNom(b)):'<span class="muted">bail supprimé</span>'}</td>
-      <td><span class="pill ${el.type==='entree'?'info':'warn'}">${el.type==='entree'?'Entrée':'Sortie'}</span></td>
-      <td class="num">${nbP}</td>
-      <td class="num">${nbPh}</td>
-      <td class="num">${el.type==='sortie'?fmt(ret)+' FC':'—'}</td>
-      <td>${signed?'<span class="pill ok">L+B</span>':'<span class="pill warn">Incomplet</span>'}</td>
-      <td>
-        <button type="button" class="btn ghost sm" onclick="KL.editEtatLieu('${esc(el.id)}')">Modif.</button>
-        <button type="button" class="btn ghost sm" onclick="KL.printEtatLieuById('${esc(el.id)}')">Imprimer</button>
-        <button type="button" class="btn danger sm" onclick="KL.delEtatLieu('${esc(el.id)}')">X</button>
-      </td>
-    </tr>`;
+    const b=idxBaux.get(el.bailId),nbP=(el.pieces||[]).length,nbPh=pieceTotalPhotos(el.pieces),ret=pieceTotalRetenues(el.pieces),signed=(el.sigLoc&&el.sigBail);
+    return `<tr><td>${esc(el.date||'—')}</td><td>${b?esc(locNom(b)):'<span class="muted">bail supprimé</span>'}</td><td><span class="pill ${el.type==='entree'?'info':'warn'}">${el.type==='entree'?'Entrée':'Sortie'}</span></td><td class="num">${nbP}</td><td class="num">${nbPh}</td><td class="num">${el.type==='sortie'?fmt(ret)+' FC':'—'}</td><td>${signed?'<span class="pill ok">L+B</span>':'<span class="pill warn">Incomplet</span>'}</td><td><button type="button" class="btn ghost sm" onclick="KL.editEtatLieu('${esc(el.id)}')">Modif.</button> <button type="button" class="btn ghost sm" onclick="KL.printEtatLieuById('${esc(el.id)}')">Imprimer</button> <button type="button" class="btn danger sm" onclick="KL.delEtatLieu('${esc(el.id)}')">X</button></td></tr>`;
   }).join('')||'<tr><td colspan="8" class="muted">Aucun état des lieux.</td></tr>';
 }
 function nouvelEtatLieu(bailId){
   if(!S.baux.length)return toast('Créez d\'abord un bail.','warn');
   curEL={id:uid(),bailId:bailId||'',type:'entree',date:today(),pieces:[],observations:'',sigLoc:'',sigBail:''};
-  $('klELId').value='';
-  $('klELTitre').textContent='Nouvel état des lieux';
-  optsLocAll('klELBail');
-  $('klELBail').value=curEL.bailId;
-  $('klELType').value='entree';
-  $('klELDate').value=curEL.date;
-  $('klELObs').value='';
-  clearPad('sigELLoc');clearPad('sigELBail');
-  renderPiecesEL();
-  ouvrir('modEtatLieu');
+  $('klELId').value='';$('klELTitre').textContent='Nouvel état des lieux';
+  optsLocAll('klELBail');$('klELBail').value=curEL.bailId;$('klELType').value='entree';$('klELDate').value=curEL.date;$('klELObs').value='';
+  clearPad('sigELLoc');clearPad('sigELBail');renderPiecesEL();ouvrir('modEtatLieu');
 }
 function editEtatLieu(id){
   const el=S.etatsLieux.find(x=>x.id===id);if(!el)return;
-  curEL=JSON.parse(JSON.stringify(el));
-  $('klELId').value=el.id;
-  $('klELTitre').textContent='Modifier l\'état des lieux';
-  optsLocAll('klELBail');
-  $('klELBail').value=curEL.bailId;
-  $('klELType').value=curEL.type;
-  $('klELDate').value=curEL.date;
-  $('klELObs').value=curEL.observations||'';
-  clearPad('sigELLoc');clearPad('sigELBail');
-  renderPiecesEL();
-  ouvrir('modEtatLieu');
-  loadPad('sigELLoc',curEL.sigLoc);
-  loadPad('sigELBail',curEL.sigBail);
+  curEL=JSON.parse(JSON.stringify(el));$('klELId').value=el.id;$('klELTitre').textContent='Modifier l\'état des lieux';
+  optsLocAll('klELBail');$('klELBail').value=curEL.bailId;$('klELType').value=curEL.type;$('klELDate').value=curEL.date;$('klELObs').value=curEL.observations||'';
+  clearPad('sigELLoc');clearPad('sigELBail');renderPiecesEL();ouvrir('modEtatLieu');loadPad('sigELLoc',curEL.sigLoc);loadPad('sigELBail',curEL.sigBail);
 }
 function renderPiecesEL(){
   const c=$('klELPieces');if(!c||!curEL)return;
-  if(!curEL.pieces.length){
-    c.innerHTML='<div class="alert warn">Aucune pièce. Cliquez sur « + Ajouter une pièce ».</div>';
-    return;
-  }
+  if(!curEL.pieces.length){c.innerHTML='<div class="alert warn">Aucune pièce. Cliquez sur « + Ajouter une pièce ».</div>';return;}
   c.innerHTML='';
   curEL.pieces.forEach((p,i)=>{
-    const div=document.createElement('div');
-    div.className='panel';div.style.marginBottom='10px';
-    div.innerHTML=`
-      <div class="row" style="justify-content:space-between;margin-bottom:8px">
-        <input class="el-piece-nom" placeholder="Nom de la pièce (Salon, Cuisine...)" value="${esc(p.nom||'')}"
-               onchange="KL.updPiece(${i},'nom',this.value)" style="flex:1;font-weight:700">
-        <button type="button" class="btn danger sm" onclick="KL.delPiece(${i})">X</button>
-      </div>
-      <div class="fld">
-        <label>Commentaire</label>
-        <textarea rows="1" onchange="KL.updPiece(${i},'commentaire',this.value)">${esc(p.commentaire||'')}</textarea>
-      </div>
-      <div class="fld">
-        <label>Photos (${(p.photos||[]).length})</label>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
-          ${(p.photos||[]).map((ph,j)=>`
-            <div style="position:relative">
-              <img src="${ph}" style="width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--ligne)" onclick="KL.viewPhoto(${i},${j})">
-              <button type="button" class="btn danger sm" style="position:absolute;top:-6px;right:-6px;padding:2px 6px;font-size:10px" onclick="KL.delPhoto(${i},${j})">X</button>
-            </div>`).join('')}
-        </div>
-        <label class="btn ghost sm">+ Photo
-          <input type="file" accept="image/*" capture="environment" hidden onchange="KL.addPhoto(${i},this)">
-        </label>
-      </div>
-      ${curEL.type==='sortie'?`
-        <div class="fld">
-          <label>Retenue sur garantie (FC)</label>
-          <input type="number" min="0" step="any" value="${p.retenue||0}"
-                 onchange="KL.updPiece(${i},'retenue',+this.value||0)">
-        </div>`:''}
-    `;
+    const div=document.createElement('div');div.className='panel';div.style.marginBottom='10px';
+    div.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><input class="el-piece-nom" placeholder="Nom de la pièce (Salon, Cuisine...)" value="${esc(p.nom||'')}" onchange="KL.updPiece(${i},'nom',this.value)" style="flex:1;font-weight:700"><button type="button" class="btn danger sm" onclick="KL.delPiece(${i})">X</button></div><div class="fld"><label>Commentaire</label><textarea rows="1" onchange="KL.updPiece(${i},'commentaire',this.value)">${esc(p.commentaire||'')}</textarea></div><div class="fld"><label>Photos (${(p.photos||[]).length})</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">${(p.photos||[]).map((ph,j)=>`<div style="position:relative"><img src="${ph}" style="width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--ligne)" onclick="KL.viewPhoto(${i},${j})"><button type="button" class="btn danger sm" style="position:absolute;top:-6px;right:-6px;padding:2px 6px;font-size:10px" onclick="KL.delPhoto(${i},${j})">X</button></div>`).join('')}</div><label class="btn ghost sm">+ Photo<input type="file" accept="image/*" capture="environment" hidden onchange="KL.addPhoto(${i},this)"></label></div>${curEL.type==='sortie'?`<div class="fld"><label>Retenue sur garantie (FC)</label><input type="number" min="0" step="any" value="${p.retenue||0}" onchange="KL.updPiece(${i},'retenue',+this.value||0)"></div>`:''}`;
     c.appendChild(div);
   });
 }
 function onELTypeChange(){
   if(!curEL)return;
   const c=$('klELPieces');
-  curEL.pieces.forEach((p,i)=>{
-    const blk=c.children[i];if(!blk)return;
-    const nom=blk.querySelector('.el-piece-nom');
-    const com=blk.querySelector('textarea');
-    if(nom)p.nom=nom.value;
-    if(com)p.commentaire=com.value;
-  });
-  curEL.type=$('klELType').value;
-  renderPiecesEL();
+  curEL.pieces.forEach((p,i)=>{const blk=c.children[i];if(!blk)return;const nom=blk.querySelector('.el-piece-nom');const com=blk.querySelector('textarea');if(nom)p.nom=nom.value;if(com)p.commentaire=com.value;});
+  curEL.type=$('klELType').value;renderPiecesEL();
 }
 function addPiece(){if(!curEL)return;curEL.pieces.push({id:uid(),nom:'',commentaire:'',photos:[],retenue:0});renderPiecesEL();}
 function delPiece(idx){if(!curEL||!confirm('Supprimer cette pièce ?'))return;curEL.pieces.splice(idx,1);renderPiecesEL();}
 function updPiece(idx,key,val){if(!curEL||!curEL.pieces[idx])return;curEL.pieces[idx][key]=val;}
 function addPhoto(idx,inp){
   const f=inp.files[0];if(!f||!curEL)return;
-  compress(inp,data=>{
-    curEL.pieces[idx].photos.push(data);
-    inp.value='';
-    renderPiecesEL();
-  },CONFIG.etatPhotoMaxSide,CONFIG.etatPhotoQuality);
+  compress(inp,data=>{curEL.pieces[idx].photos.push(data);inp.value='';renderPiecesEL();},CONFIG.etatPhotoMaxSide,CONFIG.etatPhotoQuality);
 }
 function delPhoto(pi,phi){if(!curEL||!curEL.pieces[pi])return;curEL.pieces[pi].photos.splice(phi,1);renderPiecesEL();}
 function viewPhoto(pi,phi){
   if(!curEL||!curEL.pieces[pi]||!curEL.pieces[pi].photos[phi])return;
-  const w=window.open('','_blank');
-  if(w)w.document.write('<img src="'+curEL.pieces[pi].photos[phi]+'" style="max-width:100%">');
+  const w=window.open('','_blank');if(w)w.document.write('<img src="'+curEL.pieces[pi].photos[phi]+'" style="max-width:100%">');
 }
 function saveEtatLieu(){
   if(!curEL)return;
-  const bid=$('klELBail').value;
-  if(!bid)return toast('Choisissez un bail.','danger');
+  const bid=$('klELBail').value;if(!bid)return toast('Choisissez un bail.','danger');
   if(!curEL.pieces.length)return toast('Ajoutez au moins une pièce.','warn');
-  curEL.bailId=bid;
-  curEL.type=$('klELType').value;
-  curEL.date=$('klELDate').value||today();
-  curEL.observations=$('klELObs').value.trim();
-  curEL.sigLoc=padData('sigELLoc');
-  curEL.sigBail=padData('sigELBail');
-  const idx=S.etatsLieux.findIndex(x=>x.id===curEL.id);
-  if(idx>=0)S.etatsLieux[idx]=curEL;else S.etatsLieux.push(curEL);
-  save();checkStorage();
-  fermer('modEtatLieu');
-  toast('État des lieux enregistré.');
-  renderAll();
+  curEL.bailId=bid;curEL.type=$('klELType').value;curEL.date=$('klELDate').value||today();curEL.observations=$('klELObs').value.trim();
+  curEL.sigLoc=padData('sigELLoc');curEL.sigBail=padData('sigELBail');
+  const idx=S.etatsLieux.findIndex(x=>x.id===curEL.id);if(idx>=0)S.etatsLieux[idx]=curEL;else S.etatsLieux.push(curEL);
+  save();checkStorage();fermer('modEtatLieu');toast('État des lieux enregistré.');renderAll();
 }
 function delEtatLieu(id){
   if(!confirm('Supprimer cet état des lieux et toutes ses photos ?'))return;
-  S.etatsLieux=S.etatsLieux.filter(x=>x.id!==id);
-  save();checkStorage();toast('État des lieux supprimé.');renderAll();
+  S.etatsLieux=S.etatsLieux.filter(x=>x.id!==id);save();checkStorage();toast('État des lieux supprimé.');renderAll();
 }
 function comparePrompt(){
   if(!S.baux.length)return toast('Aucun bail.','warn');
@@ -2089,32 +2043,21 @@ function comparePrompt(){
   renderCompare();ouvrir('modCompare');
 }
 function renderCompare(){
-  const bid=$('klCompareBail').value;
-  const c=$('compareContent');if(!c)return;
+  const bid=$('klCompareBail').value,c=$('compareContent');if(!c)return;
   if(!bid){c.innerHTML='<div class="alert warn">Sélectionnez un bail.</div>';return;}
   const entree=S.etatsLieux.filter(e=>e.bailId===bid&&e.type==='entree').sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]||null;
   const sortie=S.etatsLieux.filter(e=>e.bailId===bid&&e.type==='sortie').sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]||null;
   if(!entree&&!sortie){c.innerHTML='<div class="alert warn">Aucun état des lieux pour ce bail.</div>';return;}
   const pieces=new Map();
   (entree?.pieces||[]).forEach(p=>pieces.set((p.nom||'').toLowerCase(),{nom:p.nom||'—',entree:p,sortie:null}));
-  (sortie?.pieces||[]).forEach(p=>{
-    const k=(p.nom||'').toLowerCase();
-    if(pieces.has(k))pieces.get(k).sortie=p;
-    else pieces.set(k,{nom:p.nom||'—',entree:null,sortie:p});
-  });
-  let html='<p class="muted"><b>Entrée :</b> '+(entree?esc(entree.date):'—')+' • <b>Sortie :</b> '+(sortie?esc(sortie.date):'—')+'</p>';
-  html+='<div class="tbl-wrap" style="max-height:70vh"><table class="tbl"><thead><tr><th style="width:16%">Pièce</th><th>Entrée</th><th>Sortie</th><th class="num" style="width:12%">Retenue</th></tr></thead><tbody>';
+  (sortie?.pieces||[]).forEach(p=>{const k=(p.nom||'').toLowerCase();if(pieces.has(k))pieces.get(k).sortie=p;else pieces.set(k,{nom:p.nom||'—',entree:null,sortie:p});});
+  let html='<p class="muted"><b>Entrée :</b> '+(entree?esc(entree.date):'—')+' • <b>Sortie :</b> '+(sortie?esc(sortie.date):'—')+'</p><div class="tbl-wrap" style="max-height:70vh"><table class="tbl"><thead><tr><th style="width:16%">Pièce</th><th>Entrée</th><th>Sortie</th><th class="num" style="width:12%">Retenue</th></tr></thead><tbody>';
   let totRet=0;
   pieces.forEach(({nom,entree:pe,sortie:ps})=>{
     const photosE=(pe?.photos||[]).map(ph=>`<img src="${ph}" style="width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--ligne);margin:2px">`).join('');
     const photosS=(ps?.photos||[]).map(ph=>`<img src="${ph}" style="width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--ligne);margin:2px">`).join('');
     const ret=+(ps?.retenue||0);totRet+=ret;
-    html+=`<tr>
-      <td><b>${esc(nom)}</b></td>
-      <td>${photosE||'<span class="muted">—</span>'}${pe?.commentaire?`<div class="muted" style="font-size:11px;margin-top:4px">${esc(pe.commentaire)}</div>`:''}</td>
-      <td>${photosS||'<span class="muted">—</span>'}${ps?.commentaire?`<div class="muted" style="font-size:11px;margin-top:4px">${esc(ps.commentaire)}</div>`:''}</td>
-      <td class="num">${ps?fmt(ret)+' FC':'—'}</td>
-    </tr>`;
+    html+=`<tr><td><b>${esc(nom)}</b></td><td>${photosE||'<span class="muted">—</span>'}${pe?.commentaire?`<div class="muted" style="font-size:11px;margin-top:4px">${esc(pe.commentaire)}</div>`:''}</td><td>${photosS||'<span class="muted">—</span>'}${ps?.commentaire?`<div class="muted" style="font-size:11px;margin-top:4px">${esc(ps.commentaire)}</div>`:''}</td><td class="num">${ps?fmt(ret)+' FC':'—'}</td></tr>`;
   });
   html+='</tbody></table></div>';
   html+=`<div class="alert ${totRet>0?'warn':'ok'}" style="margin-top:10px"><b>Total retenues : ${fmt(totRet)} FC</b>${totRet>0?' — à déduire de la garantie.':''}</div>`;
@@ -2123,159 +2066,387 @@ function renderCompare(){
 function printCompare(){printVia($('compareContent').innerHTML);}
 function etatLieuHTML(el){
   if(!el)return '';
-  const b=idxBaux.get(el.bailId), bi=bienOf(b), p=parcOf(bi), B=S.bailleur;
-  const sL=safeImgSrc(el.sigLoc), sB=safeImgSrc(el.sigBail);
-  let html=`<div style="font-family:Georgia,serif;color:#202020">
-    <h2 style="text-align:center;margin:0">ÉTAT DES LIEUX — ${el.type==='entree'?'ENTRÉE':'SORTIE'}</h2>
-    <p style="text-align:center;margin:4px 0 14px"><b>KOLO LOPANGO</b></p>
-    <p>Bailleur : <b>${esc(B.nom)} ${esc(B.postnom)}</b> — Locataire : <b>${b?esc(locNom(b)):'—'}</b></p>
-    <p>Bien : <b>${esc(bi.label||'—')}</b> — ${esc(p.avenue||'')} N°${esc(p.numero||'')}, ${esc(p.commune||'')}, ${esc(p.ville||'')}</p>
-    <p>Date : <b>${esc(el.date)}</b></p>
-    <table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;margin-top:10px;font-size:12px">
-      <tr><th style="width:18%">Pièce</th><th>Photos & commentaire</th><th style="width:14%">Retenue</th></tr>`;
+  const b=idxBaux.get(el.bailId),bi=bienOf(b),p=parcOf(bi),B=S.bailleur,sL=safeImgSrc(el.sigLoc),sB=safeImgSrc(el.sigBail);
+  let html=`<div style="font-family:Georgia,serif;color:#202020"><h2 style="text-align:center;margin:0">ÉTAT DES LIEUX — ${el.type==='entree'?'ENTRÉE':'SORTIE'}</h2><p style="text-align:center;margin:4px 0 14px"><b>KOLO LOPANGO</b></p><p>Bailleur : <b>${esc(B.nom)} ${esc(B.postnom)}</b> — Locataire : <b>${b?esc(locNom(b)):'—'}</b></p><p>Bien : <b>${esc(bi.label||'—')}</b> — ${esc(p.avenue||'')} N°${esc(p.numero||'')}, ${esc(p.commune||'')}, ${esc(p.ville||'')}</p><p>Date : <b>${esc(el.date)}</b></p><table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;margin-top:10px;font-size:12px"><tr><th style="width:18%">Pièce</th><th>Photos & commentaire</th><th style="width:14%">Retenue</th></tr>`;
   (el.pieces||[]).forEach(pc=>{
     const photos=(pc.photos||[]).map(ph=>`<img src="${ph}" style="width:110px;height:110px;object-fit:cover;margin:2px">`).join('');
-    html+=`<tr>
-      <td><b>${esc(pc.nom||'—')}</b></td>
-      <td>${photos||'—'}${pc.commentaire?`<div style="font-size:11px">${esc(pc.commentaire)}</div>`:''}</td>
-      <td>${pc.retenue?fmt(pc.retenue)+' FC':'—'}</td>
-    </tr>`;
+    html+=`<tr><td><b>${esc(pc.nom||'—')}</b></td><td>${photos||'—'}${pc.commentaire?`<div style="font-size:11px">${esc(pc.commentaire)}</div>`:''}</td><td>${pc.retenue?fmt(pc.retenue)+' FC':'—'}</td></tr>`;
   });
-  html+=`</table>`;
+  html+='</table>';
   if(el.observations)html+=`<p style="margin-top:10px"><b>Observations :</b> ${esc(el.observations)}</p>`;
-  html+=`<table style="width:100%;margin-top:20px"><tr>
-    <td style="text-align:center;width:50%;vertical-align:bottom">${sL?`<img src="${sL}" style="width:100%;max-width:200px;height:58px;object-fit:contain;display:block;margin:0 auto">`:'<div style="height:58px"></div>'}________<br><b>Le Locataire</b></td>
-    <td style="text-align:center;width:50%;vertical-align:bottom">${sB?`<img src="${sB}" style="width:100%;max-width:200px;height:58px;object-fit:contain;display:block;margin:0 auto">`:'<div style="height:58px"></div>'}________<br><b>Le Bailleur</b></td>
-  </tr></table></div>`;
+  html+=`<table style="width:100%;margin-top:20px"><tr><td style="text-align:center;width:50%;vertical-align:bottom">${sL?`<img src="${sL}" style="width:100%;max-width:200px;height:58px;object-fit:contain;display:block;margin:0 auto">`:'<div style="height:58px"></div>'}________<br><b>Le Locataire</b></td><td style="text-align:center;width:50%;vertical-align:bottom">${sB?`<img src="${sB}" style="width:100%;max-width:200px;height:58px;object-fit:contain;display:block;margin:0 auto">`:'<div style="height:58px"></div>'}________<br><b>Le Bailleur</b></td></tr></table></div>`;
   return html;
 }
 function printEtatLieu(){if(!curEL)return toast('Enregistrez d\'abord.','warn');printVia(etatLieuHTML(curEL));}
 function printEtatLieuById(id){const el=S.etatsLieux.find(x=>x.id===id);if(!el)return;printVia(etatLieuHTML(el));}
 
-/* ================= ALERTES & RAPPORTS ================= */
+/* ================= QR CODE ================= */
+const QR={
+  gfMul(x,y){let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x;}return z;},
+  rsDivisor(deg){const r=new Uint8Array(deg);r[deg-1]=1;let root=1;for(let i=0;i<deg;i++){for(let j=0;j<deg;j++){r[j]=this.gfMul(r[j],root);if(j+1<deg)r[j]^=r[j+1];}root=this.gfMul(root,2);}return r;},
+  rsRem(data,div){const res=new Uint8Array(div.length);for(const b of data){const f=b^res[0];res.copyWithin(0,1);res[res.length-1]=0;for(let i=0;i<div.length;i++)res[i]^=this.gfMul(div[i],f);}return res;},
+  ECC_PER:[0,10,16,26,18,24,16,18,22,22,26],
+  BLOCKS:[0,1,1,1,2,2,4,4,4,5,5],
+  TOTAL:[0,26,44,70,100,134,172,196,242,292,346],
+  ALIGN:[null,[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]],
+  make(text){
+    const bytes=new TextEncoder().encode(String(text||''));
+    let ver=1;
+    for(let v=1;v<=10;v++){
+      const dataCw=this.TOTAL[v]-this.ECC_PER[v]*this.BLOCKS[v];
+      const need=2+bytes.length+(v>=10?1:0);
+      if(need<=dataCw){ver=v;break;}
+      ver=10;
+    }
+    const dataCw=this.TOTAL[ver]-this.ECC_PER[ver]*this.BLOCKS[ver];
+    const bits=[];const push=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1);};
+    push(4,4);push(bytes.length,ver>=10?16:8);for(const b of bytes)push(b,8);
+    const capBits=dataCw*8;
+    for(let i=0;i<4&&bits.length<capBits;i++)bits.push(0);
+    while(bits.length%8)bits.push(0);
+    const data=new Uint8Array(dataCw);
+    for(let i=0;i<bits.length;i++)if(bits[i])data[i>>3]|=1<<(7-(i&7));
+    let pad=0xEC;
+    for(let i=Math.ceil(bits.length/8);i<dataCw;i++){data[i]=pad;pad^=0xEC^0x11;}
+    const numBlocks=this.BLOCKS[ver],eccLen=this.ECC_PER[ver];
+    const shortLen=Math.floor(dataCw/numBlocks),longLen=dataCw%numBlocks,numLong=longLen;
+    const blocks=[],eccs=[];let offset=0;const div=this.rsDivisor(eccLen);
+    for(let b=0;b<numBlocks;b++){
+      const len=shortLen+(b>=numBlocks-numLong?1:0);
+      const blk=data.slice(offset,offset+len);offset+=len;
+      blocks.push(blk);eccs.push(this.rsRem(blk,div));
+    }
+    const codewords=[];const maxLen=blocks[numBlocks-1].length;
+    for(let i=0;i<maxLen;i++)for(const blk of blocks)if(i<blk.length)codewords.push(blk[i]);
+    for(let i=0;i<eccLen;i++)for(const ec of eccs)codewords.push(ec[i]);
+    const size=ver*4+17;
+    const m=Array.from({length:size},()=>new Uint8Array(size));
+    const func=Array.from({length:size},()=>new Uint8Array(size));
+    const set=(x,y,v)=>{if(x>=0&&x<size&&y>=0&&y<size){m[y][x]=v?1:0;func[y][x]=1;}};
+    const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy));set(cx+dx,cy+dy,d!==2&&d!==4);}};
+    finder(3,3);finder(size-4,3);finder(3,size-4);
+    for(let i=0;i<size;i++){if(!func[6][i])set(i,6,i%2===0);if(!func[i][6])set(6,i,i%2===0);}
+    const pos=this.ALIGN[ver];
+    for(const cx of pos)for(const cy of pos){
+      if((cx<=8&&cy<=8)||(cx<=8&&cy>=size-9)||(cx>=size-9&&cy<=8))continue;
+      for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy));set(cx+dx,cy+dy,d!==1);}
+    }
+    for(let i=0;i<9;i++){if(!func[8][i])set(i,8,0);if(!func[i][8])set(8,i,0);}
+    for(let i=0;i<8;i++){set(8,size-1-i,0);set(size-1-i,8,0);}
+    set(8,size-8,1);
+    if(ver>=7){let rem=ver;for(let i=0;i<12;i++)rem=(rem<<1)^((rem>>>11)*0x1F25);const bitsV=(ver<<12)|rem;for(let i=0;i<18;i++){const b=(bitsV>>>i)&1,a=size-11+(i%3),c=Math.floor(i/3);set(a,c,b);set(c,a,b);}}
+    let bitIdx=0;const totalBits=codewords.length*8;let up=true;
+    for(let right=size-1;right>=1;right-=2){
+      if(right===6)right--;
+      for(let vert=0;vert<size;vert++){
+        const y=up?size-1-vert:vert;
+        for(let j=0;j<2;j++){
+          const x=right-j;if(func[y][x])continue;
+          let bit=0;if(bitIdx<totalBits){bit=(codewords[bitIdx>>3]>>>(7-(bitIdx&7)))&1;bitIdx++;}
+          m[y][x]=bit;
+        }
+      }
+      up=!up;
+    }
+    const maskFn=(k,x,y)=>{
+      switch(k){case 0:return (x+y)%2===0;case 1:return y%2===0;case 2:return x%3===0;case 3:return (x+y)%3===0;case 4:return (Math.floor(x/3)+Math.floor(y/2))%2===0;case 5:return (x*y)%2+(x*y)%3===0;case 6:return ((x*y)%2+(x*y)%3)%2===0;default:return ((x+y)%2+(x*y)%3)%2===0;}
+    };
+    let bestMask=0,bestScore=1e9,bestMat=null;
+    for(let k=0;k<8;k++){
+      const mat=m.map(r=>r.slice());
+      for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!func[y][x]&&maskFn(k,x,y))mat[y][x]^=1;
+      const dataF=(0<<3)|k;let rem=dataF<<10;
+      while(rem.toString(2).length>=11)rem^=0x537<<(rem.toString(2).length-11);
+      const fmt=((dataF<<10)|rem)^0x5412;
+      for(let i=0;i<=5;i++)mat[i][8]=(fmt>>>i)&1;
+      mat[7][8]=(fmt>>>6)&1;mat[8][8]=(fmt>>>7)&1;mat[8][7]=(fmt>>>8)&1;
+      for(let i=9;i<15;i++)mat[8][14-i]=(fmt>>>i)&1;
+      for(let i=0;i<8;i++)mat[8][size-1-i]=(fmt>>>i)&1;
+      for(let i=8;i<15;i++)mat[size-15+i][8]=(fmt>>>i)&1;
+      mat[size-8][8]=1;
+      let score=0;
+      for(let y=0;y<size;y++){let run=1;for(let x=1;x<size;x++){if(mat[y][x]===mat[y][x-1])run++;else{if(run>=5)score+=run-2;run=1;}}if(run>=5)score+=run-2;}
+      for(let x=0;x<size;x++){let run=1;for(let y=1;y<size;y++){if(mat[y][x]===mat[y-1][x])run++;else{if(run>=5)score+=run-2;run=1;}}if(run>=5)score+=run-2;}
+      let dark=0;mat.forEach(r=>r.forEach(v=>dark+=v));score+=Math.abs(dark*100/(size*size)-50)*2;
+      if(score<bestScore){bestScore=score;bestMask=k;bestMat=mat;}
+    }
+    return {size,matrix:bestMat,version:ver};
+  },
+  svg(text,modulePx){
+    const qr=this.make(text),px=modulePx||4,quiet=4,total=(qr.size+quiet*2)*px;
+    let rects='';
+    for(let y=0;y<qr.size;y++)for(let x=0;x<qr.size;x++)if(qr.matrix[y][x])rects+=`<rect x="${(x+quiet)*px}" y="${(y+quiet)*px}" width="${px}" height="${px}" fill="#000"/>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${total}" height="${total}" viewBox="0 0 ${total} ${total}"><rect width="100%" height="100%" fill="#fff"/>${rects}</svg>`;
+  }
+};
+function receiptFingerprint(p){
+  const raw=[p.num||'',p.bailId||'',p.date||'',p.montantFC||0,p.mois||'',p.annee||'',p.type||''].join('|');
+  const secret=(S.masterCfg&&S.masterCfg.totpSecret)||'KLOPANGO-AUTH-2026-SECRET';
+  const bytes=new TextEncoder().encode(secret+'|KLQ1|'+raw);
+  const h=sha256Bytes(bytes);
+  return Array.from(h.slice(0,8),b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+function qrPayload(p){
+  return 'KLQ1|'+(p.num||'')+'|'+(p.bailId||'')+'|'+(p.date||'')+'|'+(p.montantFC||0)+'|'+(p.mois||'')+'/'+(p.annee||'')+'|'+receiptFingerprint(p);
+}
+function verifyPayload(text){
+  const parts=String(text||'').trim().split('|');
+  if(parts.length!==7||parts[0]!=='KLQ1')return {ok:false,msg:'Format QR invalide.'};
+  const [,num,bailId,date,montant,ma,hash]=parts;
+  const p=S.paiements.find(x=>x.num===num);
+  if(!p)return {ok:false,msg:'Aucune quittance '+num+' dans ce registre local.',raw:parts};
+  const expect=receiptFingerprint(p);
+  if(expect!==hash)return {ok:false,msg:'❌ Empreinte différente : reçu potentiellement falsifié !',raw:parts,expect};
+  if(String(p.bailId)!==bailId||String(p.montantFC)!==montant||String(p.date)!==date||((p.mois+'/'+p.annee)!==ma))return {ok:false,msg:'❌ Champs modifiés par rapport au registre.',raw:parts,expect};
+  return {ok:true,msg:'✅ Reçu authentique : '+num+' — '+fmt(p.montantFC)+' FC — '+p.date,payment:p};
+}
+function ouvrirVerifQR(){$('klVerifyInput').value='';$('klVerifyResult').innerHTML='';ouvrir('modVerify');}
+function verifyQRText(){const res=verifyPayload($('klVerifyInput').value);$('klVerifyResult').innerHTML=`<div class="alert ${res.ok?'ok':'danger'}">${esc(res.msg)}</div>`;}
+async function scanQR(inp){
+  const f=inp.files[0];if(!f)return;
+  $('klVerifyResult').innerHTML='<div class="alert warn">Analyse de l\'image...</div>';
+  try{
+    if('BarcodeDetector' in window){
+      const det=new BarcodeDetector({formats:['qr_code']});
+      const bmp=await createImageBitmap(f);
+      const codes=await det.detect(bmp);
+      if(codes.length){$('klVerifyInput').value=codes[0].rawValue;verifyQRText();return;}
+      $('klVerifyResult').innerHTML='<div class="alert danger">Aucun QR détecté sur la photo.</div>';
+    }else{$('klVerifyResult').innerHTML='<div class="alert warn">Scanner natif indisponible. Saisissez le contenu du QR.</div>';}
+  }catch(e){$('klVerifyResult').innerHTML='<div class="alert danger">Erreur scan : '+esc(e.message)+'</div>';}
+  inp.value='';
+}
+function verifQRQuittance(){
+  const p=S.paiements.find(x=>x.id===window._lastQuittanceId);if(!p)return;
+  const res=verifyPayload(qrPayload(p));
+  $('klVerifyResult').innerHTML=`<div class="alert ${res.ok?'ok':'danger'}">${esc(res.msg)}</div>`;
+  $('klVerifyInput').value=qrPayload(p);
+  fermer('modQuittance');ouvrir('modVerify');
+}
+
+/* ================= PDF NATIF ================= */
+function pdfLatin1(str){return String(str==null?'':str).replace(/\r?\n/g,' ').replace(/[^\x00-\xFF]/g,'?').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');}
+function pdfColor(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return '0 0 0';const n=parseInt(m[1],16);return `${((n>>16)&255)/255} ${((n>>8)&255)/255} ${(n&255)/255}`;}
+function canvasToJpegBytes(dataUrl){
+  return new Promise(res=>{
+    if(!dataUrl||!safeImgSrc(dataUrl))return res(null);
+    const im=new Image();
+    im.onload=()=>{
+      const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;
+      const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(im,0,0);
+      const jpg=cv.toDataURL('image/jpeg',0.85),b64=jpg.split(',')[1]||'',bin=atob(b64);
+      const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+      res({bytes:arr,w:im.width,h:im.height});
+    };
+    im.onerror=()=>res(null);
+    im.src=dataUrl;
+  });
+}
+function buildPdf(pages){
+  const enc=new TextEncoder();const chunks=[];let offset=0;const offsets=[0];
+  const pushStr=s=>{const b=enc.encode(s);chunks.push(b);offset+=b.length;};
+  const pushBin=b=>{chunks.push(b);offset+=b.length;};
+  const obj=(n,body)=>{offsets[n]=offset;pushStr(n+' 0 obj\n'+body+'\nendobj\n');};
+  pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const pageObjs=[];let nextId=5;
+  pages.forEach(pg=>{const contentId=nextId++,pageId=nextId++;const imgs=[];(pg.images||[]).forEach(im=>{const id=nextId++;imgs.push({...im,id});});pageObjs.push({pageId,contentId,imgs,content:pg.content});});
+  const totalObjs=nextId-1;
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids ['+pageObjs.map(p=>p.pageId+' 0 R').join(' ')+'] /Count '+pageObjs.length+' >>');
+  obj(3,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  obj(4,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  pageObjs.forEach(po=>{
+    obj(po.contentId,'<< /Length '+enc.encode(po.content).length+' >>\nstream\n'+po.content+'\nendstream');
+    const xobjs=po.imgs.map((im,i)=>`/Im${i+1} ${im.id} 0 R`).join(' ');
+    obj(po.pageId,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> '+(xobjs?'/XObject << '+xobjs+' >>':'')+' >> /Contents '+po.contentId+' 0 R >>');
+    po.imgs.forEach(im=>{
+      offsets[im.id]=offset;
+      pushStr(im.id+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+im.w+' /Height '+im.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+im.bytes.length+' >>\nstream\n');
+      pushBin(im.bytes);pushStr('\nendstream\nendobj\n');
+    });
+  });
+  const xrefOffset=offset;
+  pushStr('xref\n0 '+(totalObjs+1)+'\n0000000000 65535 f \n');
+  for(let i=1;i<=totalObjs;i++)pushStr(String(offsets[i]||0).padStart(10,'0')+' 00000 n \n');
+  pushStr('trailer\n<< /Size '+(totalObjs+1)+' /Root 1 0 R >>\nstartxref\n'+xrefOffset+'\n%%EOF');
+  const total=chunks.reduce((s,c)=>s+c.length,0),out=new Uint8Array(total);let pos=0;chunks.forEach(c=>{out.set(c,pos);pos+=c.length;});return out;
+}
+const PDF={
+  text(x,y,str,size=10,bold=false,color='#202020'){return `BT /${bold?'F2':'F1'} ${size} Tf ${pdfColor(color)} rg 1 0 0 1 ${x} ${842-y} Tm (${pdfLatin1(str)}) Tj ET\n`;},
+  line(x1,y1,x2,y2,color='#DCCFB8',w=0.7){return `q ${w} w ${pdfColor(color)} RG ${x1} ${842-y1} m ${x2} ${842-y2} l S Q\n`;},
+  rect(x,y,w,h,fill='#FAF7F2',stroke='#DCCFB8'){return `q ${pdfColor(fill)} rg ${pdfColor(stroke)} RG 0.7 w ${x} ${842-y-h} ${w} ${h} re B Q\n`;},
+  image(name,x,y,w,h){return `q ${w} 0 0 ${h} ${x} ${842-y-h} cm /${name} Do Q\n`;},
+  qr(qrObj,x,y,size){
+    const n=qrObj.size,quiet=2,total=n+quiet*2,mod=size/total;let s='q 0 0 0 rg ';
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qrObj.matrix[r][c]){const rx=x+(c+quiet)*mod,ry=842-(y+(r+quiet+1)*mod);s+=`${rx.toFixed(2)} ${ry.toFixed(2)} ${mod.toFixed(2)} ${mod.toFixed(2)} re f `;}
+    return s+'Q\n';
+  }
+};
+async function pdfQuittance(){
+  const id=window._lastQuittanceId,p=S.paiements.find(x=>x.id===id);
+  if(!p)return toast('Aucune quittance ouverte.','warn');
+  const b=idxBaux.get(p.bailId)||{locataire:{nom:'?'}},bi=bienOf(b),pa=parcOf(bi);
+  const imgL=await canvasToJpegBytes(p.sigLoc),imgB=await canvasToJpegBytes(p.sigBail);
+  const qrObj=QR.make(qrPayload(p));const images=[];let y=60,ops='';
+  ops+=PDF.text(40,y,'KOLO LOPANGO — QUITTANCE DE LOYER',16,true,'#111111');y+=18;
+  ops+=PDF.text(40,y,'N° '+(p.num||'—')+'  •  Émise le '+p.date,10,false,'#7A6F5E');y+=10;
+  ops+=PDF.line(40,y,555,y);y+=22;
+  ops+=PDF.rect(40,y-4,515,120);y+=18;
+  ops+=PDF.text(52,y,'Locataire : '+locNom(b),11,true);y+=20;
+  ops+=PDF.text(52,y,'Bien : '+(bi.label||'—'),10);y+=18;
+  ops+=PDF.text(52,y,'Parcelle : '+(pa.avenue||'')+' N°'+(pa.numero||'')+' — '+(pa.commune||''),10);y+=18;
+  ops+=PDF.text(52,y,'Période : '+moisLbl(p.mois)+' '+p.annee+'  •  Type : '+p.type,10);y+=30;
+  ops+=PDF.text(40,y,'Montant reçu : '+fmt(p.montantFC)+' FC  (≈ '+(p.montantFC/S.parite).toFixed(2)+' USD)',14,true,'#8A6B32');y+=28;
+  ops+=PDF.text(40,y,'Soit : '+fmt(p.montant)+' '+p.devise+'  •  Taux : 1$ = '+fmt(S.parite)+' FC',10);y+=20;
+  if(p.billets&&p.billets.length){ops+=PDF.text(40,y,'Billets : '+p.billets.map(x=>x.coupure+' n°'+(x.serie||'—')).join(' • '),9,false,'#7A6F5E');y+=16;}
+  if(p.obs){ops+=PDF.text(40,y,'Observations : '+p.obs,9,false,'#7A6F5E');y+=16;}
+  if(p.signedAt){ops+=PDF.text(40,y,'Signatures horodatées : '+p.signedAt,9,false,'#7A6F5E');y+=16;}
+  const sigY=y+20;
+  ops+=PDF.text(40,sigY,'Signature du locataire',9,true);ops+=PDF.text(320,sigY,'Signature du bailleur / régisseur',9,true);
+  if(imgL){images.push({...imgL,name:'Im1'});ops+=PDF.image('Im1',40,sigY+6,200,64);}
+  if(imgB){images.push({...imgB,name:'Im2'});ops+=PDF.image('Im2',320,sigY+6,200,64);}
+  ops+=PDF.line(40,sigY+76,240,sigY+76);ops+=PDF.line(320,sigY+76,520,sigY+76);
+  ops+=PDF.qr(qrObj,445,650,110);ops+=PDF.text(445,635,'QR anti-faux reçu',8,false,'#7A6F5E');
+  ops+=PDF.text(40,815,'Kolo Lopango — chaque loyer compte — document généré hors-ligne',8,false,'#7A6F5E');
+  const pdf=buildPdf([{content:ops,images}]);
+  downloadFile('quittance_'+(p.num||p.id)+'.pdf',pdf,'application/pdf');
+  toast('PDF téléchargé.');
+}
+
+/* ================= LOGO PNG ================= */
+function exportLogoPNG(size,filename){
+  const im=new Image();
+  im.onload=()=>{
+    const cv=document.createElement('canvas');cv.width=size;cv.height=size;
+    const ctx=cv.getContext('2d');ctx.fillStyle='#1A1917';ctx.fillRect(0,0,size,size);ctx.drawImage(im,0,0,size,size);
+    cv.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);toast(filename+' téléchargé.');},'image/png');
+  };
+  im.onerror=()=>toast('Impossible de charger le logo source.','danger');
+  im.src='./logo.png';
+}
+function exportIconsFromPNG(){
+  const im=new Image();
+  im.onload=()=>{
+    [192,512].forEach(size=>{
+      const cv=document.createElement('canvas');cv.width=cv.height=size;
+      const ctx=cv.getContext('2d');ctx.fillStyle='#1A1917';ctx.fillRect(0,0,size,size);
+      const k=Math.min(size/im.width,size/im.height),w=im.width*k,h=im.height*k;
+      ctx.drawImage(im,(size-w)/2,(size-h)/2,w,h);
+      cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='icon-'+size+'.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);},'image/png');
+    });
+    toast('icon-192.png et icon-512.png téléchargés. Envoie-les sur GitHub.');
+  };
+  im.onerror=()=>toast('logo.png introuvable à la racine.','danger');
+  im.src='./logo.png';
+}
+
+/* ================= RECHERCHE GLOBALE ================= */
+function ouvrirRecherche(){
+  $('klSearchInput').value='';$('klSearchType').value='all';renderSearch();ouvrir('modSearch');
+  setTimeout(()=>{try{$('klSearchInput').focus();}catch(e){}},80);
+}
+function renderSearch(){
+  const q=($('klSearchInput').value||'').trim().toLowerCase(),type=$('klSearchType').value,out=$('klSearchResults');
+  if(!q){out.innerHTML='<div class="alert ok">Saisissez un mot-clé (nom, téléphone, n° quittance, n° billet, montant, bien...).</div>';$('klSearchCount').textContent='';return;}
+  const hits=[];const match=(...vals)=>vals.some(v=>String(v||'').toLowerCase().includes(q));
+  if(type==='all'||type==='baux'){
+    S.baux.forEach(b=>{
+      const bi=bienOf(b),p=parcOf(bi),L=b.locataire||{};
+      if(match(locNom(b),L.prenoms,L.telephone,L.adresse,bi.label,p.avenue,p.quartier,p.commune,p.ville))
+        hits.push({cat:'Bail / Locataire',title:locNom(b)+' — '+(bi.label||''),sub:(L.telephone||'—')+' • '+(bi.label||'')+' • '+b.statut,act:`KL.editBail('${esc(b.id)}')`});
+    });
+  }
+  if(type==='all'||type==='paiements'){
+    S.paiements.forEach(p=>{
+      const b=idxBaux.get(p.bailId)||{locataire:{nom:'?'}};
+      if(match(p.num,locNom(b),p.date,p.montantFC,p.montant,p.obs,moisLbl(p.mois),p.annee,p.type))
+        hits.push({cat:'Quittance',title:(p.num||'—')+' — '+locNom(b),sub:p.date+' • '+fmt(p.montantFC)+' FC • '+moisLbl(p.mois)+' '+p.annee,act:`KL.quittance('${esc(p.id)}')`});
+    });
+  }
+  if(type==='all'||type==='billets'){
+    S.billets.forEach(x=>{
+      const b=idxBaux.get(x.bailId);
+      if(match(x.serie,x.coupure,x.etat,x.date,b?locNom(b):''))
+        hits.push({cat:'Billet',title:(x.coupure||'')+' — n° '+(x.serie||'—'),sub:(b?locNom(b):'—')+' • '+x.etat+' • '+x.date,act:`KL.aller('encaissements')`});
+    });
+  }
+  if(type==='all'||type==='biens'){
+    S.parcelles.forEach(pa=>{
+      if(match(pa.avenue,pa.numero,pa.quartier,pa.commune,pa.ville,pa.obs))
+        hits.push({cat:'Parcelle',title:pa.avenue+' N°'+pa.numero,sub:(pa.quartier||'')+' / '+(pa.commune||'')+' / '+(pa.ville||''),act:`KL.aller('parcelles')`});
+    });
+    S.biens.forEach(bi=>{
+      const pa=parcOf(bi);
+      if(match(bi.label,bi.type,bi.obs,pa.avenue,pa.numero))
+        hits.push({cat:'Bien',title:bi.label+' ('+bi.type+')',sub:fmt(toFC(bi.loyer,bi.devise))+' FC/mois • '+pa.avenue+' N°'+pa.numero,act:`KL.aller('parcelles')`});
+    });
+  }
+  if(type==='all'||type==='etatslieux'){
+    S.etatsLieux.forEach(el=>{
+      const b=idxBaux.get(el.bailId);
+      if(match(el.date,el.observations,b?locNom(b):'',el.type))
+        hits.push({cat:'État des lieux',title:(el.type==='entree'?'Entrée':'Sortie')+' — '+(b?locNom(b):''),sub:el.date+' • '+pieceTotalPhotos(el.pieces)+' photo(s) • '+pieceTotalRetenues(el.pieces)+' FC retenues',act:`KL.editEtatLieu('${esc(el.id)}')`});
+    });
+  }
+  $('klSearchCount').textContent=hits.length+' résultat(s)';
+  out.innerHTML=hits.length?hits.slice(0,200).map(h=>`<div class="panel" style="padding:10px 12px;margin:6px 0;cursor:pointer" onclick="KL.fermer('modSearch');${h.act}"><div class="row" style="justify-content:space-between"><div><span class="pill info">${esc(h.cat)}</span> <b>${esc(h.title)}</b></div><span class="muted">Ouvrir →</span></div><div class="muted" style="margin-top:4px">${esc(h.sub)}</div></div>`).join(''):'<div class="alert warn">Aucun résultat.</div>';
+}
+
+/* ================= ALERTES / RAPPORTS ================= */
 function calcAlertes(){
-  const A=[], now=new Date(), m=now.getMonth()+1, y=now.getFullYear(), d=now.getDate();
+  const A=[],now=new Date(),m=now.getMonth()+1,y=now.getFullYear(),d=now.getDate();
   const paidThisMonth=new Set(S.paiements.filter(p=>p.mois===m&&p.annee===y&&p.type==='loyer').map(p=>p.bailId));
   actifs().forEach(b=>{
     if(!paidThisMonth.has(b.id)&&d>7)A.push(['bad','[CRITIQUE] Loyer impayé > 7 jours : '+bailLbl(b)+' ('+moisLbl(m)+').']);
-    const fin=moisDebut(b.debut);fin.setMonth(fin.getMonth()+b.duree);
-    const j=(fin-now)/864e5;
+    const fin=moisDebut(b.debut);fin.setMonth(fin.getMonth()+b.duree);const j=(fin-now)/864e5;
     if(j>0&&j<30)A.push(['warn','[ATTENTION] Bail échéant dans '+Math.round(j)+' j : '+bailLbl(b)+'.']);
-    const hasEntree=S.etatsLieux.some(e=>e.bailId===b.id&&e.type==='entree');
-    if(!hasEntree)A.push(['warn','[INFO] Bail sans état des lieux d\'entrée : '+bailLbl(b)+'.']);
+    if(!S.etatsLieux.some(e=>e.bailId===b.id&&e.type==='entree'))A.push(['warn','[INFO] Bail sans état des lieux d\'entrée : '+bailLbl(b)+'.']);
   });
-  S.baux.filter(b=>b.statut==='cloture').forEach(b=>{
-    const hasSortie=S.etatsLieux.some(e=>e.bailId===b.id&&e.type==='sortie');
-    if(!hasSortie)A.push(['warn','[INFO] Bail clôturé sans état des lieux de sortie : '+bailLbl(b)+'.']);
-  });
-  S.arrieres.filter(a=>a.type==='arriere'&&(a.reste==null?a.montant:a.reste)>0).forEach(a=>{
-    if((now-parseLocalDate(a.date))/864e5>30){
-      const b=idxBaux.get(a.bailId);
-      if(b)A.push(['bad','[CRITIQUE] Arriéré > 30 j : '+bailLbl(b)+' — reste '+dispFC(a.reste!=null?a.reste:a.montant)+'.']);
-    }
-  });
-  S.billets.filter(x=>!x.sortie&&(x.etat==='Usé'||x.etat==='Déchiré (refusable)')).forEach(x=>{
-    const b=idxBaux.get(x.bailId);
-    A.push(['bad','[CRITIQUE] Billet '+x.coupure+' '+x.etat+' de '+(b?locNom(b):'?')+' → sortie prioritaire.']);
-  });
-  S.travaux.filter(t=>t.justif==='Aucun').forEach(t=>{
-    const b=idxBaux.get(t.bailId);
-    A.push(['bad','[CRITIQUE] Déduction SANS justificatif : '+(b?bailLbl(b):'?')+' — '+dispFC(t.montant)+'.']);
-  });
+  S.baux.filter(b=>b.statut==='cloture').forEach(b=>{if(!S.etatsLieux.some(e=>e.bailId===b.id&&e.type==='sortie'))A.push(['warn','[INFO] Bail clôturé sans état des lieux de sortie : '+bailLbl(b)+'.']);});
+  S.arrieres.filter(a=>a.type==='arriere'&&(a.reste==null?a.montant:a.reste)>0).forEach(a=>{if((now-parseLocalDate(a.date))/864e5>30){const b=idxBaux.get(a.bailId);if(b)A.push(['bad','[CRITIQUE] Arriéré > 30 j : '+bailLbl(b)+' — reste '+dispFC(a.reste!=null?a.reste:a.montant)+'.']);}});
+  S.billets.filter(x=>!x.sortie&&(x.etat==='Usé'||x.etat==='Déchiré (refusable)')).forEach(x=>{const b=idxBaux.get(x.bailId);A.push(['bad','[CRITIQUE] Billet '+x.coupure+' '+x.etat+' de '+(b?locNom(b):'?')+' → sortie prioritaire.']);});
+  S.travaux.filter(t=>t.justif==='Aucun').forEach(t=>{const b=idxBaux.get(t.bailId);A.push(['bad','[CRITIQUE] Déduction SANS justificatif : '+(b?bailLbl(b):'?')+' — '+dispFC(t.montant)+'.']);});
   const html=A.length?A.map(a=>`<div class="alert ${a[0]==='bad'?'danger':'warn'}">${esc(a[1])}</div>`).join(''):'<div class="alert ok">[OK] Silence radio : aucune anomalie détectée.</div>';
-  $('klAlertes').innerHTML=html;$('rapAlertes').innerHTML=html;
-  lastAlerts=A.map(a=>a[1]);
-  return A;
+  $('klAlertes').innerHTML=html;$('rapAlertes').innerHTML=html;lastAlerts=A.map(a=>a[1]);return A;
 }
-function alertesWhatsapp(){
-  const A=calcAlertes();
-  location.href='https://wa.me/?text='+encodeURIComponent('KOLO LOPANGO — ALERTES\n'+(A.length?A.map(a=>a[1]).join('\n'):'Aucune anomalie.'));
-}
+function alertesWhatsapp(){const A=calcAlertes();location.href='https://wa.me/?text='+encodeURIComponent('KOLO LOPANGO — ALERTES\n'+(A.length?A.map(a=>a[1]).join('\n'):'Aucune anomalie.'));}
 function genRapport(){
-  const m=new Date().getMonth()+1, y=new Date().getFullYear();
-  const ps=S.paiements.filter(p=>p.mois===m&&p.annee===y);
-  const tot=ps.reduce((s,p)=>s+p.montantFC,0);
+  const m=new Date().getMonth()+1,y=new Date().getFullYear();
+  const ps=S.paiements.filter(p=>p.mois===m&&p.annee===y),tot=ps.reduce((s,p)=>s+p.montantFC,0);
   const arr=S.arrieres.filter(a=>a.type==='arriere').reduce((s,a)=>s+(a.reste!=null?a.reste:a.montant),0);
   const av=S.arrieres.filter(a=>a.type==='avance').reduce((s,a)=>s+(a.reste!=null?a.reste:a.montant),0);
   const gar=S.baux.filter(b=>!b.garantieRestituee).reduce((s,b)=>s+toFC(b.garantMontant||0,b.devise||'FC'),0);
   const trv=S.travaux.reduce((s,t)=>s+travReste(t),0);
   const badBil=S.billets.filter(x=>!x.sortie&&(x.etat==='Usé'||x.etat==='Déchiré (refusable)')).length;
-  const txt=`RAPPORT MENSUEL KOLO LOPANGO — ${moisLbl(m)} ${y}
-----------------------------------------
-Encaissements : ${fmt(tot)} FC (≈ ${(tot/S.parite).toFixed(2)} $) sur ${ps.length} paiement(s).
-Arriérés cumulés : ${fmt(arr)} FC.
-Avances locataires : ${fmt(av)} FC.
-Garanties dues (passif) : ${fmt(gar)} FC.
-Travaux restant à déduire : ${fmt(trv)} FC.
-Billets USD à risque : ${badBil}.
-----------------------------------------
-Généré le ${today()}`;
-  $('rapportPrev').value=txt;
-  return txt;
+  const txt=`RAPPORT MENSUEL KOLO LOPANGO — ${moisLbl(m)} ${y}\n----------------------------------------\nEncaissements : ${fmt(tot)} FC (≈ ${(tot/S.parite).toFixed(2)} $) sur ${ps.length} paiement(s).\nArriérés cumulés : ${fmt(arr)} FC.\nAvances locataires : ${fmt(av)} FC.\nGaranties dues (passif) : ${fmt(gar)} FC.\nTravaux restant à déduire : ${fmt(trv)} FC.\nBillets USD à risque : ${badBil}.\n----------------------------------------\nGénéré le ${today()}`;
+  $('rapportPrev').value=txt;return txt;
 }
-function rapportWhatsapp(){
-  const num=($('proprioWhatsapp').value||'').replace(/\D/g,'');
-  const txt=genRapport();
-  location.href=(num?'https://wa.me/'+num:'https://wa.me/')+'?text='+encodeURIComponent(txt);
-}
-function copier(id){
-  const el=$(id);if(!el)return;
-  const txt=el.value||el.textContent||'';
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>toast('Copié.')).catch(()=>{});}
-  else{el.select();document.execCommand('copy');toast('Copié.');}
-}
+function rapportWhatsapp(){const num=($('proprioWhatsapp').value||'').replace(/\D/g,'');const txt=genRapport();location.href=(num?'https://wa.me/'+num:'https://wa.me/')+'?text='+encodeURIComponent(txt);}
+function copier(id){const el=$(id);if(!el)return;const txt=el.value||el.textContent||'';if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>toast('Copié.')).catch(()=>{});}else{el.select();document.execCommand('copy');toast('Copié.');}}
 
 /* ================= EXPORT CSV ================= */
-function csvCell(v){
-  const s=String(v==null?'':v).replace(/\r?\n/g,' ');
-  if(/[",]/.test(s))return '"'+s.replace(/"/g,'""')+'"';
-  return s;
-}
+function csvCell(v){const s=String(v==null?'':v).replace(/\r?\n/g,' ');return /[",]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
 function downloadFile(name,content,mime='text/plain;charset=utf-8'){
-  const blob=new Blob([content],{type:mime});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download=name;
-  document.body.appendChild(a);a.click();
+  const blob=new Blob([content],{type:mime}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);
 }
 function exportCSV(kind){
   if(!gerantOK()){toast('Export protégé : PIN requis.','warn');return ouvrirGerant();}
   const rows=[];
-  if(kind==='billets'){
-    rows.push(['Date','Locataire','Coupure','N° série','État','Sortie prioritaire']);
-    S.billets.forEach(x=>{const b=idxBaux.get(x.bailId);rows.push([x.date,b?locNom(b):'',x.coupure,x.serie||'',x.etat,x.sortie?'Oui':'Non']);});
-  }else if(kind==='loyers'){
-    const y=+$('loyAnnee').value||new Date().getFullYear();
-    rows.push(['Locataire','Bien','Année','Mois','Date(s)','Montant cumulé FC','≈ USD','Signatures L+B']);
-    S.baux.forEach(b=>{MOIS.forEach((m,i)=>{
-      const list=S.paiements.filter(p=>p.bailId===b.id&&p.annee===y&&p.mois===i+1&&p.type==='loyer');
-      const tot=list.reduce((s,p)=>s+p.montantFC,0);
-      const signed=list.length&&list.every(p=>p.sigLoc&&p.sigBail)?'Oui':'Non';
-      rows.push([locNom(b),bienOf(b).label||'',y,m,list.map(p=>p.date).join(' / '),tot,(tot/S.parite).toFixed(2),list.length?signed:'—']);
-    });});
-  }else if(kind==='paiements'){
-    rows.push(['Date','Locataire','Bien','Mois','Année','Type','Montant','Devise','Montant FC','Équivalent USD','N° Quittance','Horodatage','Obs']);
-    S.paiements.forEach(p=>{const b=idxBaux.get(p.bailId);rows.push([p.date,b?locNom(b):'',b?bienOf(b).label:'',moisLbl(p.mois),p.annee,p.type,p.montant,p.devise,p.montantFC,(p.montantFC/S.parite).toFixed(2),p.num||'',p.signedAt||'',p.obs||'']);});
-  }else if(kind==='utilities'){
-    rows.push(['Date','Locataire','Bien','Année','Mois','REGIDESO FC','SNEL FC','Obs']);
-    S.utilities.forEach(u=>{const b=idxBaux.get(u.bailId);rows.push([u.date,b?locNom(b):'',b?bienOf(b).label:'',u.annee,moisLbl(u.mois),u.regideso,u.snel,u.obs||'']);});
-  }else if(kind==='arrieres'){
-    rows.push(['Locataire','Année','Type','Montant FC','Date','Reste FC','Obs']);
-    S.arrieres.forEach(a=>{const b=idxBaux.get(a.bailId);rows.push([b?locNom(b):'',a.annee,a.type,a.montant,a.date,a.reste!=null?a.reste:a.montant,a.obs||'']);});
-  }else if(kind==='travaux'){
-    rows.push(['Date','Locataire','Description','Montant FC','Déduction','Début','Reste à déduire','Justificatif']);
-    S.travaux.forEach(t=>{const b=idxBaux.get(t.bailId);rows.push([t.date,b?locNom(b):'',t.desc||'',t.montant,t.deduction,t.debut,travReste(t),t.justif]);});
-  }else if(kind==='garanties'){
-    rows.push(['Locataire','Bien','Montant','Devise','Mois couverts','Statut','Date']);
-    S.baux.forEach(b=>{rows.push([locNom(b),bienOf(b).label||'',b.garantMontant||0,b.devise||'FC',b.garantMois||0,b.garantieRestituee?'Restituée':'Détenue',b.garantieDate||b.debut||'']);});
-  }
+  if(kind==='billets'){rows.push(['Date','Locataire','Coupure','N° série','État','Sortie prioritaire']);S.billets.forEach(x=>{const b=idxBaux.get(x.bailId);rows.push([x.date,b?locNom(b):'',x.coupure,x.serie||'',x.etat,x.sortie?'Oui':'Non']);});}
+  else if(kind==='loyers'){const y=+$('loyAnnee').value||new Date().getFullYear();rows.push(['Locataire','Bien','Année','Mois','Date(s)','Montant cumulé FC','≈ USD','Signatures L+B']);S.baux.forEach(b=>{MOIS.forEach((m,i)=>{const list=S.paiements.filter(p=>p.bailId===b.id&&p.annee===y&&p.mois===i+1&&p.type==='loyer');const tot=list.reduce((s,p)=>s+p.montantFC,0);const signed=list.length&&list.every(p=>p.sigLoc&&p.sigBail)?'Oui':'Non';rows.push([locNom(b),bienOf(b).label||'',y,m,list.map(p=>p.date).join(' / '),tot,(tot/S.parite).toFixed(2),list.length?signed:'—']);});});}
+  else if(kind==='paiements'){rows.push(['Date','Locataire','Bien','Mois','Année','Type','Montant','Devise','Montant FC','Équivalent USD','N° Quittance','Horodatage','Obs']);S.paiements.forEach(p=>{const b=idxBaux.get(p.bailId);rows.push([p.date,b?locNom(b):'',b?bienOf(b).label:'',moisLbl(p.mois),p.annee,p.type,p.montant,p.devise,p.montantFC,(p.montantFC/S.parite).toFixed(2),p.num||'',p.signedAt||'',p.obs||'']);});}
+  else if(kind==='utilities'){rows.push(['Date','Locataire','Bien','Année','Mois','REGIDESO FC','SNEL FC','Obs']);S.utilities.forEach(u=>{const b=idxBaux.get(u.bailId);rows.push([u.date,b?locNom(b):'',b?bienOf(b).label:'',u.annee,moisLbl(u.mois),u.regideso,u.snel,u.obs||'']);});}
+  else if(kind==='arrieres'){rows.push(['Locataire','Année','Type','Montant FC','Date','Reste FC','Obs']);S.arrieres.forEach(a=>{const b=idxBaux.get(a.bailId);rows.push([b?locNom(b):'',a.annee,a.type,a.montant,a.date,a.reste!=null?a.reste:a.montant,a.obs||'']);});}
+  else if(kind==='travaux'){rows.push(['Date','Locataire','Description','Montant FC','Déduction','Début','Reste à déduire','Justificatif']);S.travaux.forEach(t=>{const b=idxBaux.get(t.bailId);rows.push([t.date,b?locNom(b):'',t.desc||'',t.montant,t.deduction,t.debut,travReste(t),t.justif]);});}
+  else if(kind==='garanties'){rows.push(['Locataire','Bien','Montant','Devise','Mois couverts','Statut','Date']);S.baux.forEach(b=>{rows.push([locNom(b),bienOf(b).label||'',b.garantMontant||0,b.devise||'FC',b.garantMois||0,b.garantieRestituee?'Restituée':'Détenue',b.garantieDate||b.debut||'']);});}
   const csv='\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
   downloadFile('kolo_lopango_'+kind+'_'+today()+'.csv',csv,'text/csv;charset=utf-8');
   toast('Export CSV prêt.');
 }
 
-/* ================= SAUVEGARDE / RESTAURATION ================= */
+/* ================= SAUVEGARDE ================= */
 function backup(){
   if(!gerantOK()){toast('Sauvegarde protégée : PIN requis.','warn');return ouvrirGerant();}
   downloadFile('kolo_lopango_backup_'+today()+'.json',JSON.stringify(S,null,2),'application/json;charset=utf-8');
@@ -2286,143 +2457,79 @@ function restore(inp){
   const f=inp.files[0];if(!f)return;
   const r=new FileReader();
   r.onload=e=>{
-    try{
-      const data=JSON.parse(e.target.result);
-      if(!data||typeof data!=='object')throw new Error('bad');
-      S=Object.assign(defaultState(),data);
-      save();syncActivationUI();renderAll();
-      toast('Sauvegarde restaurée.');
-    }catch(err){toast('Fichier invalide.','danger');}
+    try{const data=JSON.parse(e.target.result);if(!data||typeof data!=='object')throw new Error('bad');S=normalizeState(data);save();syncActivationUI();renderAll();toast('Sauvegarde restaurée.');}
+    catch(err){toast('Fichier invalide.','danger');}
     inp.value='';
   };
   r.readAsText(f);
 }
 function partager(kind){
   if(!gerantOK()){toast('Action protégée.','warn');return ouvrirGerant();}
-  let name='', content='', mime='text/plain';
+  let name='',content='',mime='text/plain';
   if(kind==='alertes'){name='alertes_kolo_'+today()+'.txt';content=lastAlerts.length?lastAlerts.join('\n'):'Aucune anomalie.';}
   else{name='kolo_lopango_archive_'+today()+'.json';content=JSON.stringify(S,null,2);mime='application/json';}
   try{
     const file=new File([content],name,{type:mime});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
-      navigator.share({files:[file],title:'Kolo Lopango',text:'Transmission Kolo Lopango'});
-    }else{downloadFile(name,content,mime);toast('Fichier téléchargé.');}
+    if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:'Kolo Lopango',text:'Transmission Kolo Lopango'});
+    else{downloadFile(name,content,mime);toast('Fichier téléchargé.');}
   }catch(e){downloadFile(name,content,mime);toast('Fichier téléchargé.');}
 }
 
 /* ================= IMPRESSION ================= */
 async function printVia(html){
-  if(!printCssInjected){
-    const st=document.createElement('style');
-    st.textContent='@media print{#klPrintArea.print-only{display:block!important;position:static!important;left:auto!important;top:auto!important;width:100%!important;opacity:1!important;z-index:auto!important;}}';
-    document.head.appendChild(st);printCssInjected=true;
-  }
-  const area=$('klPrintArea');
-  area.innerHTML=html;
+  if(!printCssInjected){const st=document.createElement('style');st.textContent='@media print{#klPrintArea.print-only{display:block!important;position:static!important;left:auto!important;top:auto!important;width:100%!important;opacity:1!important;z-index:auto!important;}}';document.head.appendChild(st);printCssInjected=true;}
+  const area=$('klPrintArea');area.innerHTML=html;
   area.style.cssText='display:block;position:fixed;left:-9999px;top:0;width:794px;background:#fff;opacity:1;pointer-events:none;z-index:-1;';
   const imgs=[...area.querySelectorAll('img')];
-  await Promise.all(imgs.map(im=>{
-    if(im.decode)return im.decode().catch(()=>{});
-    if(im.complete)return Promise.resolve();
-    return new Promise(res=>{im.onload=res;im.onerror=res;});
-  }));
+  await Promise.all(imgs.map(im=>{if(im.decode)return im.decode().catch(()=>{});if(im.complete)return Promise.resolve();return new Promise(res=>{im.onload=res;im.onerror=res;});}));
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-  const cleanup=()=>{area.style.cssText='';};
-  window.onafterprint=cleanup;
-  window.print();
-  setTimeout(cleanup,2000);
+  const cleanup=()=>{area.style.cssText='';};window.onafterprint=cleanup;window.print();setTimeout(cleanup,2000);
 }
 
 /* ================= RENDU ================= */
 function renderKPIs(){
-  const now=new Date(), m=now.getMonth()+1, y=now.getFullYear();
+  const now=new Date(),m=now.getMonth()+1,y=now.getFullYear();
   const pMois=S.paiements.filter(p=>p.mois===m&&p.annee===y).reduce((s,p)=>s+p.montantFC,0);
-  $('kpiMoisFC').textContent=dispFC(pMois);
-  $('kpiMoisUSD').textContent='≈ '+(pMois/S.parite).toFixed(2)+' $';
-  const totalBiens=S.biens.length;
-  const occB=totalBiens?Math.round((actifs().length/totalBiens)*100):0;
+  $('kpiMoisFC').textContent=dispFC(pMois);$('kpiMoisUSD').textContent='≈ '+(pMois/S.parite).toFixed(2)+' $';
+  const totalBiens=S.biens.length,occB=totalBiens?Math.round((actifs().length/totalBiens)*100):0;
   $('kpiOccup').textContent=occB+'%';
   const arr=S.arrieres.filter(a=>a.type==='arriere').reduce((s,a)=>s+(a.reste!=null?a.reste:a.montant),0);
   const av=S.arrieres.filter(a=>a.type==='avance').reduce((s,a)=>s+(a.reste!=null?a.reste:a.montant),0);
   const gar=S.baux.filter(b=>!b.garantieRestituee).reduce((s,b)=>s+toFC(b.garantMontant||0,b.devise||'FC'),0);
   const trv=S.travaux.reduce((s,t)=>s+travReste(t),0);
-  $('kpiArrieres').textContent=dispFC(arr);
-  $('kpiAvances').textContent=dispFC(av);
-  $('kpiGarantie').textContent=dispFC(gar);
-  $('kpiTravaux').textContent=dispFC(trv);
-  const utilNonVal=S.utilities.filter(u=>!u.sigBail).reduce((s,u)=>s+(u.regideso||0)+(u.snel||0),0);
-  $('kpiUtil').textContent=dispFC(utilNonVal);
+  $('kpiArrieres').textContent=dispFC(arr);$('kpiAvances').textContent=dispFC(av);$('kpiGarantie').textContent=dispFC(gar);$('kpiTravaux').textContent=dispFC(trv);
+  const utilNonVal=S.utilities.filter(u=>!u.sigBail).reduce((s,u)=>s+(u.regideso||0)+(u.snel||0),0);$('kpiUtil').textContent=dispFC(utilNonVal);
 }
 function renderDashboard(){
-  const now=new Date(), m=now.getMonth()+1, y=now.getFullYear();
+  const now=new Date(),m=now.getMonth()+1,y=now.getFullYear();
   const paidSet=new Set(S.paiements.filter(p=>p.mois===m&&p.annee===y&&p.type==='loyer').map(p=>p.bailId));
-  $('tbEcheancier').innerHTML=actifs().map(b=>{
-    const paye=paidSet.has(b.id);
-    return `<tr><td><b>${esc(locNom(b))}</b></td><td>${esc(bienOf(b).label||'')}</td><td class="num">${dispFC(toFC(b.loyer,b.devise))}</td><td>${moisLbl(m)} ${y}</td><td>${paye?'<span class="pill ok">Payé</span>':'<span class="pill bad">En attente</span>'}</td><td>${paye?'—':`<button type="button" class="btn ghost sm" onclick="KL.relance('${esc(b.id)}')">Relancer WA</button>`}</td></tr>`;
-  }).join('')||'<tr><td colspan="6" class="muted">Aucun bail actif.</td></tr>';
-  $('tbDashParcelles').innerHTML=S.biens.map(bi=>{
-    const p=parcOf(bi), b=actifs().find(x=>x.bienId===bi.id);
-    const last=b?S.paiements.filter(x=>x.bailId===b.id).sort((a,c)=>c.date.localeCompare(a.date))[0]:null;
-    return `<tr><td>${esc(p.avenue||'')} N°${esc(p.numero||'')}</td><td>${esc(bi.label)}</td><td>${b?esc(locNom(b)):'<span class="muted">Libre</span>'}</td><td class="num">${dispFC(toFC(bi.loyer,bi.devise))}</td><td>${b?(paidSet.has(b.id)?'<span class="pill ok">Payé</span>':'<span class="pill warn">À payer</span>'):'—'}</td><td>${last?last.date:'—'}</td></tr>`;
-  }).join('')||'<tr><td colspan="6" class="muted">Aucun bien.</td></tr>';
-  $('tbDashPaiements').innerHTML=S.paiements.slice(-8).reverse().map(p=>{
-    const b=idxBaux.get(p.bailId)||{locataire:{nom:'?'}};
-    return `<tr><td>${p.date}</td><td>${esc(locNom(b))}</td><td>${moisLbl(p.mois)} ${p.annee}</td><td class="num">${fmt(p.montantFC)}</td><td class="num">≈ ${(p.montantFC/S.parite).toFixed(2)}</td><td>${(p.billets||[]).length} billet(s)</td><td>${p.sigLoc&&p.sigBail?'<span class="pill ok">L+B</span>':'<span class="pill warn">Partiel</span>'}</td></tr>`;
-  }).join('')||'<tr><td colspan="7" class="muted">Aucun paiement récent.</td></tr>';
+  $('tbEcheancier').innerHTML=actifs().map(b=>{const paye=paidSet.has(b.id);return `<tr><td><b>${esc(locNom(b))}</b></td><td>${esc(bienOf(b).label||'')}</td><td class="num">${dispFC(toFC(b.loyer,b.devise))}</td><td>${moisLbl(m)} ${y}</td><td>${paye?'<span class="pill ok">Payé</span>':'<span class="pill bad">En attente</span>'}</td><td>${paye?'—':`<button type="button" class="btn ghost sm" onclick="KL.relance('${esc(b.id)}')">Relancer WA</button>`}</td></tr>`;}).join('')||'<tr><td colspan="6" class="muted">Aucun bail actif.</td></tr>';
+  $('tbDashParcelles').innerHTML=S.biens.map(bi=>{const p=parcOf(bi),b=actifs().find(x=>x.bienId===bi.id),last=b?S.paiements.filter(x=>x.bailId===b.id).sort((a,c)=>c.date.localeCompare(a.date))[0]:null;return `<tr><td>${esc(p.avenue||'')} N°${esc(p.numero||'')}</td><td>${esc(bi.label)}</td><td>${b?esc(locNom(b)):'<span class="muted">Libre</span>'}</td><td class="num">${dispFC(toFC(bi.loyer,bi.devise))}</td><td>${b?(paidSet.has(b.id)?'<span class="pill ok">Payé</span>':'<span class="pill warn">À payer</span>'):'—'}</td><td>${last?last.date:'—'}</td></tr>`;}).join('')||'<tr><td colspan="6" class="muted">Aucun bien.</td></tr>';
+  $('tbDashPaiements').innerHTML=S.paiements.slice(-8).reverse().map(p=>{const b=idxBaux.get(p.bailId)||{locataire:{nom:'?'}};return `<tr><td>${p.date}</td><td>${esc(locNom(b))}</td><td>${moisLbl(p.mois)} ${p.annee}</td><td class="num">${fmt(p.montantFC)}</td><td class="num">≈ ${(p.montantFC/S.parite).toFixed(2)}</td><td>${(p.billets||[]).length} billet(s)</td><td>${p.sigLoc&&p.sigBail?'<span class="pill ok">L+B</span>':'<span class="pill warn">Partiel</span>'}</td></tr>`;}).join('')||'<tr><td colspan="7" class="muted">Aucun paiement récent.</td></tr>';
 }
 function renderBailleur(){
   const b=S.bailleur;
-  ['Nom','Postnom','Prenoms','EtatCivil','Province','Commune','Adresse','Telephone'].forEach(k=>{
-    const el=$('b'+k);if(el&&document.activeElement!==el)el.value=b[k.charAt(0).toLowerCase()+k.slice(1)]||'';
-  });
-  const ph=safeImgSrc(b.photo);
-  $('boxPhotoBailleur').innerHTML=ph?'<img src="'+ph+'">':'PHOTO';
+  ['Nom','Postnom','Prenoms','EtatCivil','Province','Commune','Adresse','Telephone'].forEach(k=>{const el=$('b'+k);if(el&&document.activeElement!==el)el.value=b[k.charAt(0).toLowerCase()+k.slice(1)]||'';});
+  const ph=safeImgSrc(b.photo);$('boxPhotoBailleur').innerHTML=ph?'<img src="'+ph+'">':'PHOTO';
 }
 function renderParcelles(){
-  $('tbParcelles').innerHTML=S.parcelles.map(p=>{
-    const bs=S.biens.filter(b=>b.parcelleId===p.id);
-    const tot=bs.reduce((s,b)=>s+toFC(b.loyer,b.devise),0);
-    const occ=bs.filter(b=>actifs().some(x=>x.bienId===b.id)).length;
-    return `<tr><td><b>${esc(p.avenue)} N°${esc(p.numero)}</b></td><td>${esc(p.quartier||'')} / ${esc(p.commune||'')}</td><td>${esc(p.ville||'')}</td><td>${bs.length}</td><td class="num">${dispFC(tot)}</td><td>${occ}/${bs.length}</td><td><button type="button" class="btn ghost sm" onclick="KL.voirBiens('${esc(p.id)}')">Biens</button> <button type="button" class="btn ghost sm" onclick="KL.editParcelle('${esc(p.id)}')">Modif.</button> <button type="button" class="btn danger sm" onclick="KL.delParcelle('${esc(p.id)}')">X</button></td></tr>`;
-  }).join('')||'<tr><td colspan="7" class="muted">Aucune parcelle.</td></tr>';
-  const list=curParcelle?S.biens.filter(b=>b.parcelleId===curParcelle):S.biens;
-  const p=curParcelle?idxParcelles.get(curParcelle):null;
+  $('tbParcelles').innerHTML=S.parcelles.map(p=>{const bs=S.biens.filter(b=>b.parcelleId===p.id),tot=bs.reduce((s,b)=>s+toFC(b.loyer,b.devise),0),occ=bs.filter(b=>actifs().some(x=>x.bienId===b.id)).length;return `<tr><td><b>${esc(p.avenue)} N°${esc(p.numero)}</b></td><td>${esc(p.quartier||'')} / ${esc(p.commune||'')}</td><td>${esc(p.ville||'')}</td><td>${bs.length}</td><td class="num">${dispFC(tot)}</td><td>${occ}/${bs.length}</td><td><button type="button" class="btn ghost sm" onclick="KL.voirBiens('${esc(p.id)}')">Biens</button> <button type="button" class="btn ghost sm" onclick="KL.editParcelle('${esc(p.id)}')">Modif.</button> <button type="button" class="btn danger sm" onclick="KL.delParcelle('${esc(p.id)}')">X</button></td></tr>`;}).join('')||'<tr><td colspan="7" class="muted">Aucune parcelle.</td></tr>';
+  const list=curParcelle?S.biens.filter(b=>b.parcelleId===curParcelle):S.biens,p=curParcelle?idxParcelles.get(curParcelle):null;
   $('biensTitre').textContent=p?('Biens — '+p.avenue+' N°'+p.numero):'Biens du portefeuille';
   $('btnTousBiens').style.display=p?'inline-flex':'none';
-  $('tbBiens').innerHTML=list.map(bi=>{
-    const b=actifs().find(x=>x.bienId===bi.id);
-    return `<tr><td><b>${esc(bi.label)}</b></td><td>${esc(bi.type)}</td><td class="num">${dispFC(toFC(bi.loyer,bi.devise))}</td><td>${b?esc(locNom(b)):'<span class="muted">Libre</span>'}</td><td>${b?'Actif':'—'}</td><td><button type="button" class="btn ghost sm" onclick="KL.editBien('${esc(bi.id)}')">Modif.</button> <button type="button" class="btn danger sm" onclick="KL.delBien('${esc(bi.id)}')">X</button></td></tr>`;
-  }).join('')||'<tr><td colspan="6" class="muted">Aucun bien.</td></tr>';
+  $('tbBiens').innerHTML=list.map(bi=>{const b=actifs().find(x=>x.bienId===bi.id);return `<tr><td><b>${esc(bi.label)}</b></td><td>${esc(bi.type)}</td><td class="num">${dispFC(toFC(bi.loyer,bi.devise))}</td><td>${b?esc(locNom(b)):'<span class="muted">Libre</span>'}</td><td>${b?'Actif':'—'}</td><td><button type="button" class="btn ghost sm" onclick="KL.editBien('${esc(bi.id)}')">Modif.</button> <button type="button" class="btn danger sm" onclick="KL.delBien('${esc(bi.id)}')">X</button></td></tr>`;}).join('')||'<tr><td colspan="6" class="muted">Aucun bien.</td></tr>';
 }
 function renderBaux(){
-  const flt=($('filtreBauxStatut')&&$('filtreBauxStatut').value)||'all';
-  const rows=S.baux.filter(b=>flt==='all'||b.statut===flt);
-  $('tbBaux').innerHTML=rows.map(b=>{
-    const bi=bienOf(b), p=parcOf(bi);
-    return `<tr><td><b>${esc(locNom(b))}</b></td><td>${esc((b.locataire||{}).telephone||'—')}</td><td>${esc((p.avenue||'')+' N°'+(p.numero||'')+' / '+(bi.label||''))}</td><td class="num">${dispFC(toFC(b.loyer,b.devise))}</td><td class="num">${dispFC(toFC(b.garantMontant||0,b.devise))} (${b.garantMois||0} m.)</td><td>${esc(b.debut)}</td><td>${esc(b.temoin1||'—')} / ${esc(b.temoin2||'—')}</td><td>${b.sigs&&b.sigs.proprio&&b.sigs.loc?'<span class="pill ok">Signé</span>':'<span class="pill warn">Incomplet</span>'}</td><td><span class="pill ${b.statut==='actif'?'ok':'warn'}">${esc(b.statut==='cloture'?'clôturé':b.statut)}</span></td><td><button type="button" class="btn ghost sm" onclick="KL.editBail('${esc(b.id)}')">Modif.</button> <button type="button" class="btn ghost sm" onclick="KL.printActeOf('${esc(b.id)}')">Imprimer</button> <button type="button" class="btn danger sm" onclick="KL.delBail('${esc(b.id)}')">X</button></td></tr>`;
-  }).join('')||'<tr><td colspan="10" class="muted">Aucun bail.</td></tr>';
+  const flt=($('filtreBauxStatut')&&$('filtreBauxStatut').value)||'all',rows=S.baux.filter(b=>flt==='all'||b.statut===flt);
+  $('tbBaux').innerHTML=rows.map(b=>{const bi=bienOf(b),p=parcOf(bi);return `<tr><td><b>${esc(locNom(b))}</b></td><td>${esc((b.locataire||{}).telephone||'—')}</td><td>${esc((p.avenue||'')+' N°'+(p.numero||'')+' / '+(bi.label||''))}</td><td class="num">${dispFC(toFC(b.loyer,b.devise))}</td><td class="num">${dispFC(toFC(b.garantMontant||0,b.devise))} (${b.garantMois||0} m.)</td><td>${esc(b.debut)}</td><td>${esc(b.temoin1||'—')} / ${esc(b.temoin2||'—')}</td><td>${b.sigs&&b.sigs.proprio&&b.sigs.loc?'<span class="pill ok">Signé</span>':'<span class="pill warn">Incomplet</span>'}</td><td><span class="pill ${b.statut==='actif'?'ok':'warn'}">${esc(b.statut==='cloture'?'clôturé':b.statut)}</span></td><td><button type="button" class="btn ghost sm" onclick="KL.editBail('${esc(b.id)}')">Modif.</button> <button type="button" class="btn ghost sm" onclick="KL.printActeOf('${esc(b.id)}')">Imprimer</button> <button type="button" class="btn danger sm" onclick="KL.delBail('${esc(b.id)}')">X</button></td></tr>`;}).join('')||'<tr><td colspan="10" class="muted">Aucun bail.</td></tr>';
 }
 function renderBillets(){
-  $('tbBillets').innerHTML=S.billets.slice().reverse().map(x=>{
-    const b=idxBaux.get(x.bailId);
-    const risk=(x.etat==='Usé'||x.etat==='Déchiré (refusable)')?'<span class="pill bad">Élevé</span>':'<span class="pill ok">Faible</span>';
-    return `<tr><td>${x.date}</td><td>${b?esc(locNom(b)):'—'}</td><td class="num">${esc(x.coupure)}</td><td>${esc(x.serie||'—')}</td><td>${esc(x.etat)}</td><td>${risk}</td><td>${x.sortie?'<span class="pill ok">Sélectionné</span>':`<button type="button" class="btn ghost sm" onclick="KL.sortieBillet('${esc(x.id)}')">Prioriser</button>`}</td></tr>`;
-  }).join('')||'<tr><td colspan="7" class="muted">Aucun billet.</td></tr>';
+  $('tbBillets').innerHTML=S.billets.slice().reverse().map(x=>{const b=idxBaux.get(x.bailId),risk=(x.etat==='Usé'||x.etat==='Déchiré (refusable)')?'<span class="pill bad">Élevé</span>':'<span class="pill ok">Faible</span>';return `<tr><td>${x.date}</td><td>${b?esc(locNom(b)):'—'}</td><td class="num">${esc(x.coupure)}</td><td>${esc(x.serie||'—')}</td><td>${esc(x.etat)}</td><td>${risk}</td><td>${x.sortie?'<span class="pill ok">Sélectionné</span>':`<button type="button" class="btn ghost sm" onclick="KL.sortieBillet('${esc(x.id)}')">Prioriser</button>`}</td></tr>`;}).join('')||'<tr><td colspan="7" class="muted">Aucun billet.</td></tr>';
 }
 function renderArrieresTravauxGaranties(){
-  $('tbArrieres').innerHTML=S.arrieres.map(a=>{
-    const b=idxBaux.get(a.bailId);
-    const r=a.reste!=null?a.reste:a.montant;
-    return `<tr><td>${b?esc(locNom(b)):'—'}</td><td>${a.annee}</td><td>${a.type==='arriere'?'Arriéré':'Avance'}</td><td class="num">${dispFC(a.montant)}</td><td>${a.datePaiement||a.date||'—'}</td><td class="num">${a.type==='avance'?dispFC(r):'—'}</td><td class="num">${a.type==='arriere'?dispFC(r):'—'}</td><td>${r<=0?'<span class="pill ok">Soldé</span>':'<span class="pill warn">Ouvert</span>'}</td><td>${r>0?`<button type="button" class="btn ghost sm" onclick="KL.reglerArriere('${esc(a.id)}')">Régler</button>`:'—'}</td></tr>`;
-  }).join('')||'<tr><td colspan="9" class="muted">Aucun enregistrement.</td></tr>';
-  $('tbTravaux').innerHTML=S.travaux.map(t=>{
-    const b=idxBaux.get(t.bailId);
-    const reste=travReste(t), ded=t.montant-reste;
-    return `<tr><td>${t.date}</td><td>${b?esc(locNom(b)):'—'}</td><td>${esc(t.desc||'')}</td><td class="num">${fmt(t.montant)}</td><td class="num">${fmt(t.deduction)}</td><td>${t.debut}</td><td class="num">${fmt(reste)}</td><td class="num">${fmt(ded)}</td><td>${t.justif==='Aucun'?'<span class="pill bad">Manquant</span>':'<span class="pill ok">'+esc(t.justif)+'</span>'}</td><td><button type="button" class="btn ghost sm" onclick="KL.editTravail('${esc(t.id)}')">Modif.</button> <button type="button" class="btn danger sm" onclick="KL.delTravail('${esc(t.id)}')">X</button></td></tr>`;
-  }).join('')||'<tr><td colspan="10" class="muted">Aucun travail.</td></tr>';
-  $('tbGaranties').innerHTML=S.baux.map(b=>{
-    return `<tr><td>${esc(locNom(b))}</td><td>${esc(bienOf(b).label||'')}</td><td class="num">${dispFC(toFC(b.garantMontant||0,b.devise))}</td><td class="num">${b.garantMois||0}</td><td>${esc(b.debut)}</td><td>${b.garantieRestituee?'<span class="pill ok">Restituée</span>':'<span class="pill warn">Détenue</span>'}</td><td>${b.garantieRestituee?'—':`<button type="button" class="btn ghost sm" onclick="KL.restituerGarantie('${esc(b.id)}')">Restituer</button>`}</td></tr>`;
-  }).join('')||'<tr><td colspan="7" class="muted">Aucune garantie.</td></tr>';
+  $('tbArrieres').innerHTML=S.arrieres.map(a=>{const b=idxBaux.get(a.bailId),r=a.reste!=null?a.reste:a.montant;return `<tr><td>${b?esc(locNom(b)):'—'}</td><td>${a.annee}</td><td>${a.type==='arriere'?'Arriéré':'Avance'}</td><td class="num">${dispFC(a.montant)}</td><td>${a.datePaiement||a.date||'—'}</td><td class="num">${a.type==='avance'?dispFC(r):'—'}</td><td class="num">${a.type==='arriere'?dispFC(r):'—'}</td><td>${r<=0?'<span class="pill ok">Soldé</span>':'<span class="pill warn">Ouvert</span>'}</td><td>${r>0?`<button type="button" class="btn ghost sm" onclick="KL.reglerArriere('${esc(a.id)}')">Régler</button>`:'—'}</td></tr>`;}).join('')||'<tr><td colspan="9" class="muted">Aucun enregistrement.</td></tr>';
+  $('tbTravaux').innerHTML=S.travaux.map(t=>{const b=idxBaux.get(t.bailId),reste=travReste(t),ded=t.montant-reste;return `<tr><td>${t.date}</td><td>${b?esc(locNom(b)):'—'}</td><td>${esc(t.desc||'')}</td><td class="num">${fmt(t.montant)}</td><td class="num">${fmt(t.deduction)}</td><td>${t.debut}</td><td class="num">${fmt(reste)}</td><td class="num">${fmt(ded)}</td><td>${t.justif==='Aucun'?'<span class="pill bad">Manquant</span>':'<span class="pill ok">'+esc(t.justif)+'</span>'}</td><td><button type="button" class="btn ghost sm" onclick="KL.editTravail('${esc(t.id)}')">Modif.</button> <button type="button" class="btn danger sm" onclick="KL.delTravail('${esc(t.id)}')">X</button></td></tr>`;}).join('')||'<tr><td colspan="10" class="muted">Aucun travail.</td></tr>';
+  $('tbGaranties').innerHTML=S.baux.map(b=>`<tr><td>${esc(locNom(b))}</td><td>${esc(bienOf(b).label||'')}</td><td class="num">${dispFC(toFC(b.garantMontant||0,b.devise))}</td><td class="num">${b.garantMois||0}</td><td>${esc(b.debut)}</td><td>${b.garantieRestituee?'<span class="pill ok">Restituée</span>':'<span class="pill warn">Détenue</span>'}</td><td>${b.garantieRestituee?'—':`<button type="button" class="btn ghost sm" onclick="KL.restituerGarantie('${esc(b.id)}')">Restituer</button>`}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">Aucune garantie.</td></tr>';
 }
 function renderTab(sec){
   if(sec==='dashboard'){renderKPIs();renderDashboard();calcAlertes();}
@@ -2436,28 +2543,15 @@ function renderTab(sec){
   else if(sec==='rapports'){calcAlertes();}
 }
 function renderAll(){
-  rebuildIndexes();
-  syncActivationUI();
-  syncGerantUI();
+  rebuildIndexes();syncActivationUI();syncGerantUI();
   $('klPariteLbl').textContent='1$ = '+fmt(S.parite)+' FC';
   $('btnUSD').classList.toggle('on',S.affUSD);
-  $('btnSons').classList.toggle('on',S.sons);
-  $('btnSons').textContent='Sons : '+(S.sons?'ON':'OFF');
+  $('btnSons').classList.toggle('on',S.sons);$('btnSons').textContent='Sons : '+(S.sons?'ON':'OFF');
   if($('proprioWhatsapp')&&document.activeElement!==$('proprioWhatsapp'))$('proprioWhatsapp').value=S.proprioWhatsapp||'';
   ['loyLocataire','utilLocataire','encaLocataire','klUtilLocataire','klTravLocataire','klArrLocataire'].forEach(id=>optsLoc(id,1));
-  optsLocAll('klELBail');
-  optsLocAll('klCompareBail');
-  optsBien();
-  const bp=$('klBienParcelle');
-  if(bp){
-    const bv=bp.value;
-    bp.innerHTML=S.parcelles.map(p=>`<option value="${esc(p.id)}">${esc(p.avenue+' N°'+p.numero)}</option>`).join('');
-    if(bv&&idxParcelles.has(bv))bp.value=bv;
-  }
-  renderKPIs();
-  calcAlertes();
-  renderTab(curTab);
-  checkStorage();
+  optsLocAll('klELBail');optsLocAll('klCompareBail');optsBien();
+  const bp=$('klBienParcelle');if(bp){const bv=bp.value;bp.innerHTML=S.parcelles.map(p=>`<option value="${esc(p.id)}">${esc(p.avenue+' N°'+p.numero)}</option>`).join('');if(bv&&idxParcelles.has(bv))bp.value=bv;}
+  renderKPIs();calcAlertes();renderTab(curTab);checkStorage();
 }
 
 /* ================= PWA ================= */
@@ -2465,55 +2559,40 @@ function registerSW(){
   if(!('serviceWorker' in navigator))return;
   if(location.protocol==='file:')return;
   window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('./sw.js')
-      .then(reg=>console.log('[Kolo] SW enregistré:',reg.scope))
-      .catch(err=>console.warn('[Kolo] SW non enregistré:',err.message));
+    navigator.serviceWorker.register('./sw.js').then(reg=>console.log('[Kolo] SW enregistré:',reg.scope)).catch(err=>console.warn('[Kolo] SW non enregistré:',err.message));
   });
 }
-window.addEventListener('beforeinstallprompt',e=>{
-  e.preventDefault();
-  deferredInstallPrompt=e;
-  const b=$('btnInstall');
-  if(b)b.style.display='inline-flex';
-});
-window.addEventListener('appinstalled',()=>{
-  deferredInstallPrompt=null;
-  const b=$('btnInstall');
-  if(b)b.style.display='none';
-  toast('Application installée.');
-});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;const b=$('btnInstall');if(b)b.style.display='inline-flex';});
+window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;const b=$('btnInstall');if(b)b.style.display='none';toast('Application installée.');});
 function installApp(){
   if(!deferredInstallPrompt){toast('Installation non disponible (HTTPS requis).','warn');return;}
-  deferredInstallPrompt.prompt();
-  deferredInstallPrompt.userChoice.then(()=>{deferredInstallPrompt=null;});
+  deferredInstallPrompt.prompt();deferredInstallPrompt.userChoice.then(()=>{deferredInstallPrompt=null;});
 }
 
-/* ================= INITIALISATION ================= */
-function init(){
-  load();
-  $('logoSlot').innerHTML='<img src="'+KL_LOGO_BASE64+'" alt="Logo">';
-  $('klActLogo').innerHTML='<img src="'+KL_LOGO_BASE64+'" style="width:96px;height:96px" alt="Logo">';
-  const now=new Date(), curM=now.getMonth()+1, curY=now.getFullYear();
+/* ================= INIT ================= */
+async function init(){
+  await loadAsync();
+  const logo='<img src="./logo.png" alt="Logo" onerror="this.onerror=null;this.src=\''+KL_LOGO_BASE64+'\'">';
+  $('logoSlot').innerHTML=logo;
+  $('klActLogo').innerHTML='<img src="./logo.png" style="width:110px;height:110px;object-fit:contain" alt="Logo" onerror="this.onerror=null;this.src=\''+KL_LOGO_BASE64+'\'">';
+  const now=new Date(),curM=now.getMonth()+1,curY=now.getFullYear();
   ['loyAnnee','utilAnnee','encaAnnee','klUtilAnnee','klArrAnnee'].forEach(id=>{if($(id)&&!$(id).value)$(id).value=curY;});
-  const mSel=$('encaMois'), uSel=$('klUtilMois');
+  const mSel=$('encaMois'),uSel=$('klUtilMois');
   if(mSel&&!mSel.options.length){mSel.innerHTML=MOIS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');mSel.value=curM;}
   if(uSel&&!uSel.options.length){uSel.innerHTML=MOIS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');uSel.value=curM;}
   document.querySelectorAll('.sig-pad').forEach(initPad);
   $('proprioWhatsapp').addEventListener('change',e=>{S.proprioWhatsapp=e.target.value.trim();save();});
-  registerSW();
-  renderAll();
+  registerSW();renderAll();
 }
 
-/* ================= API PUBLIQUE ================= */
+/* ================= API ================= */
 window.KL={
   init,
   activer,ouvrirMaster,fermerMaster,masterValider,masterQShow,masterQValider,
   ouvrirLicences,genLicence,majTotpLive,copier,licWhatsapp,licActiverIci,saveMasterCfg,whatsEditeur,
   sonsToggle,usdToggle,ouvrirParite,majPariteEq,pariteAppliquer,
-  ouvrirGerant,lockGerant,gerantOuvrir,gerantCfgShow,gerantSave,genRecKey,recAck,gerantUnlock,
-  reset,resetConfirmer,
-  aller,saveBailleur,nouvelleParcelle,editParcelle,saveParcelle,delParcelle,voirBiens,
-  nouveauBien,editBien,saveBien,delBien,
+  ouvrirGerant,lockGerant,gerantOuvrir,gerantCfgShow,gerantSave,genRecKey,recAck,gerantUnlock,reset,resetConfirmer,
+  aller,saveBailleur,nouvelleParcelle,editParcelle,saveParcelle,delParcelle,voirBiens,nouveauBien,editBien,saveBien,delBien,
   nouveauBail,editBail,saveBail,delBail,renderBaux,onSelectBienBail,clearActeSigs,printActe,printActeOf,
   nouvelEncaissement,majEquiv,addBillet,encaisser,quittance,printQuittance,renderCahier,preEncaisser,printCahier,
   nouvelUtil,editUtil,saveUtil,renderUtil,nouvelUtilM,
@@ -2528,6 +2607,8 @@ window.KL={
   renderPiecesEL,onELTypeChange,renderEtatsLieux,
   comparePrompt,renderCompare,printCompare,
   printEtatLieu,printEtatLieuById,
+  ouvrirRecherche,renderSearch,ouvrirVerifQR,verifyQRText,scanQR,verifQRQuittance,
+  pdfQuittance,exportLogoPNG,exportIconsFromPNG,
   _debug:()=>({S,curTab,gerantOK:gerantOK(),alerts:lastAlerts,config:CONFIG,storageSize:storageSize()})
 };
 
@@ -2536,4 +2617,4 @@ else init();
 })();
 </script>
 </body>
-</html>
+</html
