@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Kolo Lopango — Chaque loyer compte</title>
 <!-- ============================================================
-     KOLO LOPANGO V2.5 — IndexedDB + PWA + QR + PDF + Recherche + Logo PNG
+     KOLO LOPANGO V2.5 PRO — PARTIE 1/4
      ============================================================ -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#B89452">
@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 
 <script>
-/* Fallback logo vectoriel (utilisé seulement si logo.png absent) */
+/* Logo vectoriel de secours (utilisé si logo.png est absent) */
 const KL_LOGO_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">' +
   '<defs>' +
@@ -137,7 +137,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 .sig-pad{border:2px dashed var(--or);border-radius:10px;background:#fff;touch-action:none;width:100%;height:120px;display:block;cursor:crosshair}
 .photo-box{width:86px;height:100px;border:1px solid var(--ligne);border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;overflow:hidden;flex:none}
 .photo-box img{width:100%;height:100%;object-fit:cover}
-.brow{display:grid;grid-template-columns:110px 1fr 165px 46px;gap:8px;margin:6px 0;align-items:center}
+.brow{display:grid;grid-template-columns:110px 1fr 165px 62px;gap:8px;margin:6px 0;align-items:center}
 
 .alert{border-radius:10px;padding:10px 12px;font-size:13px;margin:8px 0}
 .alert.warn{background:#FBF0DC;border:1px solid #E4C77F;color:#6B4E12}
@@ -184,7 +184,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
       <button type="button" class="btn or" onclick="KL.activer()">Activer la licence</button>
       <button type="button" class="btn ghost" onclick="KL.ouvrirMaster()">Accès Administrateur / Master</button>
     </div>
-    <p class="muted" style="margin-top:10px">Sécurité renforcée : HMAC-SHA256 hors-ligne par tranche de 120 secondes avec sel unique (+46 000 codes/pack).</p>
+    <p class="muted" style="margin-top:10px">Sécurité renforcée : validation cryptographique hors-ligne HMAC-SHA256 par tranche de 120 secondes (plus de 46 000 jetons uniques par pack).</p>
   </div>
 </div>
 
@@ -196,10 +196,10 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
   </div>
   <div class="top-actions">
     <span class="badge warn" id="klLicBadge">Non activée</span>
-    <button type="button" class="tbtn" id="btnInstall" style="display:none" onclick="KL.installApp()">⬇ Installer</button>
+    <button type="button" class="tbtn" id="btnInstall" style="display:none" onclick="KL.installApp()">Installer l'application</button>
     <span class="badge" id="klStorageBadge" style="display:none;font-size:10px">0 Mo</span>
-    <button type="button" class="tbtn" onclick="KL.ouvrirRecherche()"> Recherche</button>
-    <button type="button" class="tbtn" onclick="KL.ouvrirVerifQR()"> Vérifier reçu</button>
+    <button type="button" class="tbtn" onclick="KL.ouvrirRecherche()">Rechercher</button>
+    <button type="button" class="tbtn" onclick="KL.ouvrirVerifQR()">Contrôle QR</button>
     <button type="button" class="tbtn" id="btnSons" onclick="KL.sonsToggle()">Sons : ON</button>
     <button type="button" class="tbtn" onclick="KL.ouvrirLicences()">Licences</button>
     <button type="button" class="tbtn" onclick="KL.ouvrirParite()"><span id="klPariteLbl">1$ = 2 800 FC</span></button>
@@ -240,12 +240,12 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 
   <div class="panel">
     <h3>Alertes automatiques du propriétaire</h3>
-    <p class="muted">Silence radio par défaut : le propriétaire n'est alerté qu'en cas d'anomalie (loyer impayé &gt; 7 jours, arriéré &gt; 30 jours, billet USD usé ou déchiré reçu, déduction travaux sans justificatif, bail échéant dans 30 jours, état des lieux manquant).</p>
-    <div id="klAlertes"><div class="alert ok">[OK] Silence radio : aucune anomalie détectée. Le propriétaire n'est pas dérangé.</div></div>
+    <p class="muted">Veille silencieuse par défaut : le propriétaire n'est notifié qu'en cas d'anomalie avérée (loyer impayé &gt; 7 jours, arriéré &gt; 30 jours, coupure USD altérée reçue, déduction travaux sans justificatif, bail arrivant à échéance sous 30 jours, état des lieux manquant).</p>
+    <div id="klAlertes"><div class="alert ok">[OK] Veille silencieuse : aucune anomalie détectée.</div></div>
   </div>
 
   <div class="panel">
-    <h3>Échéancier du mois — qui a payé, qui doit payer</h3>
+    <h3>Suivi des échéances du mois en cours</h3>
     <div class="tbl-wrap">
       <table class="tbl">
         <thead><tr><th>Locataire</th><th>Bien</th><th class="num">Loyer mensuel</th><th>Mois concerné</th><th>Statut</th><th>Relance</th></tr></thead>
@@ -268,19 +268,22 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
     <h3>Derniers encaissements (cahier de loyers)</h3>
     <div class="tbl-wrap">
       <table class="tbl">
-        <thead><tr><th>Date</th><th>Locataire</th><th>Mois / Année</th><th class="num">Montant (FC)</th><th class="num">≈ USD</th><th>Billets reçus (n° / état)</th><th>Signatures</th></tr></thead>
+        <thead><tr><th>Date</th><th>Locataire</th><th>Mois / Année</th><th class="num">Montant (FC)</th><th class="num">≈ USD</th><th>Coupures reçues</th><th>Signatures</th></tr></thead>
         <tbody id="tbDashPaiements"></tbody>
       </table>
     </div>
   </div>
 </section>
+<!-- ====== @@COLLER_LA_PARTIE_2_ICI@@ ====== -->
+<!-- ============================================================
+     KOLO LOPANGO V2.5 PRO — PARTIE 2/4
+     ============================================================ -->
 
-<!-- ====== @@SUITE_PARTIE_2@@ ====== -->
 <!-- ==================== PARCELLES & BIENS [PIN] ==================== -->
 <section id="sec-parcelles">
   <div class="panel">
     <h3>Identité du bailleur</h3>
-    <p class="muted">Coordonnées officielles et photo du propriétaire. Ces informations alimentent automatiquement les contrats de bail et les quittances.</p>
+    <p class="muted">Coordonnées officielles et photographie du propriétaire. Ces informations alimentent automatiquement les contrats de bail et les quittances.</p>
     <div class="row">
       <div class="photo-box" id="boxPhotoBailleur">PHOTO</div>
       <div style="flex:1">
@@ -297,7 +300,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
           <div class="fld"><label>Téléphone</label><input id="bTelephone" inputmode="tel"></div>
         </div>
         <div class="row">
-          <label class="btn ghost sm">Importer la photo (compression auto)<input type="file" id="bPhoto" accept="image/*" hidden></label>
+          <label class="btn ghost sm">Importer la photo (compression automatique)<input type="file" id="bPhoto" accept="image/*" hidden></label>
           <button type="button" class="btn or sm" onclick="KL.saveBailleur()">Enregistrer le bailleur</button>
         </div>
       </div>
@@ -339,7 +342,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 <section id="sec-baux">
   <div class="panel">
     <h3>Contrats de bail &amp; actes de reconnaissance</h3>
-    <p class="muted">Gestion complète des locataires : identité et photo, bien loué, garantie locative, loyer mensuel et validation par quatre signatures (Propriétaire, Locataire, 1er Témoin, 2e Témoin).</p>
+    <p class="muted">Gestion complète des locataires : identité et photographie, bien loué, garantie locative, loyer mensuel et validation par quatre signatures (Propriétaire, Locataire, 1er Témoin, 2e Témoin).</p>
     <div class="row no-print" style="margin-bottom:8px">
       <button type="button" class="btn or sm" onclick="KL.nouveauBail()">+ Nouveau bail / locataire</button>
       <select id="filtreBauxStatut" style="width:auto;padding:6px 10px;font-size:12.5px" onchange="KL.renderBaux()">
@@ -359,8 +362,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 
   <div class="panel">
     <h3>Règles de gestion intégrées (Direction Financière)</h3>
-    <div class="alert warn">La <b>garantie locative</b> est une <b>dette du bailleur envers le locataire</b> : elle reste affichée au passif jusqu'à sa restitution et figure dans le rapport mensuel envoyé au propriétaire.</div>
-    <div class="alert warn">La <b>double signature mensuelle</b> (locataire + bailleur) de la quittance est horodatée et conserve une valeur probante.</div>
+    <div class="alert warn">La <b>garantie locative</b> constitue une <b>dette du bailleur envers le locataire</b> : elle demeure inscrite au passif jusqu'à sa restitution et figure dans le rapport mensuel transmis au propriétaire.</div>
+    <div class="alert warn">La <b>double signature mensuelle</b> (locataire + bailleur) de la quittance est horodatée à la seconde et conserve pleine valeur probante.</div>
     <div class="alert ok">Alerte automatique 30 jours avant l'échéance anniversaire du bail pour préparer le renouvellement ou la révision du loyer.</div>
   </div>
 </section>
@@ -369,7 +372,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 <section id="sec-loyers">
   <div class="panel">
     <h3>Cahier de loyers — suivi annuel (12 mois)</h3>
-    <p class="muted">Suivi mensuel : Date | Mois | Montant $ / FC | Signatures Locataire &amp; Bailleur | Observations. Les paiements partiels du même mois sont cumulés automatiquement et chaque tranche conserve sa quittance horodatée.</p>
+    <p class="muted">Suivi mensuel : Date | Mois | Montant $ / FC | Signatures Locataire &amp; Bailleur | Observations. Les paiements partiels effectués au cours d'un même mois sont cumulés automatiquement tout en conservant leurs quittances individuelles horodatées.</p>
     <div class="row no-print" style="margin-bottom:10px">
       <div class="fld" style="min-width:230px;margin:0"><label>Locataire / bien</label><select id="loyLocataire" onchange="KL.renderCahier()"></select></div>
       <div class="fld" style="min-width:110px;margin:0"><label>Année</label><input id="loyAnnee" type="number" onchange="KL.renderCahier()"></div>
@@ -398,7 +401,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
     <h3>Tous les encaissements de l'année (tous locataires)</h3>
     <div class="tbl-wrap">
       <table class="tbl">
-        <thead><tr><th>Date</th><th>Locataire</th><th>Bien</th><th>Mois</th><th class="num">Montant (FC)</th><th class="num">≈ USD</th><th>Billets reçus</th><th>Signatures</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Date</th><th>Locataire</th><th>Bien</th><th>Mois</th><th class="num">Montant (FC)</th><th class="num">≈ USD</th><th>Coupures reçues</th><th>Signatures</th><th>Actions</th></tr></thead>
         <tbody id="tbLoyAll"></tbody>
       </table>
     </div>
@@ -409,7 +412,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 <section id="sec-utilities">
   <div class="panel">
     <h3>REGIDESO &amp; SNEL — relevé annuel par locataire</h3>
-    <p class="muted">Suivi des consommations d'eau et d'électricité : Date | REGIDESO (eau) | SNEL (courant) | Signatures Locataire &amp; Bailleur | Observations. Ce relevé sert de référence lors de l'état des lieux de sortie.</p>
+    <p class="muted">Suivi des consommations d'eau et d'électricité : Date | REGIDESO (eau) | SNEL (courant) | Signatures Locataire &amp; Bailleur | Observations. Ce relevé fait foi lors de l'état des lieux de sortie.</p>
     <div class="row no-print" style="margin-bottom:10px">
       <div class="fld" style="min-width:230px;margin:0"><label>Locataire / bien</label><select id="utilLocataire" onchange="KL.renderUtil()"></select></div>
       <div class="fld" style="min-width:110px;margin:0"><label>Année</label><input id="utilAnnee" type="number" onchange="KL.renderUtil()"></div>
@@ -425,7 +428,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 
   <div class="panel">
     <h3>Travaux réalisés par le locataire — déduction sur le loyer</h3>
-    <p class="muted">Rubrique dédiée : montant des travaux réalisés par le locataire, déduction mensuelle sur le loyer, date de début de versement, reste à déduire et solde.</p>
+    <p class="muted">Rubrique dédiée : montant des travaux exécutés par le locataire, déduction mensuelle sur le loyer, date d'entrée en vigueur, reste à déduire et solde amorti.</p>
     <button type="button" class="btn ghost sm" onclick="KL.aller('arrieres')">Ouvrir le module Travaux &amp; Déductions [PIN]</button>
   </div>
 </section>
@@ -447,17 +450,17 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
       <div class="fld"><label>Mois concerné</label><select id="encaMois"></select></div>
       <div class="fld"><label>Année</label><input id="encaAnnee" type="number"></div>
       <div class="fld"><label>Montant reçu *</label><input id="encaMontant" type="number" min="0" step="any" oninput="KL.majEquiv()"></div>
-      <div class="fld"><label>Devise du billet reçu</label><select id="encaDevise" onchange="KL.majEquiv()"><option value="FC">Franc Congolais (FC)</option><option value="USD">Dollar US ($)</option></select></div>
+      <div class="fld"><label>Devise encaissée</label><select id="encaDevise" onchange="KL.majEquiv()"><option value="FC">Franc Congolais (FC)</option><option value="USD">Dollar US ($)</option></select></div>
     </div>
     <div class="alert ok" id="encaEquiv">Équivalence au taux du jour : —</div>
     <div class="fld"><label>Observations</label><textarea id="encaObs" rows="2"></textarea></div>
   </div>
 
   <div class="panel">
-    <h3>Traçabilité des billets reçus — contrôle RDC</h3>
-    <p class="muted">Coupure, n° de série et état de chaque billet : un billet usé ou déchiré perd sa valeur. Le système alerte le propriétaire et propose de le dépenser en priorité.</p>
+    <h3>Traçabilité des coupures reçues — Contrôle RDC</h3>
+    <p class="muted">Enregistrement de la coupure, du numéro de série et de l'état physique. Tout billet usé ou déchiré déclenche une alerte et peut être affecté en sortie prioritaire.</p>
     <div id="billetsList"></div>
-    <button type="button" class="btn ghost sm" onclick="KL.addBillet()">+ Ajouter un billet</button>
+    <button type="button" class="btn ghost sm" onclick="KL.addBillet()">+ Ajouter une coupure</button>
   </div>
 
   <div class="panel">
@@ -479,7 +482,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
   </div>
 
   <div class="panel">
-    <h3>Journal des billets USD reçus &amp; sortie prioritaire</h3>
+    <h3>Journal des coupures USD reçues &amp; sortie prioritaire</h3>
     <div class="tbl-wrap">
       <table class="tbl">
         <thead><tr><th>Date</th><th>Locataire</th><th class="num">Coupure</th><th>N° de série</th><th>État</th><th>Risque</th><th>Sortie prioritaire</th></tr></thead>
@@ -511,7 +514,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
         <tbody id="tbTravaux"></tbody>
       </table>
     </div>
-    <div class="alert warn">Règle anti-abus : toute déduction sans justificatif (facture, photo, devis) déclenche une alerte propriétaire.</div>
+    <div class="alert warn">Règle de contrôle : toute déduction enregistrée sans pièce justificative (facture, photographie, devis) déclenche une alerte propriétaire.</div>
   </div>
 
   <div class="panel">
@@ -529,10 +532,10 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 <section id="sec-etatslieux">
   <div class="panel">
     <h3>États des lieux — entrée &amp; sortie</h3>
-    <p class="muted">Photographiez chaque pièce à l'entrée et à la sortie du locataire. Les retenues sur garantie sont calculées automatiquement à partir des différences constatées.</p>
+    <p class="muted">Enregistrez l'état et les photographies de chaque pièce à l'entrée et à la sortie du locataire. Les retenues sur garantie sont calculées automatiquement à partir des constats relevés.</p>
     <div class="row no-print" style="margin-bottom:8px">
       <button type="button" class="btn or sm" onclick="KL.nouvelEtatLieu()">+ Nouvel état des lieux</button>
-      <button type="button" class="btn ghost sm" onclick="KL.comparePrompt()">Comparer entrée/sortie</button>
+      <button type="button" class="btn ghost sm" onclick="KL.comparePrompt()">Comparer entrée / sortie</button>
     </div>
     <div class="tbl-wrap">
       <table class="tbl">
@@ -546,9 +549,9 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
   </div>
   <div class="panel">
     <h3>Règles de gestion</h3>
-    <div class="alert warn">Un <b>état des lieux d'entrée</b> est indispensable dès la signature du bail : il fixe l'état de référence des lieux.</div>
-    <div class="alert warn">L'<b>état des lieux de sortie</b> permet de calculer les <b>retenues sur garantie</b> (frais de remise en état, dégradations) et de restituer le solde au locataire.</div>
-    <div class="alert ok">Les photos sont stockées dans <b>IndexedDB</b> (quota de plusieurs centaines de Mo sur Android). Le badge en haut à droite affiche l'espace réellement utilisé par l'application.</div>
+    <div class="alert warn">Un <b>état des lieux d'entrée</b> est indispensable dès la signature du bail : il fixe l'état contradictoire de référence.</div>
+    <div class="alert warn">L'<b>état des lieux de sortie</b> permet d'établir les <b>retenues sur garantie</b> (frais de remise en état, dégradations) et d'arrêter le solde à restituer.</div>
+    <div class="alert ok">Les photographies sont archivées dans la base locale haute capacité de votre appareil (IndexedDB). L'indicateur en haut à droite affiche l'espace de stockage utilisé.</div>
   </div>
 </section>
 
@@ -556,19 +559,19 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 <section id="sec-rapports">
   <div class="panel">
     <h3>Rapport mensuel du propriétaire (WhatsApp)</h3>
-    <p class="muted">Récapitulatif automatique : encaissements du mois, arriérés, avances, garanties dues, travaux déduits, billets usés reçus.</p>
+    <p class="muted">Récapitulatif automatique : encaissements du mois, arriérés, avances, garanties dues, travaux déduits et coupures USD altérées.</p>
     <div class="fld"><label>Numéro WhatsApp du propriétaire</label><input id="proprioWhatsapp" placeholder="+243..."></div>
     <div class="row no-print">
       <button type="button" class="btn or sm" onclick="KL.genRapport()">Générer l'aperçu</button>
       <button type="button" class="btn ghost sm" onclick="KL.copier('rapportPrev')">Copier</button>
       <button type="button" class="btn ghost sm" onclick="KL.rapportWhatsapp()">Envoyer WhatsApp</button>
     </div>
-    <div class="fld"><textarea id="rapportPrev" rows="10" readonly placeholder="L'aperçu du rapport apparaîtra ici..."></textarea></div>
+    <div class="fld"><textarea id="rapportPrev" rows="10" readonly placeholder="L'aperçu du rapport mensuel apparaîtra ici..."></textarea></div>
   </div>
 
   <div class="panel">
     <h3>Alertes automatiques du propriétaire</h3>
-    <p class="muted">Déclencheurs : loyer impayé &gt; 7 jours, arriéré &gt; 30 jours, billet USD usé/déchiré reçu, déduction travaux sans justificatif, bail échéant &lt; 30 jours, état des lieux manquant.</p>
+    <p class="muted">Déclencheurs : loyer impayé &gt; 7 jours, arriéré &gt; 30 jours, coupure USD usée ou déchirée reçue, déduction travaux sans justificatif, bail arrivant à échéance sous 30 jours, état des lieux manquant.</p>
     <div id="rapAlertes"></div>
     <div class="row no-print">
       <button type="button" class="btn ghost sm" onclick="KL.calcAlertes()">Recalculer maintenant</button>
@@ -579,7 +582,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 
   <div class="panel">
     <h3>Extractions comptables Excel (.csv) [PIN]</h3>
-    <p class="muted">Protection anti-falsification : exports, sauvegarde et restauration exigent le PIN gérant (session 30 min). Format CSV universel UTF-8 compatible Excel Mobile / WPS / Google Sheets.</p>
+    <p class="muted">Protection anti-falsification : exports, sauvegarde et restauration exigent le PIN gérant (session 30 min). Format CSV universel UTF-8 compatible Excel Mobile, WPS Office et Google Sheets.</p>
     <div class="row no-print">
       <button type="button" class="btn ghost sm" onclick="KL.exportCSV('loyers')">Cahier de loyers annuel (.csv)</button>
       <button type="button" class="btn ghost sm" onclick="KL.exportCSV('paiements')">Encaissements détaillés (.csv)</button>
@@ -587,13 +590,13 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
       <button type="button" class="btn ghost sm" onclick="KL.exportCSV('arrieres')">Arriérés &amp; avances (.csv)</button>
       <button type="button" class="btn ghost sm" onclick="KL.exportCSV('travaux')">Travaux &amp; déductions (.csv)</button>
       <button type="button" class="btn ghost sm" onclick="KL.exportCSV('garanties')">Garanties (.csv)</button>
-      <button type="button" class="btn ghost sm" onclick="KL.exportCSV('billets')">Journal billets USD (.csv)</button>
+      <button type="button" class="btn ghost sm" onclick="KL.exportCSV('billets')">Journal des coupures USD (.csv)</button>
     </div>
   </div>
 
   <div class="panel">
     <h3>Sauvegarde intégrale &amp; restauration [PIN]</h3>
-    <p class="muted">Exportez toutes vos données (parcelles, baux, cahiers, signatures, billets, états des lieux, photos) pour changer d'appareil sans perte.</p>
+    <p class="muted">Exportez l'ensemble de vos données (parcelles, baux, cahiers, signatures, coupures, états des lieux et photographies) afin de sécuriser vos archives ou changer d'appareil sans perte.</p>
     <div class="row no-print">
       <button type="button" class="btn or sm" onclick="KL.backup()">Télécharger l'archive (.json)</button>
       <label class="btn ghost sm">Restaurer une sauvegarde<input type="file" id="klRestoreFile" accept=".json" hidden onchange="KL.restore(this)"></label>
@@ -601,18 +604,18 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
   </div>
 
   <div class="panel">
-    <h3>Logo &amp; icônes PNG de l'application</h3>
-    <p class="muted">Le logo affiché est <code>logo.png</code> (à placer à la racine du dépôt). Générez les icônes PWA <code>icon-192.png</code> et <code>icon-512.png</code> à partir de <code>logo.png</code>, puis envoyez-les sur GitHub.</p>
+    <h3>Identité visuelle &amp; icônes d'application</h3>
+    <p class="muted">Génération des icônes d'installation (192x192 px et 512x512 px) à partir du logo officiel ou du modèle vectoriel intégré.</p>
     <div class="row no-print">
       <button type="button" class="btn or sm" onclick="KL.exportIconsFromPNG()">Générer icon-192.png &amp; icon-512.png</button>
-      <button type="button" class="btn ghost sm" onclick="KL.exportLogoPNG(512,'logo-512.png')">Télécharger logo-512.png (depuis le SVG)</button>
+      <button type="button" class="btn ghost sm" onclick="KL.exportLogoPNG(512,'logo-512.png')">Exporter le logo vectoriel (512 px)</button>
     </div>
-    <div class="alert ok">Fichiers attendus à la racine du dépôt : <code>logo.png</code>, <code>icon-192.png</code>, <code>icon-512.png</code>, <code>icon.svg</code>.</div>
+    <div class="alert ok">Fichiers graphiques requis à la racine de l'hébergement : <code>logo.png</code>, <code>icon-192.png</code> et <code>icon-512.png</code>.</div>
   </div>
 
   <div class="panel">
     <h3>Transmission hors connexion (Bluetooth &amp; USB)</h3>
-    <p class="muted">Bluetooth : « Partager via... » puis appareil jumelé. Clé USB / OTG : téléchargez le fichier et copiez-le sur le poste récepteur. WhatsApp : transfert dès le retour de la connexion.</p>
+    <p class="muted">Bluetooth : utilisez « Partager via... » puis sélectionnez l'appareil jumelé. Clé USB / OTG : téléchargez l'archive et copiez-la sur le poste récepteur. WhatsApp : transmission dès le rétablissement de la connexion.</p>
     <div class="row no-print">
       <button type="button" class="btn ghost sm" onclick="KL.partager('archive')">Partager via... (WhatsApp / Bluetooth / USB)</button>
     </div>
@@ -628,12 +631,14 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
     </div>
     <hr class="hr">
     <h3>Offres commerciales Kolo Lopango</h3>
-    <p class="muted">Solution autonome de référence en RDC pour les propriétaires de maisons, boutiques et établissements : rigoureuse, sécurisée, hors-ligne, en FC et USD, avec traçabilité des billets et double signature numérique horodatée.</p>
+    <p class="muted">Solution autonome de référence en RDC pour la gestion de maisons, boutiques et établissements : rigoureuse, sécurisée, hors-ligne, en FC et USD, avec traçabilité des coupures et double signature numérique horodatée.</p>
   </div>
 </section>
 </main>
+<!-- ============================================================
+     KOLO LOPANGO V2.5 PRO — PARTIE 3/4 (MODALES)
+     ============================================================ -->
 
-<!-- ====== @@SUITE_PARTIE_3@@ ====== -->
 <!-- ==================== MODALES SÉCURITÉ & SYSTÈME ==================== -->
 <div class="modal" id="modMaster" role="dialog" aria-modal="true"><div class="card">
   <h3>Espace Master &amp; Concepteur</h3>
@@ -722,7 +727,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 
 <div class="modal" id="modParite" role="dialog" aria-modal="true"><div class="card">
   <h3>Parité USD / FC</h3>
-  <div class="alert ok">Le FC reste la devise comptable unique ; les montants USD sont indicatifs (≈). Un paiement reçu en $ est converti automatiquement en FC au taux du jour.</div>
+  <div class="alert ok">Le FC reste la devise comptable unique ; les montants USD sont indicatifs (≈). Tout paiement reçu en $ est converti automatiquement en FC au taux du jour.</div>
   <div class="fld"><label>Taux officiel du jour (1 USD = X Francs Congolais)</label><input id="klParite" type="number" min="1" oninput="KL.majPariteEq()"></div>
   <div class="fld"><label>Équivalences calculées</label><div id="klPariteEq" class="muted"></div></div>
   <div class="row">
@@ -733,7 +738,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 
 <div class="modal" id="modGerant" role="dialog" aria-modal="true"><div class="card">
   <h3>Espace Gérant</h3>
-  <p class="muted">Entrez votre code PIN unique (6 chiffres) pour déverrouiller les onglets protégés et les outils d'administration.</p>
+  <p class="muted">Saisissez votre code PIN unique (6 chiffres) pour déverrouiller les onglets protégés et les outils d'administration.</p>
   <div class="fld"><label>Code PIN Gérant</label><input id="klGerantPin" type="password" inputmode="numeric" maxlength="6"></div>
   <div class="row">
     <button type="button" class="btn or sm" onclick="KL.gerantOuvrir()">Ouvrir la session</button>
@@ -756,7 +761,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
     <button type="button" class="btn ghost sm" onclick="KL.fermer('modGerantCfg')">Fermer</button>
   </div>
   <div id="klRecBox" style="display:none">
-    <div class="alert warn">Notez cette clé dans un carnet ou coffre-fort sécurisé. Elle est indispensable en cas d'oubli du PIN.</div>
+    <div class="alert warn">Conservez cette clé dans un carnet ou coffre-fort sécurisé. Elle est indispensable en cas d'oubli du PIN.</div>
     <div class="fld"><label>CLÉ MAÎTRE DE RÉCUPÉRATION</label><input id="klRecKey" readonly></div>
     <div class="row">
       <button type="button" class="btn ghost sm" onclick="KL.copier('klRecKey')">Copier dans le presse-papiers</button>
@@ -774,7 +779,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 
 <div class="modal" id="modReset" role="dialog" aria-modal="true"><div class="card">
   <h3>Purge sécurisée — Réinitialisation générale</h3>
-  <div class="alert danger">Entrez votre Code PIN Gérant actuel pour autoriser la réinitialisation. Toutes les données immobilières seront effacées ; la licence Kolo Lopango reste activée.</div>
+  <div class="alert danger">Saisissez votre Code PIN Gérant actuel pour autoriser la réinitialisation. Toutes les données immobilières seront effacées ; la licence Kolo Lopango reste activée.</div>
   <div class="fld"><label>Code PIN Gérant</label><input id="klResetPin" type="password" inputmode="numeric" maxlength="6"></div>
   <div class="row">
     <button type="button" class="btn danger sm" onclick="KL.resetConfirmer()">Confirmer la purge</button>
@@ -836,7 +841,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
         <div class="fld"><label>Adresse</label><input id="klBailAdresse"></div>
         <div class="fld"><label>Téléphone</label><input id="klBailTelephone" inputmode="tel"></div>
       </div>
-      <label class="btn ghost sm">Importer la photo (compression auto)<input type="file" id="klBailPhoto" accept="image/*" hidden></label>
+      <label class="btn ghost sm">Importer la photo (compression automatique)<input type="file" id="klBailPhoto" accept="image/*" hidden></label>
     </div>
   </div>
   <hr class="hr">
@@ -959,8 +964,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
   <h3>Quittance de loyer</h3>
   <div id="quittanceContent" style="border:1px solid var(--ligne);border-radius:10px;background:#fff;padding:16px"></div>
   <div class="row" style="margin-top:10px">
-    <button type="button" class="btn or sm" onclick="KL.pdfQuittance()">⬇ Télécharger PDF</button>
-    <button type="button" class="btn ghost sm" onclick="KL.verifQRQuittance()">Vérifier le QR</button>
+    <button type="button" class="btn or sm" onclick="KL.pdfQuittance()">Télécharger en PDF</button>
+    <button type="button" class="btn ghost sm" onclick="KL.verifQRQuittance()">Contrôler l'authenticité (QR)</button>
     <button type="button" class="btn ghost sm" onclick="KL.printQuittance()">Imprimer</button>
     <button type="button" class="btn ghost sm" onclick="KL.fermer('modQuittance')">Fermer</button>
   </div>
@@ -985,7 +990,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
     <div id="klELPieces"></div>
     <div class="row no-print" style="margin:8px 0 12px">
       <button type="button" class="btn ghost sm" onclick="KL.addPiece()">+ Ajouter une pièce</button>
-      <span class="muted">Photos compressées à ~50 Ko (max 10 par pièce recommandé).</span>
+      <span class="muted">Photographies compressées à ~50 Ko (10 maximum par pièce recommandé).</span>
     </div>
     <div class="fld"><label>Observations générales</label><textarea id="klELObs" rows="2"></textarea></div>
     <div class="grid2">
@@ -1026,18 +1031,18 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 <!-- ==================== MODALE RECHERCHE GLOBALE ==================== -->
 <div class="modal" id="modSearch" role="dialog" aria-modal="true">
   <div class="card" style="max-width:980px">
-    <h3> Recherche globale</h3>
+    <h3>Recherche globale</h3>
     <div class="fld">
-      <input id="klSearchInput" placeholder="Nom, téléphone, bien, n° quittance, n° billet, montant..." oninput="KL.renderSearch()">
+      <input id="klSearchInput" placeholder="Nom, téléphone, bien, n° quittance, n° de série, montant..." oninput="KL.renderSearch()">
     </div>
     <div class="row" style="margin-bottom:8px">
       <select id="klSearchType" onchange="KL.renderSearch()" style="width:auto">
         <option value="all">Tout</option>
-        <option value="baux">Locataires / Baux</option>
+        <option value="baux">Locataires / Baux [PIN]</option>
         <option value="paiements">Quittances / Paiements</option>
-        <option value="billets">Billets USD</option>
-        <option value="biens">Biens / Parcelles</option>
-        <option value="etatslieux">États des lieux</option>
+        <option value="billets">Coupures USD</option>
+        <option value="biens">Biens / Parcelles [PIN]</option>
+        <option value="etatslieux">États des lieux [PIN]</option>
       </select>
       <span class="muted" id="klSearchCount"></span>
     </div>
@@ -1051,19 +1056,19 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 <!-- ==================== MODALE VÉRIFICATION QR ==================== -->
 <div class="modal" id="modVerify" role="dialog" aria-modal="true">
   <div class="card" style="max-width:760px">
-    <h3> Vérification d'un reçu (QR)</h3>
-    <p class="muted">Scannez le QR d'une quittance ou collez son contenu. Le système vérifie l'empreinte cryptographique et la présence dans le registre local.</p>
+    <h3>Vérification d'authenticité d'une quittance (QR)</h3>
+    <p class="muted">Numérisez le code QR d'une quittance ou collez son contenu ci-dessous pour vérifier l'empreinte cryptographique et sa présence dans le registre local.</p>
     <div class="row no-print" style="margin-bottom:8px">
-      <label class="btn or sm">📷 Scanner avec la caméra
+      <label class="btn or sm">Scanner avec la caméra
         <input type="file" accept="image/*" capture="environment" hidden onchange="KL.scanQR(this)">
       </label>
     </div>
     <div class="fld">
-      <label>Contenu du QR (ou saisir)</label>
+      <label>Contenu du code QR</label>
       <textarea id="klVerifyInput" rows="3" placeholder="KLQ1|Q-20261231-1|..."></textarea>
     </div>
     <div class="row">
-      <button type="button" class="btn or sm" onclick="KL.verifyQRText()">Vérifier</button>
+      <button type="button" class="btn or sm" onclick="KL.verifyQRText()">Vérifier l'authenticité</button>
       <button type="button" class="btn ghost sm" onclick="KL.fermer('modVerify')">Fermer</button>
     </div>
     <div id="klVerifyResult"></div>
@@ -1072,10 +1077,12 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 
 <div id="klPrintArea" class="print-only"></div>
 <div id="klToast" class="alert ok" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1200;display:none;max-width:90%;box-shadow:var(--shadow)"></div>
+<!-- ====== @@COLLER_LA_PARTIE_4_ICI@@ ====== -->
 
-<!-- ====== @@SUITE_PARTIE_4@@ ====== -->
+PARTIE 4/4 — Moteur JavaScript V2.5 Pro & Fermeture HTML
+
 <!-- ============================================================
-     KOLO LOPANGO V2.5 — MOTEUR JS
+     KOLO LOPANGO V2.5 PRO — PARTIE 4/4 (MOTEUR JS)
      ============================================================ -->
 <script>
 (()=>{
@@ -1301,7 +1308,7 @@ async function loadAsync(){
   if(!raw){
     try{
       const ls=localStorage.getItem(CONFIG.storageKey)||localStorage.getItem(CONFIG.storageKeyLegacy)||localStorage.getItem(CONFIG.storageKeyLegacy1)||localStorage.getItem(CONFIG.storageKeyLegacy2);
-      if(ls){raw=JSON.parse(ls);await DB.set('main',raw);console.log('[Kolo] Migration localStorage → IndexedDB');}
+      if(ls){raw=JSON.parse(ls);await DB.set('main',raw);}
     }catch(e){}
   }
   S=normalizeState(raw);
@@ -1348,6 +1355,12 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){const o=document.querySelector('.modal.open');if(o)fermer(o.id);}
 });
 const gerantOK=()=>S.master||Date.now()<S.gerant.session;
+function requireGerant(){
+  if(gerantOK())return true;
+  toast('Action protégée : code PIN gérant requis.','warn');
+  ouvrirGerant();
+  return false;
+}
 
 /* ================= OPTIONS ================= */
 function optsLoc(sel,keep){
@@ -1408,7 +1421,7 @@ function initPad(cv){
     try{cv.setPointerCapture(e.pointerId);}catch(err){}
     const p=pt(e);lastPt=p;lastMid=p;
     ctx.beginPath();ctx.arc(p[0],p[1],1.8,0,Math.PI*2);ctx.fill();
-    cv.dataset.sig='1';cv.dataset.sigAt=nowDateTime();
+    cv.dataset.sig='1';cv.dataset.dirty='1';cv.dataset.sigAt=nowDateTime();
   });
   cv.addEventListener('pointermove',e=>{
     if(!drawing||e.pointerId!==activePid)return;
@@ -1417,33 +1430,34 @@ function initPad(cv){
     ctx.beginPath();ctx.moveTo(lastMid[0],lastMid[1]);
     ctx.quadraticCurveTo(lastPt[0],lastPt[1],mid[0],mid[1]);ctx.stroke();
     lastPt=p;lastMid=mid;
-    cv.dataset.sig='1';cv.dataset.sigAt=nowDateTime();
+    cv.dataset.sig='1';cv.dataset.dirty='1';cv.dataset.sigAt=nowDateTime();
   });
   cv.addEventListener('pointerup',e=>{if(e.pointerId===activePid)stop();});
   cv.addEventListener('pointercancel',e=>{if(e.pointerId===activePid)stop();});
   cv.addEventListener('lostpointercapture',stop);
 }
 function padData(id){const cv=$(id);return cv&&cv.dataset.sig?cv.toDataURL('image/png'):'';}
-function clearPad(id){
+function clearPad(id,fromLoad){
   const cv=$(id);if(!cv)return;
   const ctx=ensurePadSetup(cv);
   ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle='#000000';
   delete cv.dataset.sig;delete cv.dataset.sigAt;
+  if(fromLoad)delete cv.dataset.dirty;else cv.dataset.dirty='1';
 }
 function loadPad(id,url,sigAt){
-  clearPad(id);const safe=safeImgSrc(url);if(!safe)return;
+  clearPad(id,true);const safe=safeImgSrc(url);if(!safe)return;
   const cv=$(id);if(!cv)return;
   const im=new Image();
   im.onload=()=>{
     const ctx=ensurePadSetup(cv);
     ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,cv.width,cv.height);
     ctx.drawImage(im,0,0,cv.width,cv.height);ctx.fillStyle='#000000';
-    cv.dataset.sig='1';if(sigAt)cv.dataset.sigAt=sigAt;
+    cv.dataset.sig='1';delete cv.dataset.dirty;if(sigAt)cv.dataset.sigAt=sigAt;
   };
   im.src=safe;
 }
-const clearSig=q=>clearPad(q==='loc'?'sigLoc':'sigBail');
-const clearActeSigs=()=>['sigActeProprio','sigActeLoc','sigActeT1','sigActeT2'].forEach(clearPad);
+const clearSig=q=>clearPad(q==='loc'?'sigLoc':'sigBail',false);
+const clearActeSigs=()=>['sigActeProprio','sigActeLoc','sigActeT1','sigActeT2'].forEach(id=>clearPad(id,false));
 
 /* ================= LICENCE / MASTER ================= */
 function syncActivationUI(){
@@ -1459,7 +1473,7 @@ function syncActivationUI(){
 }
 function activer(code){
   code=(code||$('klActCode').value).trim().toUpperCase();
-  if(!code)return toast('Saisissez un jeton d\'activation.','danger');
+  if(!code)return toast('Veuillez saisir un jeton d\'activation.','danger');
   const m=code.match(/^KL-(DEMO|ESSENTIEL|PRO|RESEAU)-([0-9A-Z]{3})-?(\d{6})$/);
   if(!m)return toast('Format attendu : KL-PACK-SEL-XXXXXX.','danger');
   const pack=m[1].toLowerCase(),salt=m[2],code6=m[3];
@@ -1471,7 +1485,7 @@ function activer(code){
   if(S.usedTokens.length>CONFIG.maxUsedTokens)S.usedTokens=S.usedTokens.slice(-CONFIG.maxUsedTokens);
   S.master=false;save();syncActivationUI();
   fermer('modLicences');fermer('modMaster');
-  toast('Licence '+PACKS[pack].l+' activée.');
+  toast('Licence '+PACKS[pack].l+' activée avec succès.');
   renderAll();
 }
 function ouvrirMaster(){
@@ -1486,7 +1500,7 @@ function masterValider(){
   if(verifySecret(raw,S.masterCfg.codeHash)){
     if(!String(S.masterCfg.codeHash).startsWith('sha256:'))S.masterCfg.codeHash=sha256Hex(raw);
     S.master=true;save();fermer('modMaster');majJournal();ouvrirLicences();
-    toast('Mode Master débloqué.');
+    toast('Session Master déverrouillée.');
   }else toast('Code Master incorrect.','danger');
 }
 function masterQShow(b){$('klMasterQBox').style.display=b?'block':'none';if(b)$('klMasterQLabel').textContent=S.masterCfg.q||'Question secrète';}
@@ -1495,11 +1509,11 @@ function masterQValider(){
   if(verifySecret(raw,S.masterCfg.aHash)){
     if(!String(S.masterCfg.aHash).startsWith('sha256:'))S.masterCfg.aHash=sha256Hex(raw);
     S.master=true;save();fermer('modMaster');majJournal();ouvrirLicences();
-    toast('Accès réinitialisé.');
-  }else toast('Réponse incorrecte.','danger');
+    toast('Accès administrateur réinitialisé.');
+  }else toast('Réponse secrète incorrecte.','danger');
 }
 function ouvrirLicences(){
-  if(!S.master){toast('Mode Master requis.','warn');return ouvrirMaster();}
+  if(!S.master){toast('Authentification Master requise.','warn');return ouvrirMaster();}
   majJournal();if(!liveSalt)liveSalt=randomSalt3();
   $('klLicSalt').value=liveSalt;
   $('cfgMasterCode').value='';$('cfgMasterQ').value='';$('cfgMasterA').value='';$('cfgTotpSecret').value='';
@@ -1548,18 +1562,18 @@ function saveMasterCfg(){
   if(a)S.masterCfg.aHash=sha256Hex(a.toLowerCase());
   if(t)S.masterCfg.totpSecret=t;
   save();$('cfgMasterCode').value='';$('cfgMasterQ').value='';$('cfgMasterA').value='';$('cfgTotpSecret').value='';
-  majTotpLive();toast('Configuration Master mise à jour.');
+  majTotpLive();toast('Configuration Master enregistrée.');
 }
-function whatsEditeur(){location.href='https://wa.me/243852034259?text='+encodeURIComponent('Bonjour, je souhaite une licence Kolo Lopango.');}
+function whatsEditeur(){location.href='https://wa.me/243852034259?text='+encodeURIComponent('Bonjour, je souhaite obtenir une licence Kolo Lopango.');}
 function limite(kind){
   if(S.master)return true;
   const p=PACKS[S.lic.pack]||PACKS.demo;
   const n=kind==='parc'?S.parcelles.length:actifs().length;
   const max=kind==='parc'?p.parc:p.baux;
-  if(n>=max){toast('Limite du pack '+p.l+' atteinte ('+max+').','warn');return false;}
+  if(n>=max){toast('Limite du pack '+p.l+' atteinte ('+max+'). Veuillez contacter l\'éditeur.','warn');return false;}
   if(S.lic.pack==='demo'&&S.lic.dateAct){
     const j=(Date.now()-parseLocalDate(S.lic.dateAct))/864e5;
-    if(j>p.jours){toast('Démo expirée.','warn');return false;}
+    if(j>p.jours){toast('Période d\'évaluation expirée.','warn');return false;}
   }
   return true;
 }
@@ -1572,33 +1586,33 @@ function syncGerantUI(){
   if(l)l.style.display=(ok&&!S.master)?'inline-block':'none';
 }
 function ouvrirGerant(){
-  if(gerantOK()){S.gerant.session=Date.now()+CONFIG.sessionMs;save();toast('Session prolongée.');syncGerantUI();}
-  else if(!S.gerant.pinHash){toast('Définissez votre PIN gérant.','warn');gerantCfgShow(true);}
+  if(gerantOK()){S.gerant.session=Date.now()+CONFIG.sessionMs;save();toast('Session gérant prolongée (30 min).');syncGerantUI();}
+  else if(!S.gerant.pinHash){toast('Veuillez définir votre code PIN gérant (6 chiffres).','warn');gerantCfgShow(true);}
   else{$('klGerantPin').value='';ouvrir('modGerant');}
 }
 function lockGerant(){
   S.gerant.session=0;save();
   if(LOCK[curTab])aller('dashboard');else syncGerantUI();
-  toast('Session verrouillée.');
+  toast('Session gérant verrouillée.');
 }
 function gerantOuvrir(){
   const pin=$('klGerantPin').value;
   if(S.gerant.pinHash&&verifySecret(pin,S.gerant.pinHash)){
     if(!String(S.gerant.pinHash).startsWith('sha256:'))S.gerant.pinHash=sha256Hex(pin);
     S.gerant.session=Date.now()+CONFIG.sessionMs;save();fermer('modGerant');
-    toast('Session ouverte.');
+    toast('Session gérant ouverte.');
     if(pendingTab){const t=pendingTab;pendingTab=null;aller(t);}else{syncGerantUI();renderAll();}
-  }else toast('PIN incorrect.','danger');
+  }else toast('Code PIN incorrect.','danger');
 }
 function gerantCfgShow(b){if(b)ouvrir('modGerantCfg');$('klQShow').textContent=S.gerant.q||'—';}
 function gerantSave(){
   const p=$('klPinNew').value.trim(),q=$('klPinQ').value.trim(),a=$('klPinA').value.trim();
-  if(!/^\d{6}$/.test(p))return toast('PIN : 6 chiffres.','danger');
-  if(!q||!a)return toast('Question et réponse requises.','danger');
+  if(!/^\d{6}$/.test(p))return toast('Le code PIN doit comporter 6 chiffres.','danger');
+  if(!q||!a)return toast('Question et réponse secrètes obligatoires.','danger');
   S.gerant.pinHash=sha256Hex(p);S.gerant.q=q;S.gerant.aHash=sha256Hex(a.toLowerCase());
   S.gerant.session=Date.now()+CONFIG.sessionMs;save();
   $('klPinNew').value='';$('klPinA').value='';
-  fermer('modGerantCfg');toast('Sécurité gérant enregistrée.');renderAll();
+  fermer('modGerantCfg');toast('Paramètres de sécurité enregistrés.');renderAll();
 }
 function genRecKey(){S.gerant.rec='KL-REC-'+r4();save();$('klRecKey').value=S.gerant.rec;$('klRecBox').style.display='block';}
 function recAck(){$('klRecBox').style.display='none';toast('Clé maître confirmée.');}
@@ -1606,31 +1620,31 @@ function gerantUnlock(){
   const k=$('klRecIn').value.trim(),a=$('klAIn').value.trim().toLowerCase();
   if((S.gerant.rec&&k===S.gerant.rec)||(S.gerant.aHash&&verifySecret(a,S.gerant.aHash))){
     S.gerant.pinHash='';S.gerant.session=Date.now()+CONFIG.sessionMs;save();
-    toast('Débloqué : définissez un nouveau PIN.');
-  }else toast('Clé ou réponse incorrecte.','danger');
+    toast('Accès débloqué : veuillez définir un nouveau code PIN.');
+  }else toast('Clé maître ou réponse secrète incorrecte.','danger');
 }
 function reset(){
-  if(!S.gerant.pinHash){toast('Configurez d\'abord le PIN gérant.','warn');return gerantCfgShow(true);}
+  if(!S.gerant.pinHash){toast('Configurez d\'abord le code PIN gérant.','warn');return gerantCfgShow(true);}
   $('klResetPin').value='';ouvrir('modReset');
 }
 function resetConfirmer(){
-  if(!verifySecret($('klResetPin').value,S.gerant.pinHash))return toast('PIN incorrect.','danger');
+  if(!verifySecret($('klResetPin').value,S.gerant.pinHash))return toast('Code PIN incorrect.','danger');
   const lic=S.lic,ut=S.usedTokens,mc=S.masterCfg,parite=S.parite,affUSD=S.affUSD,sons=S.sons;
   S=defaultState();S.lic=lic;S.usedTokens=ut;S.masterCfg=mc;S.parite=parite;S.affUSD=affUSD;S.sons=sons;
   curParcelle=null;save();fermer('modReset');
-  toast('Purge effectuée.');gerantCfgShow(true);renderAll();
+  toast('Réinitialisation effectuée.');gerantCfgShow(true);renderAll();checkStorage();
 }
 
 /* ================= PARITÉ ================= */
 function ouvrirParite(){$('klParite').value=S.parite;majPariteEq();ouvrir('modParite');}
 function majPariteEq(){const t=+$('klParite').value||S.parite;$('klPariteEq').innerHTML='1 USD = <b>'+fmt(t)+' FC</b> • 10 USD = <b>'+fmt(t*10)+' FC</b> • 100 USD = <b>'+fmt(t*100)+' FC</b>';}
-function pariteAppliquer(){const t=+$('klParite').value;if(t<1)return toast('Taux invalide.','danger');S.parite=t;save();fermer('modParite');toast('Parité appliquée.');renderAll();}
+function pariteAppliquer(){const t=+$('klParite').value;if(t<1)return toast('Taux invalide.','danger');S.parite=t;save();fermer('modParite');toast('Taux de change mis à jour.');renderAll();}
 function usdToggle(){S.affUSD=!S.affUSD;$('btnUSD').classList.toggle('on',S.affUSD);save();renderAll();}
 function sonsToggle(){S.sons=!S.sons;$('btnSons').classList.toggle('on',S.sons);$('btnSons').textContent='Sons : '+(S.sons?'ON':'OFF');save();beep();}
 
 /* ================= NAVIGATION ================= */
 function aller(sec){
-  if(LOCK[sec]&&!gerantOK()){pendingTab=sec;toast('Onglet protégé : PIN requis.','warn');return ouvrirGerant();}
+  if(LOCK[sec]&&!gerantOK()){pendingTab=sec;toast('Onglet protégé : code PIN gérant requis.','warn');return ouvrirGerant();}
   curTab=sec;
   document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
   $('sec-'+sec).classList.add('active');
@@ -1641,61 +1655,69 @@ $('klTabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t)a
 
 /* ================= BAILLEUR / PARCELLES / BIENS ================= */
 function saveBailleur(){
+  if(!requireGerant())return;
   const b=S.bailleur;
   ['Nom','Postnom','Prenoms','EtatCivil','Province','Commune','Adresse','Telephone'].forEach(k=>{b[k.charAt(0).toLowerCase()+k.slice(1)]=$('b'+k).value.trim();});
-  save();toast('Identité bailleur enregistrée.');renderAll();
+  save();toast('Identité du bailleur enregistrée.');renderAll();
 }
 $('bPhoto').onchange=e=>compress(e.target,d=>{S.bailleur.photo=d;save();renderAll();});
 function nouvelleParcelle(){
-  if(!limite('parc'))return;
+  if(!requireGerant()||!limite('parc'))return;
   ['klParId','klParAvenue','klParNumero','klParQuartier','klParCommune','klParVille','klParObs'].forEach(i=>$(i).value='');
   $('klParTitre').textContent='Nouvelle parcelle';ouvrir('modParcelle');
 }
 function editParcelle(id){
+  if(!requireGerant())return;
   const p=idxParcelles.get(id);if(!p)return;
   $('klParId').value=p.id;$('klParAvenue').value=p.avenue;$('klParNumero').value=p.numero;
   $('klParQuartier').value=p.quartier;$('klParCommune').value=p.commune;$('klParVille').value=p.ville;$('klParObs').value=p.obs||'';
   $('klParTitre').textContent='Modifier la parcelle';ouvrir('modParcelle');
 }
 function saveParcelle(){
+  if(!requireGerant())return;
   const a=$('klParAvenue').value.trim(),n=$('klParNumero').value.trim(),q=$('klParQuartier').value.trim(),c=$('klParCommune').value.trim(),v=$('klParVille').value.trim();
-  if(!a||!n||!q||!c||!v)return toast('Tous les champs obligatoires (*) requis.','danger');
+  if(!a||!n||!q||!c||!v)return toast('Veuillez remplir tous les champs obligatoires (*).','danger');
   const id=$('klParId').value||uid(),p=idxParcelles.get(id)||{id};
   Object.assign(p,{avenue:a,numero:n,quartier:q,commune:c,ville:v,obs:$('klParObs').value.trim()});
   if(!idxParcelles.has(id))S.parcelles.push(p);
   curParcelle=id;save();fermer('modParcelle');toast('Parcelle enregistrée.');renderAll();
 }
 function delParcelle(id){
-  if(S.biens.some(b=>b.parcelleId===id))return toast('Supprimez d\'abord les biens de cette parcelle.','warn');
-  if(!confirm('Supprimer cette parcelle ?'))return;
+  if(!requireGerant())return;
+  if(S.biens.some(b=>b.parcelleId===id))return toast('Veuillez d\'abord supprimer les biens rattachés à cette parcelle.','warn');
+  if(!confirm('Confirmer la suppression de cette parcelle ?'))return;
   S.parcelles=S.parcelles.filter(p=>p.id!==id);
   if(curParcelle===id)curParcelle=null;
   save();renderAll();
 }
 function voirBiens(id){curParcelle=id;renderParcelles();if(id)$('biensTitre').scrollIntoView({behavior:'smooth'});}
 function nouveauBien(){
-  if(!S.parcelles.length)return toast('Créez d\'abord une parcelle.','warn');
+  if(!requireGerant())return;
+  if(!S.parcelles.length)return toast('Veuillez d\'abord enregistrer une parcelle.','warn');
   ['klBienId','klBienLabel','klBienLoyer','klBienObs'].forEach(i=>$(i).value='');
   $('klBienDevise').value='USD';$('klBienParcelle').value=curParcelle||S.parcelles[0].id;
   $('klBienTitre').textContent='Nouveau bien';ouvrir('modBien');
 }
 function editBien(id){
+  if(!requireGerant())return;
   const b=idxBiens.get(id);if(!b)return;
   $('klBienId').value=b.id;$('klBienParcelle').value=b.parcelleId;$('klBienLabel').value=b.label;
   $('klBienType').value=b.type;$('klBienLoyer').value=b.loyer;$('klBienDevise').value=b.devise;$('klBienObs').value=b.obs||'';
   $('klBienTitre').textContent='Modifier le bien';ouvrir('modBien');
 }
 function saveBien(){
+  if(!requireGerant())return;
   const l=$('klBienLabel').value.trim(),loy=+$('klBienLoyer').value;
-  if(!l||loy<=0)return toast('Désignation et loyer obligatoires.','danger');
+  if(!l||loy<=0)return toast('Veuillez renseigner la désignation et le loyer mensuel.','danger');
   const id=$('klBienId').value||uid(),b=idxBiens.get(id)||{id};
   Object.assign(b,{parcelleId:$('klBienParcelle').value,label:l,type:$('klBienType').value,loyer:loy,devise:$('klBienDevise').value,obs:$('klBienObs').value.trim()});
   if(!idxBiens.has(id))S.biens.push(b);
   save();fermer('modBien');toast('Bien enregistré.');renderAll();
 }
 function delBien(id){
-  if(actifs().some(b=>b.bienId===id))return toast('Un bail actif occupe ce bien.','warn');
-  if(!confirm('Supprimer ce bien ?'))return;
+  if(!requireGerant())return;
+  if(actifs().some(b=>b.bienId===id))return toast('Un contrat de bail actif occupe ce bien.','warn');
+  if(!confirm('Confirmer la suppression de ce bien ?'))return;
   S.biens=S.biens.filter(b=>b.id!==id);save();renderAll();
 }
 
@@ -1711,16 +1733,18 @@ function onSelectBienBail(){
   if(bi&&!$('klBailId').value){$('klBailLoyer').value=bi.loyer;$('klBailDevise').value=bi.devise;}
 }
 function nouveauBail(){
-  if(!limite('baux'))return;
-  if(!S.biens.length)return toast('Créez d\'abord une parcelle et un bien.','warn');
+  if(!requireGerant()||!limite('baux'))return;
+  if(!S.biens.length)return toast('Veuillez d\'abord créer une parcelle et un bien.','warn');
   ['klBailId','klBailNom','klBailPostnom','klBailPrenoms','klBailProvince','klBailCommune','klBailAdresse','klBailTelephone','klBailLoyer','klBailGarantMontant','klBailGarantMois','klBailTemoin1','klBailTemoin2'].forEach(i=>$(i).value='');
   $('klBailDebut').value=today();$('klBailDuree').value=12;$('klBailDevise').value='USD';$('klBailStatut').value='actif';
   $('boxPhotoLoc').innerHTML='PHOTO';$('boxPhotoLoc').dataset.photo='';
-  clearActeSigs();$('klBailTitre').textContent='Nouveau contrat de bail & acte de reconnaissance';
+  ['sigActeProprio','sigActeLoc','sigActeT1','sigActeT2'].forEach(id=>clearPad(id,true));
+  $('klBailTitre').textContent='Nouveau contrat de bail & acte de reconnaissance';
   optsBien();ouvrir('modBail');
 }
 $('klBailPhoto').onchange=e=>compress(e.target,d=>{$('boxPhotoLoc').innerHTML='<img src="'+d+'">';$('boxPhotoLoc').dataset.photo=d;});
 function editBail(id){
+  if(!requireGerant())return;
   const b=idxBaux.get(id);if(!b)return;
   optsBien();$('klBailId').value=b.id;const L=b.locataire||{};
   $('klBailNom').value=L.nom||'';$('klBailPostnom').value=L.postnom||'';$('klBailPrenoms').value=L.prenoms||'';
@@ -1732,48 +1756,55 @@ function editBail(id){
   $('klBailLoyer').value=b.loyer;$('klBailDevise').value=b.devise;
   $('klBailGarantMontant').value=b.garantMontant||'';$('klBailGarantMois').value=b.garantMois||'';
   $('klBailTemoin1').value=b.temoin1||'';$('klBailTemoin2').value=b.temoin2||'';
-  clearActeSigs();$('klBailTitre').textContent='Modifier le bail';ouvrir('modBail');
+  ['sigActeProprio','sigActeLoc','sigActeT1','sigActeT2'].forEach(sid=>clearPad(sid,true));
+  $('klBailTitre').textContent='Modifier le bail';ouvrir('modBail');
   loadPad('sigActeProprio',(b.sigs||{}).proprio,b.sigsAt);
   loadPad('sigActeLoc',(b.sigs||{}).loc,b.sigsAt);
   loadPad('sigActeT1',(b.sigs||{}).t1,b.sigsAt);
   loadPad('sigActeT2',(b.sigs||{}).t2,b.sigsAt);
 }
 function saveBail(){
+  if(!requireGerant())return;
   const bien=$('klBailBien').value,nom=$('klBailNom').value.trim(),loy=+$('klBailLoyer').value;
-  if(!nom||!bien||loy<=0)return toast('Nom, bien et loyer obligatoires.','danger');
+  if(!nom||!bien||loy<=0)return toast('Veuillez renseigner le nom du locataire, le bien et le loyer mensuel.','danger');
   const id=$('klBailId').value||uid(),statut=$('klBailStatut').value||'actif';
   if(statut==='actif'){
     const clash=actifs().find(x=>x.bienId===bien&&x.id!==id);
-    if(clash&&!confirm('Ce bien a déjà un bail actif ('+locNom(clash)+'). Continuer ?'))return;
+    if(clash&&!confirm('Ce bien possède déjà un bail actif ('+locNom(clash)+'). Souhaitez-vous continuer ?'))return;
   }
   const b=idxBaux.get(id)||{id};b.statut=statut;
   b.locataire={nom,postnom:$('klBailPostnom').value.trim(),prenoms:$('klBailPrenoms').value.trim(),etatCivil:$('klBailEtatCivil').value,province:$('klBailProvince').value.trim(),commune:$('klBailCommune').value.trim(),adresse:$('klBailAdresse').value.trim(),telephone:$('klBailTelephone').value.trim(),photo:$('boxPhotoLoc').dataset.photo||''};
+  const sigIds=['sigActeProprio','sigActeLoc','sigActeT1','sigActeT2'];
+  const anyDirty=sigIds.some(sid=>$(sid)&&$(sid).dataset.dirty==='1');
   const sigs={proprio:padData('sigActeProprio'),loc:padData('sigActeLoc'),t1:padData('sigActeT1'),t2:padData('sigActeT2')};
   const hasSig=Boolean(sigs.proprio||sigs.loc||sigs.t1||sigs.t2);
-  const prevSigs=b.sigs||{};const changed=hasSig&&['proprio','loc','t1','t2'].some(k=>sigs[k]!==(prevSigs[k]||''));
-  let sigsAt=b.sigsAt||'';if(!hasSig)sigsAt='';else if(changed||!sigsAt)sigsAt=nowDateTime();
+  let sigsAt=b.sigsAt||'';if(!hasSig)sigsAt='';else if(anyDirty||!sigsAt)sigsAt=nowDateTime();
   Object.assign(b,{bienId:bien,debut:$('klBailDebut').value||today(),duree:+$('klBailDuree').value||12,loyer:loy,devise:$('klBailDevise').value,garantMontant:+$('klBailGarantMontant').value||0,garantMois:+$('klBailGarantMois').value||0,temoin1:$('klBailTemoin1').value.trim(),temoin2:$('klBailTemoin2').value.trim(),sigs,sigsAt});
   if(!idxBaux.has(id))S.baux.push(b);
-  save();fermer('modBail');toast('Bail enregistré.');renderAll();
+  save();fermer('modBail');toast('Contrat de bail enregistré.');renderAll();
 }
-function delBail(id){if(!confirm('Supprimer ce bail ?'))return;S.baux=S.baux.filter(b=>b.id!==id);save();renderAll();}
+function delBail(id){
+  if(!requireGerant())return;
+  if(!confirm('Confirmer la suppression définitive de ce contrat de bail ? (Pour libérer le bien en conservant l\'historique, modifiez plutôt le statut en Clôturé.)'))return;
+  S.baux=S.baux.filter(b=>b.id!==id);save();renderAll();
+}
 function acteHTML(b){
   if(!b)return '';
   const bi=bienOf(b),p=parcOf(bi),B=S.bailleur;
   const sigs=[b.sigs&&safeImgSrc(b.sigs.proprio),b.sigs&&safeImgSrc(b.sigs.loc),b.sigs&&safeImgSrc(b.sigs.t1),b.sigs&&safeImgSrc(b.sigs.t2)];
   return `<div style="font-family:Georgia,serif;color:#202020">
     <h2 style="text-align:center;margin:0">ACTE DE RECONNAISSANCE</h2>
-    <p style="text-align:center;margin:4px 0 14px"><b>KOLO LOPANGO</b> — contrat (${b.statut==='cloture'?'CLÔTURÉ':'ACTIF'})</p>
-    <p>Propriétaire : <b>${esc(B.nom)} ${esc(B.postnom)}</b>, parcelle avenue <b>${esc(p.avenue||'—')}</b> N° <b>${esc(p.numero||'—')}</b>, Quartier <b>${esc(p.quartier||'—')}</b>, Commune <b>${esc(p.commune||'—')}</b>, Ville <b>${esc(p.ville||'—')}</b>.</p>
+    <p style="text-align:center;margin:4px 0 14px"><b>KOLO LOPANGO</b> — Contrat de location (${b.statut==='cloture'?'CLÔTURÉ':'ACTIF'})</p>
+    <p>Propriétaire : <b>${esc(B.nom)} ${esc(B.postnom)}</b>, parcelle avenue <b>${esc(p.avenue||'—')}</b> N° <b>${esc(p.numero||'—')}</b>, Quartier <b>${esc(p.quartier||'—')}</b>, Commune <b>${esc(p.commune||'—')}</b>, Ville de <b>${esc(p.ville||'—')}</b>.</p>
     <p>Garantie locative : <b>${dispFC(toFC(b.garantMontant,b.devise))}</b> (${b.garantMois||0} mois) reçue de <b>${esc(locNom(b))}</b>.</p>
-    <p>Loyer : <b>${dispFC(toFC(b.loyer,b.devise))}</b> / mois pour <b>${esc(bi.label||'—')}</b>.</p>
-    <p>Bail du <b>${esc(b.debut)}</b> pour <b>${b.duree} mois</b>. Témoins : <b>${esc(b.temoin1||'—')}</b>, <b>${esc(b.temoin2||'—')}</b>.</p>
+    <p>Loyer mensuel : <b>${dispFC(toFC(b.loyer,b.devise))}</b> pour le bien : <b>${esc(bi.label||'—')}</b>.</p>
+    <p>Durée du bail : du <b>${esc(b.debut)}</b> pour <b>${b.duree} mois</b>. Témoins : <b>${esc(b.temoin1||'—')}</b>, <b>${esc(b.temoin2||'—')}</b>.</p>
     ${b.sigsAt?`<p class="muted" style="font-size:11px">Signatures horodatées : ${esc(b.sigsAt)}</p>`:''}
     <table style="width:100%;margin-top:16px"><tr>
     ${['Le Propriétaire','Le Locataire','1er Témoin','2e Témoin'].map((t,i)=>`<td style="width:25%;text-align:center;padding:8px;vertical-align:bottom">${sigs[i]?`<img src="${sigs[i]}" style="width:100%;max-width:160px;height:52px;object-fit:contain;display:block;margin:0 auto">`:'<div style="height:52px"></div>'}________<br><b>${t}</b></td>`).join('')}
     </tr></table></div>`;
 }
-function printActe(){const b=idxBaux.get($('klBailId').value);if(!b)return toast('Enregistrez d\'abord.','warn');printVia(acteHTML(b));}
+function printActe(){const b=idxBaux.get($('klBailId').value);if(!b)return toast('Veuillez d\'abord enregistrer le document.','warn');printVia(acteHTML(b));}
 function printActeOf(id){printVia(acteHTML(idxBaux.get(id)));}
 
 /* ================= ENCAISSEMENTS & QUITTANCE ================= */
@@ -1784,14 +1815,14 @@ function majEquiv(){
 }
 function addBillet(){
   const d=document.createElement('div');d.className='brow';
-  d.innerHTML=`<select class="b-coupure">${[1,5,10,20,50,100].map(c=>`<option>${c}$</option>`).join('')}</select><input class="b-serie" placeholder="N° de série"><select class="b-etat"><option>Neuf</option><option>Moyen</option><option>Usé</option><option>Déchiré (refusable)</option></select><button type="button" class="btn danger sm" onclick="this.parentNode.remove()">X</button>`;
+  d.innerHTML=`<select class="b-coupure">${[1,5,10,20,50,100].map(c=>`<option>${c}$</option>`).join('')}</select><input class="b-serie" placeholder="N° de série"><select class="b-etat"><option>Neuf</option><option>Moyen</option><option>Usé</option><option>Déchiré (refusable)</option></select><button type="button" class="btn danger sm" onclick="this.parentNode.remove()">Suppr.</button>`;
   $('billetsList').appendChild(d);
 }
 function encaisser(){
-  const bid=$('encaLocataire').value,b=idxBaux.get(bid);if(!b)return toast('Choisissez un locataire.','danger');
-  const m=+$('encaMontant').value;if(m<=0)return toast('Montant obligatoire.','danger');
+  const bid=$('encaLocataire').value,b=idxBaux.get(bid);if(!b)return toast('Veuillez sélectionner un locataire.','danger');
+  const m=+$('encaMontant').value;if(m<=0)return toast('Veuillez saisir un montant valide.','danger');
   const sigLoc=padData('sigLoc'),sigBail=padData('sigBail');
-  if(!sigLoc&&!sigBail&&!confirm('Aucune signature. Délivrer la quittance sans signature ?'))return;
+  if(!sigLoc&&!sigBail&&!confirm('Aucune signature n\'a été tracée. Délivrer la quittance sans signature ?'))return;
   const dv=$('encaDevise').value,fc=toFC(m,dv),dt=today(),signedAt=(sigLoc||sigBail)?nowDateTime():'';
   const rows=[...$('billetsList').children].map(r=>({coupure:r.querySelector('.b-coupure').value,serie:r.querySelector('.b-serie').value.trim(),etat:r.querySelector('.b-etat').value,sortie:false}));
   const num='Q-'+dt.replace(/-/g,'')+'-'+S.seq;
@@ -1805,8 +1836,8 @@ function encaisser(){
   if(p.type==='avance'){S.arrieres.push({id:uid(),bailId:bid,annee:p.annee,type:'avance',montant:fc,date:dt,obs:'Avance reçue',reste:fc});}
   if(p.type==='garantie'){b.garantMontant=(b.garantMontant||0)+m;b.garantDevise=dv;}
   S.seq++;save();
-  $('billetsList').innerHTML='';clearPad('sigLoc');clearPad('sigBail');$('encaMontant').value='';$('encaObs').value='';majEquiv();
-  toast('Encaissement : '+dispFC(fc));
+  $('billetsList').innerHTML='';clearPad('sigLoc',true);clearPad('sigBail',true);$('encaMontant').value='';$('encaObs').value='';majEquiv();
+  toast('Encaissement enregistré : '+dispFC(fc));
   quittance(p.id);renderAll();
 }
 function quittance(id){
@@ -1817,19 +1848,19 @@ function quittance(id){
   const sL=safeImgSrc(p.sigLoc),sB=safeImgSrc(p.sigBail);
   const payload=qrPayload(p),qrSvg=QR.svg(payload,3);
   $('quittanceContent').innerHTML=`<div style="font-family:Georgia,serif;color:#202020">
-    <h3 style="margin:0;text-align:center">QUITTANCE N° ${esc(qNum)}</h3>
+    <h3 style="margin:0;text-align:center">QUITTANCE DE LOYER N° ${esc(qNum)}</h3>
     <p style="text-align:center;margin:2px 0 10px" class="muted">Kolo Lopango — ${esc(pa.avenue||'')} N° ${esc(pa.numero||'')}</p>
     <p>Reçu de <b>${esc(locNom(b))}</b> (${esc(bi.label||'')}) la somme de <b>${dispFC(p.montantFC)}</b> (${fmt(p.montant)} ${esc(p.devise)}) pour <b>${moisLbl(p.mois)} ${p.annee}</b>.</p>
-    ${p.billets&&p.billets.length?'<p class="muted">Billets : '+p.billets.map(x=>esc(x.coupure)+' n°'+esc(x.serie||'—')).join(' • ')+'</p>':''}
-    <p class="muted">Type : ${esc(p.type)} • Date : ${esc(p.date)}</p>
-    ${p.signedAt?`<p class="muted" style="font-size:11px">Horodaté : ${esc(p.signedAt)}</p>`:''}
+    ${p.billets&&p.billets.length?'<p class="muted">Coupures : '+p.billets.map(x=>esc(x.coupure)+' n°'+esc(x.serie||'—')).join(' • ')+'</p>':''}
+    <p class="muted">Nature : ${esc(p.type)} • Date : ${esc(p.date)}</p>
+    ${p.signedAt?`<p class="muted" style="font-size:11px">Signatures horodatées : ${esc(p.signedAt)}</p>`:''}
     <table style="width:100%;margin-top:14px"><tr>
       <td style="text-align:center;width:50%;vertical-align:bottom">${sL?`<img src="${sL}" style="width:100%;max-width:200px;height:58px;object-fit:contain;display:block;margin:0 auto">`:'<div style="height:58px"></div>'}________<br><b>Le Locataire</b></td>
       <td style="text-align:center;width:50%;vertical-align:bottom">${sB?`<img src="${sB}" style="width:100%;max-width:200px;height:58px;object-fit:contain;display:block;margin:0 auto">`:'<div style="height:58px"></div>'}________<br><b>Le Bailleur</b></td>
     </tr></table>
     <div style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;border-top:1px dashed var(--ligne);padding-top:10px">
       <div style="width:110px;flex:none">${qrSvg}</div>
-      <div class="muted" style="font-size:11px"><b>QR anti-faux reçu</b><br>Empreinte : ${esc(receiptFingerprint(p))}<br>Payload : <code style="font-size:10px;word-break:break-all">${esc(payload)}</code></div>
+      <div class="muted" style="font-size:11px"><b>Code QR d'authenticité</b><br>Empreinte : ${esc(receiptFingerprint(p))}<br>Référence : <code style="font-size:10px;word-break:break-all">${esc(payload)}</code></div>
     </div>
   </div>`;
   ouvrir('modQuittance');
@@ -1856,12 +1887,12 @@ function renderCahier(){
   $('loyObs').value=S.paiements.filter(x=>x.bailId===bid&&x.annee===y&&x.obs).map(x=>moisLbl(x.mois)+' : '+x.obs).join(' | ');
   $('tbLoyAll').innerHTML=S.paiements.filter(x=>x.annee===y).sort((a,b)=>b.date.localeCompare(a.date)).map(p=>{
     const b=idxBaux.get(p.bailId)||{locataire:{nom:'?'}};
-    return `<tr><td>${p.date}</td><td>${esc(locNom(b))}</td><td>${esc(bienOf(b).label||'')}</td><td>${moisLbl(p.mois)}</td><td class="num">${fmt(p.montantFC)}</td><td class="num">≈ ${(p.montantFC/S.parite).toFixed(2)}</td><td>${(p.billets||[]).length} billet(s)</td><td>${p.sigLoc&&p.sigBail?'<span class="pill ok">L+B</span>':'<span class="pill warn">Partiel</span>'}</td><td><button type="button" class="btn ghost sm" onclick="KL.quittance('${esc(p.id)}')">Quittance</button></td></tr>`;
-  }).join('')||'<tr><td colspan="9" class="muted">Aucun encaissement.</td></tr>';
+    return `<tr><td>${p.date}</td><td>${esc(locNom(b))}</td><td>${esc(bienOf(b).label||'')}</td><td>${moisLbl(p.mois)}</td><td class="num">${fmt(p.montantFC)}</td><td class="num">≈ ${(p.montantFC/S.parite).toFixed(2)}</td><td>${(p.billets||[]).length} coupure(s)</td><td>${p.sigLoc&&p.sigBail?'<span class="pill ok">L+B</span>':'<span class="pill warn">Partiel</span>'}</td><td><button type="button" class="btn ghost sm" onclick="KL.quittance('${esc(p.id)}')">Quittance</button></td></tr>`;
+  }).join('')||'<tr><td colspan="9" class="muted">Aucun encaissement enregistré pour cette année.</td></tr>';
 }
 function preEncaisser(bid,m,y){aller('encaissements');$('encaLocataire').value=bid;$('encaMois').value=m;$('encaAnnee').value=y;majEquiv();}
 function printCahier(){
-  const bid=$('loyLocataire').value,y=+$('loyAnnee').value;if(!bid)return toast('Choisissez un locataire.','warn');
+  const bid=$('loyLocataire').value,y=+$('loyAnnee').value;if(!bid)return toast('Veuillez sélectionner un locataire.','warn');
   const b=idxBaux.get(bid);
   printVia(`<h2 style="font-family:Georgia,serif">CAHIER DE LOYERS — ${esc(bailLbl(b))} — ${y}</h2><table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:12px"><tr><th>DATE(S)</th><th>MOIS</th><th>MONTANT CUMULÉ (FC)</th><th>SIGN. LOC.</th><th>SIGN. BAIL.</th><th>OBS.</th></tr>${MOIS.map((m,i)=>{const list=S.paiements.filter(x=>x.bailId===bid&&x.annee===y&&x.mois===i+1&&x.type==='loyer');const tot=list.reduce((s,x)=>s+x.montantFC,0);return `<tr><td>${list.map(x=>x.date).join(', ')}</td><td>${m}</td><td>${list.length?fmt(tot)+' FC':''}</td><td>${list.length&&list.every(x=>x.sigLoc)?'Signé':''}</td><td>${list.length&&list.every(x=>x.sigBail)?'Signé':''}</td><td>${list.map(x=>esc(x.obs||'')).filter(Boolean).join(' / ')}</td></tr>`;}).join('')}</table>`);
 }
@@ -1870,7 +1901,7 @@ function printCahier(){
 function nouvelUtil(){
   ['klUtilId','klUtilRegideso','klUtilSnel','klUtilObs'].forEach(i=>$(i).value='');
   $('klUtilAnnee').value=new Date().getFullYear();$('klUtilMois').value=new Date().getMonth()+1;
-  optsLoc('klUtilLocataire');clearPad('sigUtilLoc');clearPad('sigUtilBail');ouvrir('modUtil');
+  optsLoc('klUtilLocataire');clearPad('sigUtilLoc',true);clearPad('sigUtilBail',true);ouvrir('modUtil');
 }
 function editUtil(id){
   const u=S.utilities.find(x=>x.id===id);if(!u)return;
@@ -1879,7 +1910,7 @@ function editUtil(id){
   ouvrir('modUtil');loadPad('sigUtilLoc',u.sigLoc);loadPad('sigUtilBail',u.sigBail);
 }
 function saveUtil(){
-  const bid=$('klUtilLocataire').value;if(!bid)return toast('Choisissez un locataire.','danger');
+  const bid=$('klUtilLocataire').value;if(!bid)return toast('Veuillez sélectionner un locataire.','danger');
   const id=$('klUtilId').value||uid(),idx=S.utilities.findIndex(x=>x.id===id),u=idx>=0?S.utilities[idx]:{id};
   Object.assign(u,{bailId:bid,annee:+$('klUtilAnnee').value,mois:+$('klUtilMois').value,regideso:+$('klUtilRegideso').value||0,snel:+$('klUtilSnel').value||0,obs:$('klUtilObs').value.trim(),sigLoc:padData('sigUtilLoc'),sigBail:padData('sigUtilBail'),date:today()});
   if(idx<0)S.utilities.push(u);
@@ -1898,20 +1929,23 @@ function nouvelUtilM(m,y){nouvelUtil();$('klUtilLocataire').value=$('utilLocatai
 
 /* ================= ARRIÉRÉS / TRAVAUX ================= */
 function nouvelArriere(){
+  if(!requireGerant())return;
   ['klArrId','klArrMontant','klArrObs'].forEach(i=>$(i).value='');
   $('klArrAnnee').value=new Date().getFullYear();$('klArrDate').value=today();
   optsLoc('klArrLocataire');ouvrir('modArriere');
 }
 function saveArriere(){
+  if(!requireGerant())return;
   const bid=$('klArrLocataire').value,m=+$('klArrMontant').value;
   if(!bid||m<=0)return toast('Locataire et montant obligatoires.','danger');
   const id=$('klArrId').value||uid(),idx=S.arrieres.findIndex(x=>x.id===id),a=idx>=0?S.arrieres[idx]:{id};
   Object.assign(a,{bailId:bid,annee:+$('klArrAnnee').value,type:$('klArrType').value,montant:m,date:$('klArrDate').value||today(),obs:$('klArrObs').value.trim()});
   if(a.reste==null)a.reste=m;
   if(idx<0)S.arrieres.push(a);
-  save();fermer('modArriere');toast('Enregistré.');renderAll();
+  save();fermer('modArriere');toast('Enregistrement sauvegardé.');renderAll();
 }
 function reglerArriere(id){
+  if(!requireGerant())return;
   const a=S.arrieres.find(x=>x.id===id);if(!a)return;
   const m=prompt('Montant réglé (FC) :',a.reste!=null?a.reste:a.montant);if(m==null)return;
   const v=Math.max(0,+m||0);
@@ -1920,12 +1954,14 @@ function reglerArriere(id){
 }
 $('klTravPhoto').onchange=e=>compress(e.target,d=>{$('boxPhotoTrav').innerHTML='<img src="'+d+'">';$('boxPhotoTrav').dataset.photo=d;});
 function nouveauTravail(){
+  if(!requireGerant())return;
   ['klTravId','klTravMontant','klTravDeduction','klTravDesc'].forEach(i=>$(i).value='');
   $('klTravDate').value=today();$('klTravDebut').value=today();$('klTravJustif').value='Facture';
   $('boxPhotoTrav').innerHTML='PIÈCE';$('boxPhotoTrav').dataset.photo='';
   optsLoc('klTravLocataire');ouvrir('modTravail');
 }
 function editTravail(id){
+  if(!requireGerant())return;
   const t=S.travaux.find(x=>x.id===id);if(!t)return;
   optsLoc('klTravLocataire',1);$('klTravLocataire').value=t.bailId;$('klTravId').value=t.id;
   $('klTravDate').value=t.date;$('klTravMontant').value=t.montant;$('klTravDeduction').value=t.deduction;
@@ -1934,29 +1970,31 @@ function editTravail(id){
   ouvrir('modTravail');
 }
 function saveTravail(){
+  if(!requireGerant())return;
   const bid=$('klTravLocataire').value,m=+$('klTravMontant').value;
   if(!bid||m<=0)return toast('Locataire et montant obligatoires.','danger');
   const id=$('klTravId').value||uid(),idx=S.travaux.findIndex(x=>x.id===id),t=idx>=0?S.travaux[idx]:{id};
   Object.assign(t,{bailId:bid,date:$('klTravDate').value||today(),montant:m,deduction:+$('klTravDeduction').value||0,debut:$('klTravDebut').value||today(),justif:$('klTravJustif').value,desc:$('klTravDesc').value.trim(),photo:$('boxPhotoTrav').dataset.photo||''});
   if(idx<0)S.travaux.push(t);
-  save();fermer('modTravail');toast('Travaux consignés.');renderAll();
+  save();fermer('modTravail');toast('Travaux enregistrés.');renderAll();
 }
-function delTravail(id){if(!confirm('Supprimer ce travail ?'))return;S.travaux=S.travaux.filter(t=>t.id!==id);save();renderAll();}
+function delTravail(id){if(!requireGerant())return;if(!confirm('Confirmer la suppression de ces travaux ?'))return;S.travaux=S.travaux.filter(t=>t.id!==id);save();renderAll();}
 function travReste(t){
   const dt=today();if(dt<t.debut||!t.deduction)return t.montant;
   const elapsed=moisEntre(t.debut,dt)+(new Date().getDate()>=parseLocalDate(t.debut).getDate()?1:0);
   return Math.max(0,t.montant-Math.min(t.montant,Math.max(0,elapsed)*t.deduction));
 }
 function restituerGarantie(id){
+  if(!requireGerant())return;
   const b=idxBaux.get(id);if(!b)return;
-  if(!confirm('Restituer la garantie à '+locNom(b)+' ?'))return;
+  if(!confirm('Confirmer la restitution de la garantie locative à '+locNom(b)+' ?'))return;
   b.garantieRestituee=true;b.garantieDate=today();save();toast('Garantie restituée.');renderAll();
 }
-function sortieBillet(id){const b=S.billets.find(x=>x.id===id);if(!b)return;b.sortie=true;save();toast('Billet priorisé.');renderAll();}
+function sortieBillet(id){const b=S.billets.find(x=>x.id===id);if(!b)return;b.sortie=true;save();toast('Coupure marquée en sortie prioritaire.');renderAll();}
 function relance(id){
   const b=idxBaux.get(id);if(!b)return;
   const t=(b.locataire.telephone||'').replace(/\D/g,'');
-  const msg='Bonjour '+locNom(b)+', rappel Kolo Lopango : loyer de '+MOIS[new Date().getMonth()]+' ('+dispFC(toFC(b.loyer,b.devise))+') reste à régler pour '+(bienOf(b).label||'')+'. Merci.';
+  const msg='Bonjour '+locNom(b)+', rappel Kolo Lopango : le loyer de '+MOIS[new Date().getMonth()]+' ('+dispFC(toFC(b.loyer,b.devise))+') reste à régler pour le bien '+(bienOf(b).label||'')+'. Merci.';
   location.href='https://wa.me/'+t+'?text='+encodeURIComponent(msg);
 }
 
@@ -1967,7 +2005,7 @@ async function checkStorage(){
   if(!used){try{used=new Blob([JSON.stringify(S)]).size;}catch(e){}}
   const badge=$('klStorageBadge');if(!badge)return used;
   badge.style.display='inline-block';
-  if(quota){const pct=Math.round((used/quota)*100);badge.textContent=(used/1048576).toFixed(1)+' Mo / '+(quota/1048576).toFixed(0)+' Mo';badge.className='badge '+(pct>85?'warn':pct>65?'or':'ok');if(pct>85)toast('Stockage presque plein : exportez une sauvegarde.','danger');}
+  if(quota){const pct=Math.round((used/quota)*100);badge.textContent=(used/1048576).toFixed(1)+' Mo / '+(quota/1048576).toFixed(0)+' Mo';badge.className='badge '+(pct>85?'warn':pct>65?'or':'ok');if(pct>85)toast('Capacité de stockage élevée : veuillez effectuer une sauvegarde préventive (.json).','danger');}
   else{badge.textContent=(used/1048576).toFixed(1)+' Mo';badge.className='badge ok';}
   return used;
 }
@@ -1978,29 +2016,31 @@ function renderEtatsLieux(){
   const tb=$('tbEtatsLieux');if(!tb)return;
   tb.innerHTML=S.etatsLieux.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(el=>{
     const b=idxBaux.get(el.bailId),nbP=(el.pieces||[]).length,nbPh=pieceTotalPhotos(el.pieces),ret=pieceTotalRetenues(el.pieces),signed=(el.sigLoc&&el.sigBail);
-    return `<tr><td>${esc(el.date||'—')}</td><td>${b?esc(locNom(b)):'<span class="muted">bail supprimé</span>'}</td><td><span class="pill ${el.type==='entree'?'info':'warn'}">${el.type==='entree'?'Entrée':'Sortie'}</span></td><td class="num">${nbP}</td><td class="num">${nbPh}</td><td class="num">${el.type==='sortie'?fmt(ret)+' FC':'—'}</td><td>${signed?'<span class="pill ok">L+B</span>':'<span class="pill warn">Incomplet</span>'}</td><td><button type="button" class="btn ghost sm" onclick="KL.editEtatLieu('${esc(el.id)}')">Modif.</button> <button type="button" class="btn ghost sm" onclick="KL.printEtatLieuById('${esc(el.id)}')">Imprimer</button> <button type="button" class="btn danger sm" onclick="KL.delEtatLieu('${esc(el.id)}')">X</button></td></tr>`;
-  }).join('')||'<tr><td colspan="8" class="muted">Aucun état des lieux.</td></tr>';
+    return `<tr><td>${esc(el.date||'—')}</td><td>${b?esc(locNom(b)):'<span class="muted">bail archivé ou supprimé</span>'}</td><td><span class="pill ${el.type==='entree'?'info':'warn'}">${el.type==='entree'?'Entrée':'Sortie'}</span></td><td class="num">${nbP}</td><td class="num">${nbPh}</td><td class="num">${el.type==='sortie'?fmt(ret)+' FC':'—'}</td><td>${signed?'<span class="pill ok">L+B</span>':'<span class="pill warn">Incomplet</span>'}</td><td><button type="button" class="btn ghost sm" onclick="KL.editEtatLieu('${esc(el.id)}')">Modifier</button> <button type="button" class="btn ghost sm" onclick="KL.printEtatLieuById('${esc(el.id)}')">Imprimer</button> <button type="button" class="btn danger sm" onclick="KL.delEtatLieu('${esc(el.id)}')">Suppr.</button></td></tr>`;
+  }).join('')||'<tr><td colspan="8" class="muted">Aucun état des lieux enregistré.</td></tr>';
 }
 function nouvelEtatLieu(bailId){
-  if(!S.baux.length)return toast('Créez d\'abord un bail.','warn');
+  if(!requireGerant())return;
+  if(!S.baux.length)return toast('Veuillez d\'abord créer un contrat de bail.','warn');
   curEL={id:uid(),bailId:bailId||'',type:'entree',date:today(),pieces:[],observations:'',sigLoc:'',sigBail:''};
   $('klELId').value='';$('klELTitre').textContent='Nouvel état des lieux';
   optsLocAll('klELBail');$('klELBail').value=curEL.bailId;$('klELType').value='entree';$('klELDate').value=curEL.date;$('klELObs').value='';
-  clearPad('sigELLoc');clearPad('sigELBail');renderPiecesEL();ouvrir('modEtatLieu');
+  clearPad('sigELLoc',true);clearPad('sigELBail',true);renderPiecesEL();ouvrir('modEtatLieu');
 }
 function editEtatLieu(id){
+  if(!requireGerant())return;
   const el=S.etatsLieux.find(x=>x.id===id);if(!el)return;
   curEL=JSON.parse(JSON.stringify(el));$('klELId').value=el.id;$('klELTitre').textContent='Modifier l\'état des lieux';
   optsLocAll('klELBail');$('klELBail').value=curEL.bailId;$('klELType').value=curEL.type;$('klELDate').value=curEL.date;$('klELObs').value=curEL.observations||'';
-  clearPad('sigELLoc');clearPad('sigELBail');renderPiecesEL();ouvrir('modEtatLieu');loadPad('sigELLoc',curEL.sigLoc);loadPad('sigELBail',curEL.sigBail);
+  clearPad('sigELLoc',true);clearPad('sigELBail',true);renderPiecesEL();ouvrir('modEtatLieu');loadPad('sigELLoc',curEL.sigLoc);loadPad('sigELBail',curEL.sigBail);
 }
 function renderPiecesEL(){
   const c=$('klELPieces');if(!c||!curEL)return;
-  if(!curEL.pieces.length){c.innerHTML='<div class="alert warn">Aucune pièce. Cliquez sur « + Ajouter une pièce ».</div>';return;}
+  if(!curEL.pieces.length){c.innerHTML='<div class="alert warn">Aucune pièce ajoutée. Cliquez sur « + Ajouter une pièce ».</div>';return;}
   c.innerHTML='';
   curEL.pieces.forEach((p,i)=>{
     const div=document.createElement('div');div.className='panel';div.style.marginBottom='10px';
-    div.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><input class="el-piece-nom" placeholder="Nom de la pièce (Salon, Cuisine...)" value="${esc(p.nom||'')}" onchange="KL.updPiece(${i},'nom',this.value)" style="flex:1;font-weight:700"><button type="button" class="btn danger sm" onclick="KL.delPiece(${i})">X</button></div><div class="fld"><label>Commentaire</label><textarea rows="1" onchange="KL.updPiece(${i},'commentaire',this.value)">${esc(p.commentaire||'')}</textarea></div><div class="fld"><label>Photos (${(p.photos||[]).length})</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">${(p.photos||[]).map((ph,j)=>`<div style="position:relative"><img src="${ph}" style="width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--ligne)" onclick="KL.viewPhoto(${i},${j})"><button type="button" class="btn danger sm" style="position:absolute;top:-6px;right:-6px;padding:2px 6px;font-size:10px" onclick="KL.delPhoto(${i},${j})">X</button></div>`).join('')}</div><label class="btn ghost sm">+ Photo<input type="file" accept="image/*" capture="environment" hidden onchange="KL.addPhoto(${i},this)"></label></div>${curEL.type==='sortie'?`<div class="fld"><label>Retenue sur garantie (FC)</label><input type="number" min="0" step="any" value="${p.retenue||0}" onchange="KL.updPiece(${i},'retenue',+this.value||0)"></div>`:''}`;
+    div.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><input class="el-piece-nom" placeholder="Désignation de la pièce (Salon, Cuisine...)" value="${esc(p.nom||'')}" oninput="KL.updPiece(${i},'nom',this.value)" style="flex:1;font-weight:700"><button type="button" class="btn danger sm" onclick="KL.delPiece(${i})">Suppr.</button></div><div class="fld"><label>Observations sur la pièce</label><textarea rows="1" oninput="KL.updPiece(${i},'commentaire',this.value)">${esc(p.commentaire||'')}</textarea></div><div class="fld"><label>Photographies (${(p.photos||[]).length})</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">${(p.photos||[]).map((ph,j)=>`<div style="position:relative"><img src="${ph}" style="width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--ligne)" onclick="KL.viewPhoto(${i},${j})"><button type="button" class="btn danger sm" style="position:absolute;top:-6px;right:-6px;padding:2px 6px;font-size:10px" onclick="KL.delPhoto(${i},${j})">Suppr.</button></div>`).join('')}</div><label class="btn ghost sm">+ Ajouter une photo<input type="file" accept="image/*" capture="environment" hidden onchange="KL.addPhoto(${i},this)"></label></div>${curEL.type==='sortie'?`<div class="fld"><label>Retenue sur garantie (FC)</label><input type="number" min="0" step="any" value="${p.retenue||0}" oninput="KL.updPiece(${i},'retenue',+this.value||0)"></div>`:''}`;
     c.appendChild(div);
   });
 }
@@ -2011,7 +2051,7 @@ function onELTypeChange(){
   curEL.type=$('klELType').value;renderPiecesEL();
 }
 function addPiece(){if(!curEL)return;curEL.pieces.push({id:uid(),nom:'',commentaire:'',photos:[],retenue:0});renderPiecesEL();}
-function delPiece(idx){if(!curEL||!confirm('Supprimer cette pièce ?'))return;curEL.pieces.splice(idx,1);renderPiecesEL();}
+function delPiece(idx){if(!curEL||!confirm('Confirmer la suppression de cette pièce ?'))return;curEL.pieces.splice(idx,1);renderPiecesEL();}
 function updPiece(idx,key,val){if(!curEL||!curEL.pieces[idx])return;curEL.pieces[idx][key]=val;}
 function addPhoto(idx,inp){
   const f=inp.files[0];if(!f||!curEL)return;
@@ -2023,20 +2063,23 @@ function viewPhoto(pi,phi){
   const w=window.open('','_blank');if(w)w.document.write('<img src="'+curEL.pieces[pi].photos[phi]+'" style="max-width:100%">');
 }
 function saveEtatLieu(){
+  if(!requireGerant())return;
   if(!curEL)return;
-  const bid=$('klELBail').value;if(!bid)return toast('Choisissez un bail.','danger');
-  if(!curEL.pieces.length)return toast('Ajoutez au moins une pièce.','warn');
+  const bid=$('klELBail').value;if(!bid)return toast('Veuillez sélectionner un contrat de bail.','danger');
+  if(!curEL.pieces.length)return toast('Veuillez ajouter au moins une pièce.','warn');
   curEL.bailId=bid;curEL.type=$('klELType').value;curEL.date=$('klELDate').value||today();curEL.observations=$('klELObs').value.trim();
   curEL.sigLoc=padData('sigELLoc');curEL.sigBail=padData('sigELBail');
   const idx=S.etatsLieux.findIndex(x=>x.id===curEL.id);if(idx>=0)S.etatsLieux[idx]=curEL;else S.etatsLieux.push(curEL);
   save();checkStorage();fermer('modEtatLieu');toast('État des lieux enregistré.');renderAll();
 }
 function delEtatLieu(id){
-  if(!confirm('Supprimer cet état des lieux et toutes ses photos ?'))return;
+  if(!requireGerant())return;
+  if(!confirm('Confirmer la suppression de cet état des lieux et de ses photographies ?'))return;
   S.etatsLieux=S.etatsLieux.filter(x=>x.id!==id);save();checkStorage();toast('État des lieux supprimé.');renderAll();
 }
 function comparePrompt(){
-  if(!S.baux.length)return toast('Aucun bail.','warn');
+  if(!requireGerant())return;
+  if(!S.baux.length)return toast('Aucun contrat de bail enregistré.','warn');
   optsLocAll('klCompareBail');
   const firstWith=S.baux.find(b=>S.etatsLieux.some(e=>e.bailId===b.id));
   if(firstWith)$('klCompareBail').value=firstWith.id;
@@ -2044,10 +2087,10 @@ function comparePrompt(){
 }
 function renderCompare(){
   const bid=$('klCompareBail').value,c=$('compareContent');if(!c)return;
-  if(!bid){c.innerHTML='<div class="alert warn">Sélectionnez un bail.</div>';return;}
+  if(!bid){c.innerHTML='<div class="alert warn">Sélectionnez un contrat de bail.</div>';return;}
   const entree=S.etatsLieux.filter(e=>e.bailId===bid&&e.type==='entree').sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]||null;
   const sortie=S.etatsLieux.filter(e=>e.bailId===bid&&e.type==='sortie').sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]||null;
-  if(!entree&&!sortie){c.innerHTML='<div class="alert warn">Aucun état des lieux pour ce bail.</div>';return;}
+  if(!entree&&!sortie){c.innerHTML='<div class="alert warn">Aucun état des lieux enregistré pour ce bail.</div>';return;}
   const pieces=new Map();
   (entree?.pieces||[]).forEach(p=>pieces.set((p.nom||'').toLowerCase(),{nom:p.nom||'—',entree:p,sortie:null}));
   (sortie?.pieces||[]).forEach(p=>{const k=(p.nom||'').toLowerCase();if(pieces.has(k))pieces.get(k).sortie=p;else pieces.set(k,{nom:p.nom||'—',entree:null,sortie:p});});
@@ -2060,14 +2103,14 @@ function renderCompare(){
     html+=`<tr><td><b>${esc(nom)}</b></td><td>${photosE||'<span class="muted">—</span>'}${pe?.commentaire?`<div class="muted" style="font-size:11px;margin-top:4px">${esc(pe.commentaire)}</div>`:''}</td><td>${photosS||'<span class="muted">—</span>'}${ps?.commentaire?`<div class="muted" style="font-size:11px;margin-top:4px">${esc(ps.commentaire)}</div>`:''}</td><td class="num">${ps?fmt(ret)+' FC':'—'}</td></tr>`;
   });
   html+='</tbody></table></div>';
-  html+=`<div class="alert ${totRet>0?'warn':'ok'}" style="margin-top:10px"><b>Total retenues : ${fmt(totRet)} FC</b>${totRet>0?' — à déduire de la garantie.':''}</div>`;
+  html+=`<div class="alert ${totRet>0?'warn':'ok'}" style="margin-top:10px"><b>Total des retenues : ${fmt(totRet)} FC</b>${totRet>0?' — à déduire de la garantie locative.':''}</div>`;
   c.innerHTML=html;
 }
 function printCompare(){printVia($('compareContent').innerHTML);}
 function etatLieuHTML(el){
   if(!el)return '';
   const b=idxBaux.get(el.bailId),bi=bienOf(b),p=parcOf(bi),B=S.bailleur,sL=safeImgSrc(el.sigLoc),sB=safeImgSrc(el.sigBail);
-  let html=`<div style="font-family:Georgia,serif;color:#202020"><h2 style="text-align:center;margin:0">ÉTAT DES LIEUX — ${el.type==='entree'?'ENTRÉE':'SORTIE'}</h2><p style="text-align:center;margin:4px 0 14px"><b>KOLO LOPANGO</b></p><p>Bailleur : <b>${esc(B.nom)} ${esc(B.postnom)}</b> — Locataire : <b>${b?esc(locNom(b)):'—'}</b></p><p>Bien : <b>${esc(bi.label||'—')}</b> — ${esc(p.avenue||'')} N°${esc(p.numero||'')}, ${esc(p.commune||'')}, ${esc(p.ville||'')}</p><p>Date : <b>${esc(el.date)}</b></p><table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;margin-top:10px;font-size:12px"><tr><th style="width:18%">Pièce</th><th>Photos & commentaire</th><th style="width:14%">Retenue</th></tr>`;
+  let html=`<div style="font-family:Georgia,serif;color:#202020"><h2 style="text-align:center;margin:0">ÉTAT DES LIEUX — ${el.type==='entree'?'ENTRÉE':'SORTIE'}</h2><p style="text-align:center;margin:4px 0 14px"><b>KOLO LOPANGO</b></p><p>Bailleur : <b>${esc(B.nom)} ${esc(B.postnom)}</b> — Locataire : <b>${b?esc(locNom(b)):'—'}</b></p><p>Bien : <b>${esc(bi.label||'—')}</b> — ${esc(p.avenue||'')} N°${esc(p.numero||'')}, ${esc(p.commune||'')}, ${esc(p.ville||'')}</p><p>Date : <b>${esc(el.date)}</b></p><table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;margin-top:10px;font-size:12px"><tr><th style="width:18%">Pièce</th><th>Photographies &amp; observations</th><th style="width:14%">Retenue</th></tr>`;
   (el.pieces||[]).forEach(pc=>{
     const photos=(pc.photos||[]).map(ph=>`<img src="${ph}" style="width:110px;height:110px;object-fit:cover;margin:2px">`).join('');
     html+=`<tr><td><b>${esc(pc.nom||'—')}</b></td><td>${photos||'—'}${pc.commentaire?`<div style="font-size:11px">${esc(pc.commentaire)}</div>`:''}</td><td>${pc.retenue?fmt(pc.retenue)+' FC':'—'}</td></tr>`;
@@ -2077,7 +2120,7 @@ function etatLieuHTML(el){
   html+=`<table style="width:100%;margin-top:20px"><tr><td style="text-align:center;width:50%;vertical-align:bottom">${sL?`<img src="${sL}" style="width:100%;max-width:200px;height:58px;object-fit:contain;display:block;margin:0 auto">`:'<div style="height:58px"></div>'}________<br><b>Le Locataire</b></td><td style="text-align:center;width:50%;vertical-align:bottom">${sB?`<img src="${sB}" style="width:100%;max-width:200px;height:58px;object-fit:contain;display:block;margin:0 auto">`:'<div style="height:58px"></div>'}________<br><b>Le Bailleur</b></td></tr></table></div>`;
   return html;
 }
-function printEtatLieu(){if(!curEL)return toast('Enregistrez d\'abord.','warn');printVia(etatLieuHTML(curEL));}
+function printEtatLieu(){if(!curEL)return toast('Veuillez d\'abord enregistrer le document.','warn');printVia(etatLieuHTML(curEL));}
 function printEtatLieuById(id){const el=S.etatsLieux.find(x=>x.id===id);if(!el)return;printVia(etatLieuHTML(el));}
 
 /* ================= QR CODE ================= */
@@ -2151,7 +2194,7 @@ const QR={
     const maskFn=(k,x,y)=>{
       switch(k){case 0:return (x+y)%2===0;case 1:return y%2===0;case 2:return x%3===0;case 3:return (x+y)%3===0;case 4:return (Math.floor(x/3)+Math.floor(y/2))%2===0;case 5:return (x*y)%2+(x*y)%3===0;case 6:return ((x*y)%2+(x*y)%3)%2===0;default:return ((x+y)%2+(x*y)%3)%2===0;}
     };
-    let bestMask=0,bestScore=1e9,bestMat=null;
+    let bestScore=1e9,bestMat=null;
     for(let k=0;k<8;k++){
       const mat=m.map(r=>r.slice());
       for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!func[y][x]&&maskFn(k,x,y))mat[y][x]^=1;
@@ -2168,7 +2211,7 @@ const QR={
       for(let y=0;y<size;y++){let run=1;for(let x=1;x<size;x++){if(mat[y][x]===mat[y][x-1])run++;else{if(run>=5)score+=run-2;run=1;}}if(run>=5)score+=run-2;}
       for(let x=0;x<size;x++){let run=1;for(let y=1;y<size;y++){if(mat[y][x]===mat[y-1][x])run++;else{if(run>=5)score+=run-2;run=1;}}if(run>=5)score+=run-2;}
       let dark=0;mat.forEach(r=>r.forEach(v=>dark+=v));score+=Math.abs(dark*100/(size*size)-50)*2;
-      if(score<bestScore){bestScore=score;bestMask=k;bestMat=mat;}
+      if(score<bestScore){bestScore=score;bestMat=mat;}
     }
     return {size,matrix:bestMat,version:ver};
   },
@@ -2186,34 +2229,32 @@ function receiptFingerprint(p){
   const h=sha256Bytes(bytes);
   return Array.from(h.slice(0,8),b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
 }
-function qrPayload(p){
-  return 'KLQ1|'+(p.num||'')+'|'+(p.bailId||'')+'|'+(p.date||'')+'|'+(p.montantFC||0)+'|'+(p.mois||'')+'/'+(p.annee||'')+'|'+receiptFingerprint(p);
-}
+function qrPayload(p){return 'KLQ1|'+(p.num||'')+'|'+(p.bailId||'')+'|'+(p.date||'')+'|'+(p.montantFC||0)+'|'+(p.mois||'')+'/'+(p.annee||'')+'|'+receiptFingerprint(p);}
 function verifyPayload(text){
   const parts=String(text||'').trim().split('|');
-  if(parts.length!==7||parts[0]!=='KLQ1')return {ok:false,msg:'Format QR invalide.'};
+  if(parts.length!==7||parts[0]!=='KLQ1')return {ok:false,msg:'Format de code QR non reconnu.'};
   const [,num,bailId,date,montant,ma,hash]=parts;
   const p=S.paiements.find(x=>x.num===num);
-  if(!p)return {ok:false,msg:'Aucune quittance '+num+' dans ce registre local.',raw:parts};
+  if(!p)return {ok:false,msg:'Quittance '+num+' introuvable dans le registre local.',raw:parts};
   const expect=receiptFingerprint(p);
-  if(expect!==hash)return {ok:false,msg:'❌ Empreinte différente : reçu potentiellement falsifié !',raw:parts,expect};
-  if(String(p.bailId)!==bailId||String(p.montantFC)!==montant||String(p.date)!==date||((p.mois+'/'+p.annee)!==ma))return {ok:false,msg:'❌ Champs modifiés par rapport au registre.',raw:parts,expect};
-  return {ok:true,msg:'✅ Reçu authentique : '+num+' — '+fmt(p.montantFC)+' FC — '+p.date,payment:p};
+  if(expect!==hash)return {ok:false,msg:'[ALERTE] Empreinte cryptographique non conforme : quittance potentiellement altérée.',raw:parts,expect};
+  if(String(p.bailId)!==bailId||String(p.montantFC)!==montant||String(p.date)!==date||((p.mois+'/'+p.annee)!==ma))return {ok:false,msg:'[ALERTE] Données incohérentes avec le registre local.',raw:parts,expect};
+  return {ok:true,msg:'[AUTHENTIQUE] Quittance vérifiée : '+num+' — '+fmt(p.montantFC)+' FC — '+p.date,payment:p};
 }
 function ouvrirVerifQR(){$('klVerifyInput').value='';$('klVerifyResult').innerHTML='';ouvrir('modVerify');}
 function verifyQRText(){const res=verifyPayload($('klVerifyInput').value);$('klVerifyResult').innerHTML=`<div class="alert ${res.ok?'ok':'danger'}">${esc(res.msg)}</div>`;}
 async function scanQR(inp){
   const f=inp.files[0];if(!f)return;
-  $('klVerifyResult').innerHTML='<div class="alert warn">Analyse de l\'image...</div>';
+  $('klVerifyResult').innerHTML='<div class="alert warn">Analyse de l\'image en cours...</div>';
   try{
     if('BarcodeDetector' in window){
       const det=new BarcodeDetector({formats:['qr_code']});
       const bmp=await createImageBitmap(f);
       const codes=await det.detect(bmp);
       if(codes.length){$('klVerifyInput').value=codes[0].rawValue;verifyQRText();return;}
-      $('klVerifyResult').innerHTML='<div class="alert danger">Aucun QR détecté sur la photo.</div>';
-    }else{$('klVerifyResult').innerHTML='<div class="alert warn">Scanner natif indisponible. Saisissez le contenu du QR.</div>';}
-  }catch(e){$('klVerifyResult').innerHTML='<div class="alert danger">Erreur scan : '+esc(e.message)+'</div>';}
+      $('klVerifyResult').innerHTML='<div class="alert danger">Aucun code QR détecté sur la photographie.</div>';
+    }else{$('klVerifyResult').innerHTML='<div class="alert warn">Lecteur optique indisponible sur cet appareil. Veuillez coller le contenu du code QR.</div>';}
+  }catch(e){$('klVerifyResult').innerHTML='<div class="alert danger">Erreur de lecture : '+esc(e.message)+'</div>';}
   inp.value='';
 }
 function verifQRQuittance(){
@@ -2224,8 +2265,20 @@ function verifQRQuittance(){
   fermer('modQuittance');ouvrir('modVerify');
 }
 
-/* ================= PDF NATIF ================= */
-function pdfLatin1(str){return String(str==null?'':str).replace(/\r?\n/g,' ').replace(/[^\x00-\xFF]/g,'?').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');}
+/* ================= PDF NATIF (ENCODAGE WINANSI COMPLET) ================= */
+const WINANSI_MAP={0x20AC:0x80,0x201A:0x82,0x0192:0x83,0x201E:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x02C6:0x88,0x2030:0x89,0x0160:0x8A,0x2039:0x8B,0x0152:0x8C,0x017D:0x8E,0x2018:0x91,0x2019:0x92,0x201C:0x93,0x201D:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x02DC:0x98,0x2122:0x99,0x0161:0x9A,0x203A:0x9B,0x0153:0x9C,0x017E:0x9E,0x0178:0x9F};
+function toWinAnsiBytes(str){
+  const s=String(str==null?'':str),out=new Uint8Array(s.length);
+  for(let i=0;i<s.length;i++){
+    const c=s.charCodeAt(i);
+    if(c<256&&!(c>=0x80&&c<=0x9F))out[i]=c;
+    else out[i]=WINANSI_MAP[c]||0x3F;
+  }
+  return out;
+}
+function pdfLatin1(str){
+  return String(str==null?'':str).replace(/\r?\n/g,' ').replace(/≈/g,'~').replace(/[«»]/g,'"').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+}
 function pdfColor(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return '0 0 0';const n=parseInt(m[1],16);return `${((n>>16)&255)/255} ${((n>>8)&255)/255} ${(n&255)/255}`;}
 function canvasToJpegBytes(dataUrl){
   return new Promise(res=>{
@@ -2243,8 +2296,8 @@ function canvasToJpegBytes(dataUrl){
   });
 }
 function buildPdf(pages){
-  const enc=new TextEncoder();const chunks=[];let offset=0;const offsets=[0];
-  const pushStr=s=>{const b=enc.encode(s);chunks.push(b);offset+=b.length;};
+  const chunks=[];let offset=0;const offsets=[0];
+  const pushStr=s=>{const b=toWinAnsiBytes(s);chunks.push(b);offset+=b.length;};
   const pushBin=b=>{chunks.push(b);offset+=b.length;};
   const obj=(n,body)=>{offsets[n]=offset;pushStr(n+' 0 obj\n'+body+'\nendobj\n');};
   pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
@@ -2256,7 +2309,8 @@ function buildPdf(pages){
   obj(3,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
   obj(4,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
   pageObjs.forEach(po=>{
-    obj(po.contentId,'<< /Length '+enc.encode(po.content).length+' >>\nstream\n'+po.content+'\nendstream');
+    const contentLen=toWinAnsiBytes(po.content).length;
+    obj(po.contentId,'<< /Length '+contentLen+' >>\nstream\n'+po.content+'\nendstream');
     const xobjs=po.imgs.map((im,i)=>`/Im${i+1} ${im.id} 0 R`).join(' ');
     obj(po.pageId,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> '+(xobjs?'/XObject << '+xobjs+' >>':'')+' >> /Contents '+po.contentId+' 0 R >>');
     po.imgs.forEach(im=>{
@@ -2277,14 +2331,14 @@ const PDF={
   rect(x,y,w,h,fill='#FAF7F2',stroke='#DCCFB8'){return `q ${pdfColor(fill)} rg ${pdfColor(stroke)} RG 0.7 w ${x} ${842-y-h} ${w} ${h} re B Q\n`;},
   image(name,x,y,w,h){return `q ${w} 0 0 ${h} ${x} ${842-y-h} cm /${name} Do Q\n`;},
   qr(qrObj,x,y,size){
-    const n=qrObj.size,quiet=2,total=n+quiet*2,mod=size/total;let s='q 0 0 0 rg ';
+    const n=qrObj.size,quiet=4,total=n+quiet*2,mod=size/total;let s='q 0 0 0 rg ';
     for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qrObj.matrix[r][c]){const rx=x+(c+quiet)*mod,ry=842-(y+(r+quiet+1)*mod);s+=`${rx.toFixed(2)} ${ry.toFixed(2)} ${mod.toFixed(2)} ${mod.toFixed(2)} re f `;}
     return s+'Q\n';
   }
 };
 async function pdfQuittance(){
   const id=window._lastQuittanceId,p=S.paiements.find(x=>x.id===id);
-  if(!p)return toast('Aucune quittance ouverte.','warn');
+  if(!p)return toast('Aucune quittance sélectionnée.','warn');
   const b=idxBaux.get(p.bailId)||{locataire:{nom:'?'}},bi=bienOf(b),pa=parcOf(bi);
   const imgL=await canvasToJpegBytes(p.sigLoc),imgB=await canvasToJpegBytes(p.sigBail);
   const qrObj=QR.make(qrPayload(p));const images=[];let y=60,ops='';
@@ -2295,22 +2349,22 @@ async function pdfQuittance(){
   ops+=PDF.text(52,y,'Locataire : '+locNom(b),11,true);y+=20;
   ops+=PDF.text(52,y,'Bien : '+(bi.label||'—'),10);y+=18;
   ops+=PDF.text(52,y,'Parcelle : '+(pa.avenue||'')+' N°'+(pa.numero||'')+' — '+(pa.commune||''),10);y+=18;
-  ops+=PDF.text(52,y,'Période : '+moisLbl(p.mois)+' '+p.annee+'  •  Type : '+p.type,10);y+=30;
-  ops+=PDF.text(40,y,'Montant reçu : '+fmt(p.montantFC)+' FC  (≈ '+(p.montantFC/S.parite).toFixed(2)+' USD)',14,true,'#8A6B32');y+=28;
+  ops+=PDF.text(52,y,'Période : '+moisLbl(p.mois)+' '+p.annee+'  •  Nature : '+p.type,10);y+=30;
+  ops+=PDF.text(40,y,'Montant reçu : '+fmt(p.montantFC)+' FC  (~ '+(p.montantFC/S.parite).toFixed(2)+' USD)',14,true,'#8A6B32');y+=28;
   ops+=PDF.text(40,y,'Soit : '+fmt(p.montant)+' '+p.devise+'  •  Taux : 1$ = '+fmt(S.parite)+' FC',10);y+=20;
-  if(p.billets&&p.billets.length){ops+=PDF.text(40,y,'Billets : '+p.billets.map(x=>x.coupure+' n°'+(x.serie||'—')).join(' • '),9,false,'#7A6F5E');y+=16;}
+  if(p.billets&&p.billets.length){ops+=PDF.text(40,y,'Coupures : '+p.billets.map(x=>x.coupure+' n°'+(x.serie||'—')).join(' • '),9,false,'#7A6F5E');y+=16;}
   if(p.obs){ops+=PDF.text(40,y,'Observations : '+p.obs,9,false,'#7A6F5E');y+=16;}
   if(p.signedAt){ops+=PDF.text(40,y,'Signatures horodatées : '+p.signedAt,9,false,'#7A6F5E');y+=16;}
-  const sigY=y+20;
+  const sigY=Math.min(y+20,510);
   ops+=PDF.text(40,sigY,'Signature du locataire',9,true);ops+=PDF.text(320,sigY,'Signature du bailleur / régisseur',9,true);
   if(imgL){images.push({...imgL,name:'Im1'});ops+=PDF.image('Im1',40,sigY+6,200,64);}
   if(imgB){images.push({...imgB,name:'Im2'});ops+=PDF.image('Im2',320,sigY+6,200,64);}
   ops+=PDF.line(40,sigY+76,240,sigY+76);ops+=PDF.line(320,sigY+76,520,sigY+76);
-  ops+=PDF.qr(qrObj,445,650,110);ops+=PDF.text(445,635,'QR anti-faux reçu',8,false,'#7A6F5E');
-  ops+=PDF.text(40,815,'Kolo Lopango — chaque loyer compte — document généré hors-ligne',8,false,'#7A6F5E');
+  ops+=PDF.qr(qrObj,445,650,110);ops+=PDF.text(445,638,'Code QR d\'authenticité',8,false,'#7A6F5E');
+  ops+=PDF.text(40,815,'Kolo Lopango — Chaque loyer compte — Document officiel généré localement',8,false,'#7A6F5E');
   const pdf=buildPdf([{content:ops,images}]);
   downloadFile('quittance_'+(p.num||p.id)+'.pdf',pdf,'application/pdf');
-  toast('PDF téléchargé.');
+  toast('Document PDF téléchargé.');
 }
 
 /* ================= LOGO PNG ================= */
@@ -2319,24 +2373,26 @@ function exportLogoPNG(size,filename){
   im.onload=()=>{
     const cv=document.createElement('canvas');cv.width=size;cv.height=size;
     const ctx=cv.getContext('2d');ctx.fillStyle='#1A1917';ctx.fillRect(0,0,size,size);ctx.drawImage(im,0,0,size,size);
-    cv.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);toast(filename+' téléchargé.');},'image/png');
+    cv.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);toast('Fichier '+filename+' téléchargé.');},'image/png');
   };
-  im.onerror=()=>toast('Impossible de charger le logo source.','danger');
-  im.src='./logo.png';
+  im.onerror=()=>toast('Impossible de générer le logo vectoriel.','danger');
+  im.src=KL_LOGO_BASE64;
 }
 function exportIconsFromPNG(){
   const im=new Image();
   im.onload=()=>{
-    [192,512].forEach(size=>{
-      const cv=document.createElement('canvas');cv.width=cv.height=size;
-      const ctx=cv.getContext('2d');ctx.fillStyle='#1A1917';ctx.fillRect(0,0,size,size);
-      const k=Math.min(size/im.width,size/im.height),w=im.width*k,h=im.height*k;
-      ctx.drawImage(im,(size-w)/2,(size-h)/2,w,h);
-      cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='icon-'+size+'.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);},'image/png');
+    [192,512].forEach((size,idx)=>{
+      setTimeout(()=>{
+        const cv=document.createElement('canvas');cv.width=cv.height=size;
+        const ctx=cv.getContext('2d');ctx.fillStyle='#1A1917';ctx.fillRect(0,0,size,size);
+        const k=Math.min(size/im.width,size/im.height),w=im.width*k,h=im.height*k;
+        ctx.drawImage(im,(size-w)/2,(size-h)/2,w,h);
+        cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='icon-'+size+'.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);},'image/png');
+      },idx*600);
     });
-    toast('icon-192.png et icon-512.png téléchargés. Envoie-les sur GitHub.');
+    toast('Icônes d\'application générées (icon-192.png et icon-512.png). Placez-les à la racine du dossier d\'hébergement.');
   };
-  im.onerror=()=>toast('logo.png introuvable à la racine.','danger');
+  im.onerror=()=>toast('Fichier logo.png introuvable à la racine.','danger');
   im.src='./logo.png';
 }
 
@@ -2347,9 +2403,10 @@ function ouvrirRecherche(){
 }
 function renderSearch(){
   const q=($('klSearchInput').value||'').trim().toLowerCase(),type=$('klSearchType').value,out=$('klSearchResults');
-  if(!q){out.innerHTML='<div class="alert ok">Saisissez un mot-clé (nom, téléphone, n° quittance, n° billet, montant, bien...).</div>';$('klSearchCount').textContent='';return;}
-  const hits=[];const match=(...vals)=>vals.some(v=>String(v||'').toLowerCase().includes(q));
-  if(type==='all'||type==='baux'){
+  if(!q){out.innerHTML='<div class="alert ok">Saisissez un critère de recherche (nom, téléphone, numéro de quittance, numéro de série, montant, bien...).</div>';$('klSearchCount').textContent='';return;}
+  const hits=[],canAdmin=gerantOK();
+  const match=(...vals)=>vals.some(v=>String(v||'').toLowerCase().includes(q));
+  if(canAdmin&&(type==='all'||type==='baux')){
     S.baux.forEach(b=>{
       const bi=bienOf(b),p=parcOf(bi),L=b.locataire||{};
       if(match(locNom(b),L.prenoms,L.telephone,L.adresse,bi.label,p.avenue,p.quartier,p.commune,p.ville))
@@ -2367,10 +2424,10 @@ function renderSearch(){
     S.billets.forEach(x=>{
       const b=idxBaux.get(x.bailId);
       if(match(x.serie,x.coupure,x.etat,x.date,b?locNom(b):''))
-        hits.push({cat:'Billet',title:(x.coupure||'')+' — n° '+(x.serie||'—'),sub:(b?locNom(b):'—')+' • '+x.etat+' • '+x.date,act:`KL.aller('encaissements')`});
+        hits.push({cat:'Coupure USD',title:(x.coupure||'')+' — n° '+(x.serie||'—'),sub:(b?locNom(b):'—')+' • '+x.etat+' • '+x.date,act:`KL.aller('encaissements')`});
     });
   }
-  if(type==='all'||type==='biens'){
+  if(canAdmin&&(type==='all'||type==='biens')){
     S.parcelles.forEach(pa=>{
       if(match(pa.avenue,pa.numero,pa.quartier,pa.commune,pa.ville,pa.obs))
         hits.push({cat:'Parcelle',title:pa.avenue+' N°'+pa.numero,sub:(pa.quartier||'')+' / '+(pa.commune||'')+' / '+(pa.ville||''),act:`KL.aller('parcelles')`});
@@ -2381,15 +2438,15 @@ function renderSearch(){
         hits.push({cat:'Bien',title:bi.label+' ('+bi.type+')',sub:fmt(toFC(bi.loyer,bi.devise))+' FC/mois • '+pa.avenue+' N°'+pa.numero,act:`KL.aller('parcelles')`});
     });
   }
-  if(type==='all'||type==='etatslieux'){
+  if(canAdmin&&(type==='all'||type==='etatslieux')){
     S.etatsLieux.forEach(el=>{
       const b=idxBaux.get(el.bailId);
       if(match(el.date,el.observations,b?locNom(b):'',el.type))
         hits.push({cat:'État des lieux',title:(el.type==='entree'?'Entrée':'Sortie')+' — '+(b?locNom(b):''),sub:el.date+' • '+pieceTotalPhotos(el.pieces)+' photo(s) • '+pieceTotalRetenues(el.pieces)+' FC retenues',act:`KL.editEtatLieu('${esc(el.id)}')`});
     });
   }
-  $('klSearchCount').textContent=hits.length+' résultat(s)';
-  out.innerHTML=hits.length?hits.slice(0,200).map(h=>`<div class="panel" style="padding:10px 12px;margin:6px 0;cursor:pointer" onclick="KL.fermer('modSearch');${h.act}"><div class="row" style="justify-content:space-between"><div><span class="pill info">${esc(h.cat)}</span> <b>${esc(h.title)}</b></div><span class="muted">Ouvrir →</span></div><div class="muted" style="margin-top:4px">${esc(h.sub)}</div></div>`).join(''):'<div class="alert warn">Aucun résultat.</div>';
+  $('klSearchCount').textContent=hits.length+' résultat(s)'+(canAdmin?'':' (session Gérant requise pour consulter les baux, biens et états des lieux)');
+  out.innerHTML=hits.length?hits.slice(0,200).map(h=>`<div class="panel" style="padding:10px 12px;margin:6px 0;cursor:pointer" onclick="KL.fermer('modSearch');${h.act}"><div class="row" style="justify-content:space-between"><div><span class="pill info">${esc(h.cat)}</span> <b>${esc(h.title)}</b></div><span class="muted">Consulter →</span></div><div class="muted" style="margin-top:4px">${esc(h.sub)}</div></div>`).join(''):'<div class="alert warn">Aucun résultat correspondant.</div>';
 }
 
 /* ================= ALERTES / RAPPORTS ================= */
@@ -2399,17 +2456,17 @@ function calcAlertes(){
   actifs().forEach(b=>{
     if(!paidThisMonth.has(b.id)&&d>7)A.push(['bad','[CRITIQUE] Loyer impayé > 7 jours : '+bailLbl(b)+' ('+moisLbl(m)+').']);
     const fin=moisDebut(b.debut);fin.setMonth(fin.getMonth()+b.duree);const j=(fin-now)/864e5;
-    if(j>0&&j<30)A.push(['warn','[ATTENTION] Bail échéant dans '+Math.round(j)+' j : '+bailLbl(b)+'.']);
-    if(!S.etatsLieux.some(e=>e.bailId===b.id&&e.type==='entree'))A.push(['warn','[INFO] Bail sans état des lieux d\'entrée : '+bailLbl(b)+'.']);
+    if(j>0&&j<30)A.push(['warn','[ATTENTION] Bail arrivant à échéance dans '+Math.round(j)+' jour(s) : '+bailLbl(b)+'.']);
+    if(!S.etatsLieux.some(e=>e.bailId===b.id&&e.type==='entree'))A.push(['warn','[INFO] Bail actif sans état des lieux d\'entrée : '+bailLbl(b)+'.']);
   });
   S.baux.filter(b=>b.statut==='cloture').forEach(b=>{if(!S.etatsLieux.some(e=>e.bailId===b.id&&e.type==='sortie'))A.push(['warn','[INFO] Bail clôturé sans état des lieux de sortie : '+bailLbl(b)+'.']);});
-  S.arrieres.filter(a=>a.type==='arriere'&&(a.reste==null?a.montant:a.reste)>0).forEach(a=>{if((now-parseLocalDate(a.date))/864e5>30){const b=idxBaux.get(a.bailId);if(b)A.push(['bad','[CRITIQUE] Arriéré > 30 j : '+bailLbl(b)+' — reste '+dispFC(a.reste!=null?a.reste:a.montant)+'.']);}});
-  S.billets.filter(x=>!x.sortie&&(x.etat==='Usé'||x.etat==='Déchiré (refusable)')).forEach(x=>{const b=idxBaux.get(x.bailId);A.push(['bad','[CRITIQUE] Billet '+x.coupure+' '+x.etat+' de '+(b?locNom(b):'?')+' → sortie prioritaire.']);});
-  S.travaux.filter(t=>t.justif==='Aucun').forEach(t=>{const b=idxBaux.get(t.bailId);A.push(['bad','[CRITIQUE] Déduction SANS justificatif : '+(b?bailLbl(b):'?')+' — '+dispFC(t.montant)+'.']);});
-  const html=A.length?A.map(a=>`<div class="alert ${a[0]==='bad'?'danger':'warn'}">${esc(a[1])}</div>`).join(''):'<div class="alert ok">[OK] Silence radio : aucune anomalie détectée.</div>';
+  S.arrieres.filter(a=>a.type==='arriere'&&(a.reste==null?a.montant:a.reste)>0).forEach(a=>{if((now-parseLocalDate(a.date))/864e5>30){const b=idxBaux.get(a.bailId);if(b)A.push(['bad','[CRITIQUE] Arriéré > 30 jours : '+bailLbl(b)+' — solde dû '+dispFC(a.reste!=null?a.reste:a.montant)+'.']);}});
+  S.billets.filter(x=>!x.sortie&&(x.etat==='Usé'||x.etat==='Déchiré (refusable)')).forEach(x=>{const b=idxBaux.get(x.bailId);A.push(['bad','[CRITIQUE] Coupure '+x.coupure+' ('+x.etat+') reçue de '+(b?locNom(b):'?')+' — sortie prioritaire recommandée.']);});
+  S.travaux.filter(t=>t.justif==='Aucun').forEach(t=>{const b=idxBaux.get(t.bailId);A.push(['bad','[CRITIQUE] Déduction de travaux sans justificatif : '+(b?bailLbl(b):'?')+' — '+dispFC(t.montant)+'.']);});
+  const html=A.length?A.map(a=>`<div class="alert ${a[0]==='bad'?'danger':'warn'}">${esc(a[1])}</div>`).join(''):'<div class="alert ok">[OK] Veille silencieuse : aucune anomalie détectée.</div>';
   $('klAlertes').innerHTML=html;$('rapAlertes').innerHTML=html;lastAlerts=A.map(a=>a[1]);return A;
 }
-function alertesWhatsapp(){const A=calcAlertes();location.href='https://wa.me/?text='+encodeURIComponent('KOLO LOPANGO — ALERTES\n'+(A.length?A.map(a=>a[1]).join('\n'):'Aucune anomalie.'));}
+function alertesWhatsapp(){const A=calcAlertes();location.href='https://wa.me/?text='+encodeURIComponent('KOLO LOPANGO — ALERTES PROPRIÉTAIRE\n'+(A.length?A.map(a=>a[1]).join('\n'):'Aucune anomalie.'));}
 function genRapport(){
   const m=new Date().getMonth()+1,y=new Date().getFullYear();
   const ps=S.paiements.filter(p=>p.mois===m&&p.annee===y),tot=ps.reduce((s,p)=>s+p.montantFC,0);
@@ -2418,11 +2475,11 @@ function genRapport(){
   const gar=S.baux.filter(b=>!b.garantieRestituee).reduce((s,b)=>s+toFC(b.garantMontant||0,b.devise||'FC'),0);
   const trv=S.travaux.reduce((s,t)=>s+travReste(t),0);
   const badBil=S.billets.filter(x=>!x.sortie&&(x.etat==='Usé'||x.etat==='Déchiré (refusable)')).length;
-  const txt=`RAPPORT MENSUEL KOLO LOPANGO — ${moisLbl(m)} ${y}\n----------------------------------------\nEncaissements : ${fmt(tot)} FC (≈ ${(tot/S.parite).toFixed(2)} $) sur ${ps.length} paiement(s).\nArriérés cumulés : ${fmt(arr)} FC.\nAvances locataires : ${fmt(av)} FC.\nGaranties dues (passif) : ${fmt(gar)} FC.\nTravaux restant à déduire : ${fmt(trv)} FC.\nBillets USD à risque : ${badBil}.\n----------------------------------------\nGénéré le ${today()}`;
+  const txt=`RAPPORT MENSUEL KOLO LOPANGO — ${moisLbl(m)} ${y}\n----------------------------------------\nEncaissements : ${fmt(tot)} FC (≈ ${(tot/S.parite).toFixed(2)} $) sur ${ps.length} paiement(s).\nArriérés cumulés : ${fmt(arr)} FC.\nAvances locataires : ${fmt(av)} FC.\nGaranties dues (passif) : ${fmt(gar)} FC.\nTravaux restant à déduire : ${fmt(trv)} FC.\nCoupures USD altérées : ${badBil}.\n----------------------------------------\nGénéré le ${today()}`;
   $('rapportPrev').value=txt;return txt;
 }
 function rapportWhatsapp(){const num=($('proprioWhatsapp').value||'').replace(/\D/g,'');const txt=genRapport();location.href=(num?'https://wa.me/'+num:'https://wa.me/')+'?text='+encodeURIComponent(txt);}
-function copier(id){const el=$(id);if(!el)return;const txt=el.value||el.textContent||'';if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>toast('Copié.')).catch(()=>{});}else{el.select();document.execCommand('copy');toast('Copié.');}}
+function copier(id){const el=$(id);if(!el)return;const txt=el.value||el.textContent||'';if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>toast('Copié dans le presse-papiers.')).catch(()=>{});}else{el.select();document.execCommand('copy');toast('Copié.');}}
 
 /* ================= EXPORT CSV ================= */
 function csvCell(v){const s=String(v==null?'':v).replace(/\r?\n/g,' ');return /[",]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
@@ -2432,46 +2489,46 @@ function downloadFile(name,content,mime='text/plain;charset=utf-8'){
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);
 }
 function exportCSV(kind){
-  if(!gerantOK()){toast('Export protégé : PIN requis.','warn');return ouvrirGerant();}
+  if(!requireGerant())return;
   const rows=[];
   if(kind==='billets'){rows.push(['Date','Locataire','Coupure','N° série','État','Sortie prioritaire']);S.billets.forEach(x=>{const b=idxBaux.get(x.bailId);rows.push([x.date,b?locNom(b):'',x.coupure,x.serie||'',x.etat,x.sortie?'Oui':'Non']);});}
   else if(kind==='loyers'){const y=+$('loyAnnee').value||new Date().getFullYear();rows.push(['Locataire','Bien','Année','Mois','Date(s)','Montant cumulé FC','≈ USD','Signatures L+B']);S.baux.forEach(b=>{MOIS.forEach((m,i)=>{const list=S.paiements.filter(p=>p.bailId===b.id&&p.annee===y&&p.mois===i+1&&p.type==='loyer');const tot=list.reduce((s,p)=>s+p.montantFC,0);const signed=list.length&&list.every(p=>p.sigLoc&&p.sigBail)?'Oui':'Non';rows.push([locNom(b),bienOf(b).label||'',y,m,list.map(p=>p.date).join(' / '),tot,(tot/S.parite).toFixed(2),list.length?signed:'—']);});});}
-  else if(kind==='paiements'){rows.push(['Date','Locataire','Bien','Mois','Année','Type','Montant','Devise','Montant FC','Équivalent USD','N° Quittance','Horodatage','Obs']);S.paiements.forEach(p=>{const b=idxBaux.get(p.bailId);rows.push([p.date,b?locNom(b):'',b?bienOf(b).label:'',moisLbl(p.mois),p.annee,p.type,p.montant,p.devise,p.montantFC,(p.montantFC/S.parite).toFixed(2),p.num||'',p.signedAt||'',p.obs||'']);});}
-  else if(kind==='utilities'){rows.push(['Date','Locataire','Bien','Année','Mois','REGIDESO FC','SNEL FC','Obs']);S.utilities.forEach(u=>{const b=idxBaux.get(u.bailId);rows.push([u.date,b?locNom(b):'',b?bienOf(b).label:'',u.annee,moisLbl(u.mois),u.regideso,u.snel,u.obs||'']);});}
-  else if(kind==='arrieres'){rows.push(['Locataire','Année','Type','Montant FC','Date','Reste FC','Obs']);S.arrieres.forEach(a=>{const b=idxBaux.get(a.bailId);rows.push([b?locNom(b):'',a.annee,a.type,a.montant,a.date,a.reste!=null?a.reste:a.montant,a.obs||'']);});}
+  else if(kind==='paiements'){rows.push(['Date','Locataire','Bien','Mois','Année','Type','Montant','Devise','Montant FC','Équivalent USD','N° Quittance','Horodatage','Observations']);S.paiements.forEach(p=>{const b=idxBaux.get(p.bailId);rows.push([p.date,b?locNom(b):'',b?bienOf(b).label:'',moisLbl(p.mois),p.annee,p.type,p.montant,p.devise,p.montantFC,(p.montantFC/S.parite).toFixed(2),p.num||'',p.signedAt||'',p.obs||'']);});}
+  else if(kind==='utilities'){rows.push(['Date','Locataire','Bien','Année','Mois','REGIDESO FC','SNEL FC','Observations']);S.utilities.forEach(u=>{const b=idxBaux.get(u.bailId);rows.push([u.date,b?locNom(b):'',b?bienOf(b).label:'',u.annee,moisLbl(u.mois),u.regideso,u.snel,u.obs||'']);});}
+  else if(kind==='arrieres'){rows.push(['Locataire','Année','Type','Montant FC','Date','Reste FC','Observations']);S.arrieres.forEach(a=>{const b=idxBaux.get(a.bailId);rows.push([b?locNom(b):'',a.annee,a.type,a.montant,a.date,a.reste!=null?a.reste:a.montant,a.obs||'']);});}
   else if(kind==='travaux'){rows.push(['Date','Locataire','Description','Montant FC','Déduction','Début','Reste à déduire','Justificatif']);S.travaux.forEach(t=>{const b=idxBaux.get(t.bailId);rows.push([t.date,b?locNom(b):'',t.desc||'',t.montant,t.deduction,t.debut,travReste(t),t.justif]);});}
   else if(kind==='garanties'){rows.push(['Locataire','Bien','Montant','Devise','Mois couverts','Statut','Date']);S.baux.forEach(b=>{rows.push([locNom(b),bienOf(b).label||'',b.garantMontant||0,b.devise||'FC',b.garantMois||0,b.garantieRestituee?'Restituée':'Détenue',b.garantieDate||b.debut||'']);});}
   const csv='\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
   downloadFile('kolo_lopango_'+kind+'_'+today()+'.csv',csv,'text/csv;charset=utf-8');
-  toast('Export CSV prêt.');
+  toast('Export CSV prêt (compatible Excel Mobile).');
 }
 
 /* ================= SAUVEGARDE ================= */
 function backup(){
-  if(!gerantOK()){toast('Sauvegarde protégée : PIN requis.','warn');return ouvrirGerant();}
+  if(!requireGerant())return;
   downloadFile('kolo_lopango_backup_'+today()+'.json',JSON.stringify(S,null,2),'application/json;charset=utf-8');
-  toast('Archive téléchargée.');
+  toast('Archive JSON téléchargée.');
 }
 function restore(inp){
-  if(!gerantOK()){toast('Restauration protégée.','warn');inp.value='';return ouvrirGerant();}
+  if(!requireGerant()){inp.value='';return;}
   const f=inp.files[0];if(!f)return;
   const r=new FileReader();
   r.onload=e=>{
-    try{const data=JSON.parse(e.target.result);if(!data||typeof data!=='object')throw new Error('bad');S=normalizeState(data);save();syncActivationUI();renderAll();toast('Sauvegarde restaurée.');}
-    catch(err){toast('Fichier invalide.','danger');}
+    try{const data=JSON.parse(e.target.result);if(!data||typeof data!=='object')throw new Error('bad');S=normalizeState(data);save();syncActivationUI();renderAll();checkStorage();toast('Sauvegarde restaurée avec succès.');}
+    catch(err){toast('Fichier de sauvegarde invalide.','danger');}
     inp.value='';
   };
   r.readAsText(f);
 }
 function partager(kind){
-  if(!gerantOK()){toast('Action protégée.','warn');return ouvrirGerant();}
+  if(!requireGerant())return;
   let name='',content='',mime='text/plain';
   if(kind==='alertes'){name='alertes_kolo_'+today()+'.txt';content=lastAlerts.length?lastAlerts.join('\n'):'Aucune anomalie.';}
   else{name='kolo_lopango_archive_'+today()+'.json';content=JSON.stringify(S,null,2);mime='application/json';}
   try{
     const file=new File([content],name,{type:mime});
     if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:'Kolo Lopango',text:'Transmission Kolo Lopango'});
-    else{downloadFile(name,content,mime);toast('Fichier téléchargé.');}
+    else{downloadFile(name,content,mime);toast('Fichier téléchargé pour transmission.');}
   }catch(e){downloadFile(name,content,mime);toast('Fichier téléchargé.');}
 }
 
@@ -2503,9 +2560,9 @@ function renderKPIs(){
 function renderDashboard(){
   const now=new Date(),m=now.getMonth()+1,y=now.getFullYear();
   const paidSet=new Set(S.paiements.filter(p=>p.mois===m&&p.annee===y&&p.type==='loyer').map(p=>p.bailId));
-  $('tbEcheancier').innerHTML=actifs().map(b=>{const paye=paidSet.has(b.id);return `<tr><td><b>${esc(locNom(b))}</b></td><td>${esc(bienOf(b).label||'')}</td><td class="num">${dispFC(toFC(b.loyer,b.devise))}</td><td>${moisLbl(m)} ${y}</td><td>${paye?'<span class="pill ok">Payé</span>':'<span class="pill bad">En attente</span>'}</td><td>${paye?'—':`<button type="button" class="btn ghost sm" onclick="KL.relance('${esc(b.id)}')">Relancer WA</button>`}</td></tr>`;}).join('')||'<tr><td colspan="6" class="muted">Aucun bail actif.</td></tr>';
-  $('tbDashParcelles').innerHTML=S.biens.map(bi=>{const p=parcOf(bi),b=actifs().find(x=>x.bienId===bi.id),last=b?S.paiements.filter(x=>x.bailId===b.id).sort((a,c)=>c.date.localeCompare(a.date))[0]:null;return `<tr><td>${esc(p.avenue||'')} N°${esc(p.numero||'')}</td><td>${esc(bi.label)}</td><td>${b?esc(locNom(b)):'<span class="muted">Libre</span>'}</td><td class="num">${dispFC(toFC(bi.loyer,bi.devise))}</td><td>${b?(paidSet.has(b.id)?'<span class="pill ok">Payé</span>':'<span class="pill warn">À payer</span>'):'—'}</td><td>${last?last.date:'—'}</td></tr>`;}).join('')||'<tr><td colspan="6" class="muted">Aucun bien.</td></tr>';
-  $('tbDashPaiements').innerHTML=S.paiements.slice(-8).reverse().map(p=>{const b=idxBaux.get(p.bailId)||{locataire:{nom:'?'}};return `<tr><td>${p.date}</td><td>${esc(locNom(b))}</td><td>${moisLbl(p.mois)} ${p.annee}</td><td class="num">${fmt(p.montantFC)}</td><td class="num">≈ ${(p.montantFC/S.parite).toFixed(2)}</td><td>${(p.billets||[]).length} billet(s)</td><td>${p.sigLoc&&p.sigBail?'<span class="pill ok">L+B</span>':'<span class="pill warn">Partiel</span>'}</td></tr>`;}).join('')||'<tr><td colspan="7" class="muted">Aucun paiement récent.</td></tr>';
+  $('tbEcheancier').innerHTML=actifs().map(b=>{const paye=paidSet.has(b.id);return `<tr><td><b>${esc(locNom(b))}</b></td><td>${esc(bienOf(b).label||'')}</td><td class="num">${dispFC(toFC(b.loyer,b.devise))}</td><td>${moisLbl(m)} ${y}</td><td>${paye?'<span class="pill ok">Payé</span>':'<span class="pill bad">En attente</span>'}</td><td>${paye?'—':`<button type="button" class="btn ghost sm" onclick="KL.relance('${esc(b.id)}')">Relancer</button>`}</td></tr>`;}).join('')||'<tr><td colspan="6" class="muted">Aucun bail actif.</td></tr>';
+  $('tbDashParcelles').innerHTML=S.biens.map(bi=>{const p=parcOf(bi),b=actifs().find(x=>x.bienId===bi.id),last=b?S.paiements.filter(x=>x.bailId===b.id).sort((a,c)=>c.date.localeCompare(a.date))[0]:null;return `<tr><td>${esc(p.avenue||'')} N°${esc(p.numero||'')}</td><td>${esc(bi.label)}</td><td>${b?esc(locNom(b)):'<span class="muted">Libre</span>'}</td><td class="num">${dispFC(toFC(bi.loyer,bi.devise))}</td><td>${b?(paidSet.has(b.id)?'<span class="pill ok">Payé</span>':'<span class="pill warn">À payer</span>'):'—'}</td><td>${last?last.date:'—'}</td></tr>`;}).join('')||'<tr><td colspan="6" class="muted">Aucun bien enregistré.</td></tr>';
+  $('tbDashPaiements').innerHTML=S.paiements.slice(-8).reverse().map(p=>{const b=idxBaux.get(p.bailId)||{locataire:{nom:'?'}};return `<tr><td>${p.date}</td><td>${esc(locNom(b))}</td><td>${moisLbl(p.mois)} ${p.annee}</td><td class="num">${fmt(p.montantFC)}</td><td class="num">≈ ${(p.montantFC/S.parite).toFixed(2)}</td><td>${(p.billets||[]).length} coupure(s)</td><td>${p.sigLoc&&p.sigBail?'<span class="pill ok">L+B</span>':'<span class="pill warn">Partiel</span>'}</td></tr>`;}).join('')||'<tr><td colspan="7" class="muted">Aucun paiement récent.</td></tr>';
 }
 function renderBailleur(){
   const b=S.bailleur;
@@ -2513,23 +2570,23 @@ function renderBailleur(){
   const ph=safeImgSrc(b.photo);$('boxPhotoBailleur').innerHTML=ph?'<img src="'+ph+'">':'PHOTO';
 }
 function renderParcelles(){
-  $('tbParcelles').innerHTML=S.parcelles.map(p=>{const bs=S.biens.filter(b=>b.parcelleId===p.id),tot=bs.reduce((s,b)=>s+toFC(b.loyer,b.devise),0),occ=bs.filter(b=>actifs().some(x=>x.bienId===b.id)).length;return `<tr><td><b>${esc(p.avenue)} N°${esc(p.numero)}</b></td><td>${esc(p.quartier||'')} / ${esc(p.commune||'')}</td><td>${esc(p.ville||'')}</td><td>${bs.length}</td><td class="num">${dispFC(tot)}</td><td>${occ}/${bs.length}</td><td><button type="button" class="btn ghost sm" onclick="KL.voirBiens('${esc(p.id)}')">Biens</button> <button type="button" class="btn ghost sm" onclick="KL.editParcelle('${esc(p.id)}')">Modif.</button> <button type="button" class="btn danger sm" onclick="KL.delParcelle('${esc(p.id)}')">X</button></td></tr>`;}).join('')||'<tr><td colspan="7" class="muted">Aucune parcelle.</td></tr>';
+  $('tbParcelles').innerHTML=S.parcelles.map(p=>{const bs=S.biens.filter(b=>b.parcelleId===p.id),tot=bs.reduce((s,b)=>s+toFC(b.loyer,b.devise),0),occ=bs.filter(b=>actifs().some(x=>x.bienId===b.id)).length;return `<tr><td><b>${esc(p.avenue)} N°${esc(p.numero)}</b></td><td>${esc(p.quartier||'')} / ${esc(p.commune||'')}</td><td>${esc(p.ville||'')}</td><td>${bs.length}</td><td class="num">${dispFC(tot)}</td><td>${occ}/${bs.length}</td><td><button type="button" class="btn ghost sm" onclick="KL.voirBiens('${esc(p.id)}')">Biens</button> <button type="button" class="btn ghost sm" onclick="KL.editParcelle('${esc(p.id)}')">Modifier</button> <button type="button" class="btn danger sm" onclick="KL.delParcelle('${esc(p.id)}')">Suppr.</button></td></tr>`;}).join('')||'<tr><td colspan="7" class="muted">Aucune parcelle enregistrée.</td></tr>';
   const list=curParcelle?S.biens.filter(b=>b.parcelleId===curParcelle):S.biens,p=curParcelle?idxParcelles.get(curParcelle):null;
   $('biensTitre').textContent=p?('Biens — '+p.avenue+' N°'+p.numero):'Biens du portefeuille';
   $('btnTousBiens').style.display=p?'inline-flex':'none';
-  $('tbBiens').innerHTML=list.map(bi=>{const b=actifs().find(x=>x.bienId===bi.id);return `<tr><td><b>${esc(bi.label)}</b></td><td>${esc(bi.type)}</td><td class="num">${dispFC(toFC(bi.loyer,bi.devise))}</td><td>${b?esc(locNom(b)):'<span class="muted">Libre</span>'}</td><td>${b?'Actif':'—'}</td><td><button type="button" class="btn ghost sm" onclick="KL.editBien('${esc(bi.id)}')">Modif.</button> <button type="button" class="btn danger sm" onclick="KL.delBien('${esc(bi.id)}')">X</button></td></tr>`;}).join('')||'<tr><td colspan="6" class="muted">Aucun bien.</td></tr>';
+  $('tbBiens').innerHTML=list.map(bi=>{const b=actifs().find(x=>x.bienId===bi.id);return `<tr><td><b>${esc(bi.label)}</b></td><td>${esc(bi.type)}</td><td class="num">${dispFC(toFC(bi.loyer,bi.devise))}</td><td>${b?esc(locNom(b)):'<span class="muted">Libre</span>'}</td><td>${b?'Actif':'—'}</td><td><button type="button" class="btn ghost sm" onclick="KL.editBien('${esc(bi.id)}')">Modifier</button> <button type="button" class="btn danger sm" onclick="KL.delBien('${esc(bi.id)}')">Suppr.</button></td></tr>`;}).join('')||'<tr><td colspan="6" class="muted">Aucun bien enregistré.</td></tr>';
 }
 function renderBaux(){
   const flt=($('filtreBauxStatut')&&$('filtreBauxStatut').value)||'all',rows=S.baux.filter(b=>flt==='all'||b.statut===flt);
-  $('tbBaux').innerHTML=rows.map(b=>{const bi=bienOf(b),p=parcOf(bi);return `<tr><td><b>${esc(locNom(b))}</b></td><td>${esc((b.locataire||{}).telephone||'—')}</td><td>${esc((p.avenue||'')+' N°'+(p.numero||'')+' / '+(bi.label||''))}</td><td class="num">${dispFC(toFC(b.loyer,b.devise))}</td><td class="num">${dispFC(toFC(b.garantMontant||0,b.devise))} (${b.garantMois||0} m.)</td><td>${esc(b.debut)}</td><td>${esc(b.temoin1||'—')} / ${esc(b.temoin2||'—')}</td><td>${b.sigs&&b.sigs.proprio&&b.sigs.loc?'<span class="pill ok">Signé</span>':'<span class="pill warn">Incomplet</span>'}</td><td><span class="pill ${b.statut==='actif'?'ok':'warn'}">${esc(b.statut==='cloture'?'clôturé':b.statut)}</span></td><td><button type="button" class="btn ghost sm" onclick="KL.editBail('${esc(b.id)}')">Modif.</button> <button type="button" class="btn ghost sm" onclick="KL.printActeOf('${esc(b.id)}')">Imprimer</button> <button type="button" class="btn danger sm" onclick="KL.delBail('${esc(b.id)}')">X</button></td></tr>`;}).join('')||'<tr><td colspan="10" class="muted">Aucun bail.</td></tr>';
+  $('tbBaux').innerHTML=rows.map(b=>{const bi=bienOf(b),p=parcOf(bi);return `<tr><td><b>${esc(locNom(b))}</b></td><td>${esc((b.locataire||{}).telephone||'—')}</td><td>${esc((p.avenue||'')+' N°'+(p.numero||'')+' / '+(bi.label||''))}</td><td class="num">${dispFC(toFC(b.loyer,b.devise))}</td><td class="num">${dispFC(toFC(b.garantMontant||0,b.devise))} (${b.garantMois||0} m.)</td><td>${esc(b.debut)}</td><td>${esc(b.temoin1||'—')} / ${esc(b.temoin2||'—')}</td><td>${b.sigs&&b.sigs.proprio&&b.sigs.loc?'<span class="pill ok">Signé</span>':'<span class="pill warn">Incomplet</span>'}</td><td><span class="pill ${b.statut==='actif'?'ok':'warn'}">${esc(b.statut==='cloture'?'clôturé':b.statut)}</span></td><td><button type="button" class="btn ghost sm" onclick="KL.editBail('${esc(b.id)}')">Modifier</button> <button type="button" class="btn ghost sm" onclick="KL.printActeOf('${esc(b.id)}')">Imprimer</button> <button type="button" class="btn danger sm" onclick="KL.delBail('${esc(b.id)}')">Suppr.</button></td></tr>`;}).join('')||'<tr><td colspan="10" class="muted">Aucun contrat de bail.</td></tr>';
 }
 function renderBillets(){
-  $('tbBillets').innerHTML=S.billets.slice().reverse().map(x=>{const b=idxBaux.get(x.bailId),risk=(x.etat==='Usé'||x.etat==='Déchiré (refusable)')?'<span class="pill bad">Élevé</span>':'<span class="pill ok">Faible</span>';return `<tr><td>${x.date}</td><td>${b?esc(locNom(b)):'—'}</td><td class="num">${esc(x.coupure)}</td><td>${esc(x.serie||'—')}</td><td>${esc(x.etat)}</td><td>${risk}</td><td>${x.sortie?'<span class="pill ok">Sélectionné</span>':`<button type="button" class="btn ghost sm" onclick="KL.sortieBillet('${esc(x.id)}')">Prioriser</button>`}</td></tr>`;}).join('')||'<tr><td colspan="7" class="muted">Aucun billet.</td></tr>';
+  $('tbBillets').innerHTML=S.billets.slice().reverse().map(x=>{const b=idxBaux.get(x.bailId),risk=(x.etat==='Usé'||x.etat==='Déchiré (refusable)')?'<span class="pill bad">Élevé</span>':'<span class="pill ok">Faible</span>';return `<tr><td>${x.date}</td><td>${b?esc(locNom(b)):'—'}</td><td class="num">${esc(x.coupure)}</td><td>${esc(x.serie||'—')}</td><td>${esc(x.etat)}</td><td>${risk}</td><td>${x.sortie?'<span class="pill ok">Sélectionné</span>':`<button type="button" class="btn ghost sm" onclick="KL.sortieBillet('${esc(x.id)}')">Sortie prioritaire</button>`}</td></tr>`;}).join('')||'<tr><td colspan="7" class="muted">Aucune coupure journalisée.</td></tr>';
 }
 function renderArrieresTravauxGaranties(){
   $('tbArrieres').innerHTML=S.arrieres.map(a=>{const b=idxBaux.get(a.bailId),r=a.reste!=null?a.reste:a.montant;return `<tr><td>${b?esc(locNom(b)):'—'}</td><td>${a.annee}</td><td>${a.type==='arriere'?'Arriéré':'Avance'}</td><td class="num">${dispFC(a.montant)}</td><td>${a.datePaiement||a.date||'—'}</td><td class="num">${a.type==='avance'?dispFC(r):'—'}</td><td class="num">${a.type==='arriere'?dispFC(r):'—'}</td><td>${r<=0?'<span class="pill ok">Soldé</span>':'<span class="pill warn">Ouvert</span>'}</td><td>${r>0?`<button type="button" class="btn ghost sm" onclick="KL.reglerArriere('${esc(a.id)}')">Régler</button>`:'—'}</td></tr>`;}).join('')||'<tr><td colspan="9" class="muted">Aucun enregistrement.</td></tr>';
-  $('tbTravaux').innerHTML=S.travaux.map(t=>{const b=idxBaux.get(t.bailId),reste=travReste(t),ded=t.montant-reste;return `<tr><td>${t.date}</td><td>${b?esc(locNom(b)):'—'}</td><td>${esc(t.desc||'')}</td><td class="num">${fmt(t.montant)}</td><td class="num">${fmt(t.deduction)}</td><td>${t.debut}</td><td class="num">${fmt(reste)}</td><td class="num">${fmt(ded)}</td><td>${t.justif==='Aucun'?'<span class="pill bad">Manquant</span>':'<span class="pill ok">'+esc(t.justif)+'</span>'}</td><td><button type="button" class="btn ghost sm" onclick="KL.editTravail('${esc(t.id)}')">Modif.</button> <button type="button" class="btn danger sm" onclick="KL.delTravail('${esc(t.id)}')">X</button></td></tr>`;}).join('')||'<tr><td colspan="10" class="muted">Aucun travail.</td></tr>';
-  $('tbGaranties').innerHTML=S.baux.map(b=>`<tr><td>${esc(locNom(b))}</td><td>${esc(bienOf(b).label||'')}</td><td class="num">${dispFC(toFC(b.garantMontant||0,b.devise))}</td><td class="num">${b.garantMois||0}</td><td>${esc(b.debut)}</td><td>${b.garantieRestituee?'<span class="pill ok">Restituée</span>':'<span class="pill warn">Détenue</span>'}</td><td>${b.garantieRestituee?'—':`<button type="button" class="btn ghost sm" onclick="KL.restituerGarantie('${esc(b.id)}')">Restituer</button>`}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">Aucune garantie.</td></tr>';
+  $('tbTravaux').innerHTML=S.travaux.map(t=>{const b=idxBaux.get(t.bailId),reste=travReste(t),ded=t.montant-reste;return `<tr><td>${t.date}</td><td>${b?esc(locNom(b)):'—'}</td><td>${esc(t.desc||'')}</td><td class="num">${fmt(t.montant)}</td><td class="num">${fmt(t.deduction)}</td><td>${t.debut}</td><td class="num">${fmt(reste)}</td><td class="num">${fmt(ded)}</td><td>${t.justif==='Aucun'?'<span class="pill bad">Manquant</span>':'<span class="pill ok">'+esc(t.justif)+'</span>'}</td><td><button type="button" class="btn ghost sm" onclick="KL.editTravail('${esc(t.id)}')">Modifier</button> <button type="button" class="btn danger sm" onclick="KL.delTravail('${esc(t.id)}')">Suppr.</button></td></tr>`;}).join('')||'<tr><td colspan="10" class="muted">Aucun travail enregistré.</td></tr>';
+  $('tbGaranties').innerHTML=S.baux.map(b=>`<tr><td>${esc(locNom(b))}</td><td>${esc(bienOf(b).label||'')}</td><td class="num">${dispFC(toFC(b.garantMontant||0,b.devise))}</td><td class="num">${b.garantMois||0}</td><td>${esc(b.debut)}</td><td>${b.garantieRestituee?'<span class="pill ok">Restituée</span>':'<span class="pill warn">Détenue</span>'}</td><td>${b.garantieRestituee?'—':`<button type="button" class="btn ghost sm" onclick="KL.restituerGarantie('${esc(b.id)}')">Restituer</button>`}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">Aucune garantie enregistrée.</td></tr>';
 }
 function renderTab(sec){
   if(sec==='dashboard'){renderKPIs();renderDashboard();calcAlertes();}
@@ -2551,7 +2608,7 @@ function renderAll(){
   ['loyLocataire','utilLocataire','encaLocataire','klUtilLocataire','klTravLocataire','klArrLocataire'].forEach(id=>optsLoc(id,1));
   optsLocAll('klELBail');optsLocAll('klCompareBail');optsBien();
   const bp=$('klBienParcelle');if(bp){const bv=bp.value;bp.innerHTML=S.parcelles.map(p=>`<option value="${esc(p.id)}">${esc(p.avenue+' N°'+p.numero)}</option>`).join('');if(bv&&idxParcelles.has(bv))bp.value=bv;}
-  renderKPIs();calcAlertes();renderTab(curTab);checkStorage();
+  renderKPIs();calcAlertes();renderTab(curTab);
 }
 
 /* ================= PWA ================= */
@@ -2559,13 +2616,13 @@ function registerSW(){
   if(!('serviceWorker' in navigator))return;
   if(location.protocol==='file:')return;
   window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('./sw.js').then(reg=>console.log('[Kolo] SW enregistré:',reg.scope)).catch(err=>console.warn('[Kolo] SW non enregistré:',err.message));
+    navigator.serviceWorker.register('./sw.js').then(reg=>console.log('[Kolo] Service Worker actif :',reg.scope)).catch(err=>console.warn('[Kolo] Service Worker non enregistré :',err.message));
   });
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;const b=$('btnInstall');if(b)b.style.display='inline-flex';});
 window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;const b=$('btnInstall');if(b)b.style.display='none';toast('Application installée.');});
 function installApp(){
-  if(!deferredInstallPrompt){toast('Installation non disponible (HTTPS requis).','warn');return;}
+  if(!deferredInstallPrompt){toast('Installation directe indisponible hors connexion sécurisée (HTTPS).','warn');return;}
   deferredInstallPrompt.prompt();deferredInstallPrompt.userChoice.then(()=>{deferredInstallPrompt=null;});
 }
 
@@ -2582,7 +2639,7 @@ async function init(){
   if(uSel&&!uSel.options.length){uSel.innerHTML=MOIS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');uSel.value=curM;}
   document.querySelectorAll('.sig-pad').forEach(initPad);
   $('proprioWhatsapp').addEventListener('change',e=>{S.proprioWhatsapp=e.target.value.trim();save();});
-  registerSW();renderAll();
+  registerSW();renderAll();checkStorage();
 }
 
 /* ================= API ================= */
@@ -2617,4 +2674,4 @@ else init();
 })();
 </script>
 </body>
-</html
+</html>
