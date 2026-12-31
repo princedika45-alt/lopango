@@ -84,6 +84,7 @@ h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif;letter-spacing:.3px}
 .fld{display:flex;flex-direction:column;gap:4px;margin:8px 0}
 .fld label{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
 input,select,textarea{background:#fff;border:1px solid var(--ligne);border-radius:10px;padding:10px 12px;font:inherit;color:var(--texte);width:100%}
+input[type="checkbox"]{width:auto;transform:scale(1.15);accent-color:var(--or-fonce)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or);box-shadow:0 0 0 3px rgba(184,148,82,.18)}
 input[readonly],textarea[readonly]{background:#F7F2E8;color:#4B4236}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -227,6 +228,19 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 
 <!-- ==================== TABLEAU DE BORD ==================== -->
 <section id="sec-dashboard" class="active">
+  <div class="panel no-print" style="padding:12px 16px;background:linear-gradient(90deg,#FAF7F2,#F4EBDD)">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <strong style="font-family:Georgia,serif;color:var(--anthracite)">Démarrage rapide — Vous avez déjà des locataires ?</strong>
+        <div class="muted">Enregistrez en 30 secondes un locataire déjà en place (reprise du cahier papier) sans refaire d'acte de reconnaissance.</div>
+      </div>
+      <div class="row">
+        <button type="button" class="btn or sm" onclick="KL.ouvrirRepriseRapide()">+ Reprise rapide (locataire déjà en place)</button>
+        <button type="button" class="btn dark sm" onclick="KL.aller('encaissements')">Encaisser un loyer</button>
+      </div>
+    </div>
+  </div>
+
   <div class="kpis">
     <div class="kpi"><b id="kpiMoisFC">0 FC</b><span>Encaissé ce mois (tous biens)</span></div>
     <div class="kpi"><b id="kpiMoisUSD">≈ 0 $</b><span>Indicatif USD — taux du jour</span></div>
@@ -342,15 +356,15 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 <section id="sec-baux">
   <div class="panel">
     <h3>Contrats de bail &amp; actes de reconnaissance</h3>
-    <p class="muted">Gestion complète des locataires : identité et photographie, bien loué, garantie locative, loyer mensuel et validation par quatre signatures (Propriétaire, Locataire, 1er Témoin, 2e Témoin).</p>
+    <p class="muted">Gestion complète des locataires : nouveaux baux (acte à 4 signatures) et reprise rapide de locataires déjà en place sur cahier papier.</p>
     <div class="row no-print" style="margin-bottom:8px">
       <button type="button" class="btn or sm" onclick="KL.nouveauBail()">+ Nouveau bail / locataire</button>
+      <button type="button" class="btn dark sm" onclick="KL.ouvrirRepriseRapide()">+ Reprise rapide (cahier papier)</button>
       <select id="filtreBauxStatut" style="width:auto;padding:6px 10px;font-size:12.5px" onchange="KL.renderBaux()">
         <option value="all">Tous les baux</option>
         <option value="actif">Baux actifs uniquement</option>
         <option value="cloture">Baux clôturés</option>
       </select>
-      <span class="muted">Chaque bail enregistré génère un contrat officiel imprimable.</span>
     </div>
     <div class="tbl-wrap">
       <table class="tbl">
@@ -364,7 +378,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
     <h3>Règles de gestion intégrées (Direction Financière)</h3>
     <div class="alert warn">La <b>garantie locative</b> constitue une <b>dette du bailleur envers le locataire</b> : elle demeure inscrite au passif jusqu'à sa restitution et figure dans le rapport mensuel transmis au propriétaire.</div>
     <div class="alert warn">La <b>double signature mensuelle</b> (locataire + bailleur) de la quittance est horodatée à la seconde et conserve pleine valeur probante.</div>
-    <div class="alert ok">Alerte automatique 30 jours avant l'échéance anniversaire du bail pour préparer le renouvellement ou la révision du loyer.</div>
+    <div class="alert ok">Les locataires enregistrés en <b>Reprise cahier papier</b> conservent la mention de leur contrat papier antérieur sans générer de fausses alertes d'entrée.</div>
   </div>
 </section>
 
@@ -549,7 +563,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
   </div>
   <div class="panel">
     <h3>Règles de gestion</h3>
-    <div class="alert warn">Un <b>état des lieux d'entrée</b> est indispensable dès la signature du bail : il fixe l'état contradictoire de référence.</div>
+    <div class="alert warn">Un <b>état des lieux d'entrée</b> est recommandé pour chaque nouveau locataire dès la signature du bail.</div>
     <div class="alert warn">L'<b>état des lieux de sortie</b> permet d'établir les <b>retenues sur garantie</b> (frais de remise en état, dégradations) et d'arrêter le solde à restituer.</div>
     <div class="alert ok">Les photographies sont archivées dans la base locale haute capacité de votre appareil (IndexedDB). L'indicateur en haut à droite affiche l'espace de stockage utilisé.</div>
   </div>
@@ -824,6 +838,71 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
   </div>
 </div></div>
 
+<!-- ==================== MODALE REPRISE RAPIDE (LOCATAIRE DÉJÀ EN PLACE) ==================== -->
+<div class="modal" id="modReprise" role="dialog" aria-modal="true"><div class="card" style="max-width:780px">
+  <h3>Reprise rapide — Locataire déjà en place</h3>
+  <p class="muted">Enregistrez un locataire déjà présent avant l'installation de l'application (reprise de votre cahier papier) sans refaire les 4 signatures ni fausser la caisse du mois.</p>
+
+  <div class="fld">
+    <label>Parcelle *</label>
+    <select id="repParcelleSel" onchange="KL.onRepParcelleChange()"></select>
+  </div>
+  <div id="repNewParcBox" class="panel" style="padding:12px;margin:6px 0;background:#fff">
+    <div class="grid2">
+      <div class="fld"><label>Avenue *</label><input id="repAvenue" placeholder="Ex. Kiyedi"></div>
+      <div class="fld"><label>N° *</label><input id="repNumero" placeholder="Ex. 02"></div>
+      <div class="fld"><label>Quartier</label><input id="repQuartier" placeholder="Ex. Badiadine"></div>
+      <div class="fld"><label>Commune</label><input id="repCommune" placeholder="Ex. Mont-Ngafula"></div>
+      <div class="fld"><label>Ville</label><input id="repVille" value="Kinshasa"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="fld"><label>Désignation du bien * (ex. Maison A, Boutique 1)</label><input id="repBienLabel"></div>
+    <div class="fld"><label>Type de bien</label>
+      <select id="repBienType"><option>Maison d'habitation</option><option>Boutique</option><option>Établissement / commerce</option><option>Bureau</option><option>Dépôt</option></select>
+    </div>
+    <div class="fld"><label>Loyer mensuel *</label><input id="repLoyer" type="number" min="0" step="any"></div>
+    <div class="fld"><label>Devise du loyer</label><select id="repDevise"><option value="USD">Dollar US ($)</option><option value="FC">Franc Congolais (FC)</option></select></div>
+  </div>
+
+  <hr class="hr">
+  <div class="grid3">
+    <div class="fld"><label>Nom du locataire *</label><input id="repNom"></div>
+    <div class="fld"><label>Post-nom</label><input id="repPostnom"></div>
+    <div class="fld"><label>Téléphone</label><input id="repTelephone" inputmode="tel"></div>
+  </div>
+  <div class="grid2">
+    <div class="fld"><label>Date d'entrée (approximative)</label><input id="repDebut" type="date"></div>
+    <div class="fld"><label>Durée du bail (mois)</label><input id="repDuree" type="number" min="1" value="12"></div>
+    <div class="fld"><label>Garantie déjà versée à l'entrée</label><input id="repGarantMontant" type="number" min="0" step="any" placeholder="0"></div>
+    <div class="fld"><label>Garantie (en mois)</label><input id="repGarantMois" type="number" min="0" placeholder="0"></div>
+  </div>
+
+  <hr class="hr">
+  <p class="muted">Situation héritée du cahier papier</p>
+  <label class="row" style="margin:6px 0;cursor:pointer">
+    <input type="checkbox" id="repMoisCourantPaye">
+    <span>Loyer du mois en cours (<b id="repMoisLbl">ce mois</b>) déjà réglé sur cahier papier (ne pas ajouter à la caisse du jour)</span>
+  </label>
+
+  <div class="grid2" style="margin-top:8px">
+    <div class="fld"><label>Solde antérieur éventuel</label>
+      <select id="repSoldeType" onchange="KL.onRepSoldeChange()">
+        <option value="aucun">Aucun solde antérieur (à jour)</option>
+        <option value="arriere">Arriéré antérieur restant dû (FC)</option>
+        <option value="avance">Avance déjà payée sur papier (FC)</option>
+      </select>
+    </div>
+    <div class="fld" id="repSoldeBox" style="display:none"><label>Montant du solde (FC)</label><input id="repSoldeMontant" type="number" min="0" step="any"></div>
+  </div>
+
+  <div class="row" style="margin-top:12px">
+    <button type="button" class="btn or sm" onclick="KL.saveRepriseRapide()">Enregistrer ce locataire en place</button>
+    <button type="button" class="btn ghost sm" onclick="KL.fermer('modReprise')">Annuler</button>
+  </div>
+</div></div>
+
 <div class="modal" id="modBail" role="dialog" aria-modal="true"><div class="card" style="max-width:860px">
   <h3 id="klBailTitre">Contrat de bail &amp; acte de reconnaissance</h3>
   <input id="klBailId" type="hidden">
@@ -847,8 +926,14 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
   <hr class="hr">
   <p class="muted">Bien loué &amp; conditions financières</p>
   <div class="grid2">
-    <div class="fld"><label>Bien * (parcelle / bien)</label><select id="klBailBien" onchange="KL.onSelectBienBail()"></select></div>
+    <div class="fld"><label>Origine du contrat</label>
+      <select id="klBailOrigine" onchange="KL.onBailOrigineChange()">
+        <option value="nouveau">Nouveau locataire (acte à signer)</option>
+        <option value="reprise">Locataire déjà en place (contrat papier existant)</option>
+      </select>
+    </div>
     <div class="fld"><label>Statut du bail</label><select id="klBailStatut"><option value="actif">Actif</option><option value="cloture">Clôturé (fin de bail)</option></select></div>
+    <div class="fld"><label>Bien * (parcelle / bien)</label><select id="klBailBien" onchange="KL.onSelectBienBail()"></select></div>
     <div class="fld"><label>Date de début du bail</label><input id="klBailDebut" type="date"></div>
     <div class="fld"><label>Durée (mois)</label><input id="klBailDuree" type="number" min="1" value="12"></div>
     <div class="fld"><label>Loyer mensuel fixé *</label><input id="klBailLoyer" type="number" min="0" step="any"></div>
@@ -856,9 +941,16 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
     <div class="fld"><label>Garantie locative reçue (montant)</label><input id="klBailGarantMontant" type="number" min="0" step="any"></div>
     <div class="fld"><label>Garantie (en mois de loyer)</label><input id="klBailGarantMois" type="number" min="0"></div>
   </div>
+  <label class="row" style="margin:8px 0;cursor:pointer">
+    <input type="checkbox" id="klBailPapierPaye">
+    <span>Loyer du mois en cours déjà réglé sur cahier papier (ne pas ajouter à la caisse du jour)</span>
+  </label>
   <div class="grid2">
     <div class="fld"><label>1er Témoin</label><input id="klBailTemoin1"></div>
     <div class="fld"><label>2e Témoin</label><input id="klBailTemoin2"></div>
+  </div>
+  <div id="klBailOrigineNote" class="alert ok" style="display:none">
+    Mode « Reprise contrat papier » : les 4 signatures numériques sont facultatives et le contrat apparaîtra avec la mention <b>Contrat papier</b>.
   </div>
   <hr class="hr">
   <p class="muted">4 signatures du contrat (Propriétaire, Locataire, 1er Témoin, 2e Témoin)</p>
@@ -1226,6 +1318,8 @@ function nowDateTime(){const d=new Date();return String(d.getDate()).padStart(2,
 function parseLocalDate(s){if(!s)return new Date();const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]);return new Date(s);}
 const moisDebut=d=>{const x=parseLocalDate(d);return new Date(x.getFullYear(),x.getMonth(),1);};
 const moisEntre=(a,b)=>{const x=parseLocalDate(a),y=parseLocalDate(b);return (y.getFullYear()-x.getFullYear())*12+(y.getMonth()-x.getMonth());};
+const ymKey=(m,y)=>String(y)+'-'+String(m);
+const isPapierPaye=(b,m,y)=>Array.isArray(b&&b.papierMois)&&b.papierMois.includes(ymKey(m,y));
 
 /* ================= INDEXEDDB ================= */
 const DB={
@@ -1719,6 +1813,62 @@ function delBien(id){
   S.biens=S.biens.filter(b=>b.id!==id);save();renderAll();
 }
 
+/* ================= REPRISE RAPIDE (LOCATAIRE DÉJÀ EN PLACE) ================= */
+function onRepParcelleChange(){$('repNewParcBox').style.display=($('repParcelleSel').value==='__NEW__')?'block':'none';}
+function onRepSoldeChange(){$('repSoldeBox').style.display=($('repSoldeType').value==='aucun')?'none':'flex';}
+function ouvrirRepriseRapide(){
+  if(!requireGerant())return;
+  const sel=$('repParcelleSel');
+  sel.innerHTML=S.parcelles.map(p=>`<option value="${esc(p.id)}">${esc(p.avenue+' N°'+p.numero+' ('+(p.commune||'')+')')}</option>`).join('')+'<option value="__NEW__">+ Créer une nouvelle parcelle</option>';
+  sel.value=S.parcelles.length?(curParcelle||S.parcelles[0].id):'__NEW__';
+  onRepParcelleChange();
+  ['repAvenue','repNumero','repQuartier','repBienLabel','repLoyer','repNom','repPostnom','repTelephone','repGarantMontant','repGarantMois','repSoldeMontant'].forEach(i=>$(i).value='');
+  $('repCommune').value=S.bailleur.commune||'';
+  $('repVille').value='Kinshasa';
+  $('repBienType').value="Maison d'habitation";
+  $('repDevise').value='USD';
+  $('repDebut').value=today();
+  $('repDuree').value=12;
+  const now=new Date();
+  $('repMoisLbl').textContent=moisLbl(now.getMonth()+1)+' '+now.getFullYear();
+  $('repMoisCourantPaye').checked=false;
+  $('repSoldeType').value='aucun';
+  onRepSoldeChange();
+  ouvrir('modReprise');
+}
+function saveRepriseRapide(){
+  if(!requireGerant())return;
+  if(!limite('baux'))return;
+  let parcId=$('repParcelleSel').value, newParc=null;
+  if(parcId==='__NEW__'){
+    const av=$('repAvenue').value.trim(),num=$('repNumero').value.trim();
+    if(!av||!num)return toast('Veuillez renseigner l\'avenue et le numéro de la parcelle (*).','danger');
+    if(!limite('parc'))return;
+    newParc={id:uid(),avenue:av,numero:num,quartier:$('repQuartier').value.trim()||'—',commune:$('repCommune').value.trim()||'—',ville:$('repVille').value.trim()||'Kinshasa',obs:'Reprise rapide'};
+  }
+  const bienLbl=$('repBienLabel').value.trim(),loyer=+$('repLoyer').value,nom=$('repNom').value.trim();
+  if(!bienLbl||loyer<=0||!nom)return toast('Désignation du bien, loyer mensuel et nom du locataire obligatoires (*).','danger');
+  if(newParc){S.parcelles.push(newParc);curParcelle=newParc.id;parcId=newParc.id;}
+  const bi={id:uid(),parcelleId:parcId,label:bienLbl,type:$('repBienType').value,loyer,devise:$('repDevise').value,obs:''};
+  S.biens.push(bi);
+  const now=new Date();
+  const papierMois=$('repMoisCourantPaye').checked?[ymKey(now.getMonth()+1,now.getFullYear())]:[];
+  const b={
+    id:uid(),bienId:bi.id,statut:'actif',reprisePapier:true,papierMois,
+    locataire:{nom,postnom:$('repPostnom').value.trim(),prenoms:'',etatCivil:'Célibataire',province:'',commune:'',adresse:'',telephone:$('repTelephone').value.trim(),photo:''},
+    debut:$('repDebut').value||today(),duree:+$('repDuree').value||12,
+    loyer,devise:$('repDevise').value,
+    garantMontant:+$('repGarantMontant').value||0,garantMois:+$('repGarantMois').value||0,
+    temoin1:'',temoin2:'',sigs:{proprio:'',loc:'',t1:'',t2:''},sigsAt:''
+  };
+  S.baux.push(b);
+  const st=$('repSoldeType').value,sm=+$('repSoldeMontant').value||0;
+  if((st==='arriere'||st==='avance')&&sm>0){
+    S.arrieres.push({id:uid(),bailId:b.id,annee:now.getFullYear(),type:st,montant:sm,date:today(),obs:'Reprise cahier papier',reste:sm});
+  }
+  save();fermer('modReprise');toast('Locataire déjà en place enregistré avec succès.');renderAll();
+}
+
 /* ================= BAUX ================= */
 function optsBien(){
   const el=$('klBailBien');if(!el)return;
@@ -1730,11 +1880,13 @@ function onSelectBienBail(){
   const bi=idxBiens.get($('klBailBien').value);
   if(bi&&!$('klBailId').value){$('klBailLoyer').value=bi.loyer;$('klBailDevise').value=bi.devise;}
 }
+function onBailOrigineChange(){$('klBailOrigineNote').style.display=($('klBailOrigine').value==='reprise')?'block':'none';}
 function nouveauBail(){
   if(!requireGerant()||!limite('baux'))return;
   if(!S.biens.length)return toast('Veuillez d\'abord créer une parcelle et un bien.','warn');
   ['klBailId','klBailNom','klBailPostnom','klBailPrenoms','klBailProvince','klBailCommune','klBailAdresse','klBailTelephone','klBailLoyer','klBailGarantMontant','klBailGarantMois','klBailTemoin1','klBailTemoin2'].forEach(i=>$(i).value='');
   $('klBailDebut').value=today();$('klBailDuree').value=12;$('klBailDevise').value='USD';$('klBailStatut').value='actif';
+  $('klBailOrigine').value='nouveau';onBailOrigineChange();$('klBailPapierPaye').checked=false;
   $('boxPhotoLoc').innerHTML='PHOTO';$('boxPhotoLoc').dataset.photo='';
   ['sigActeProprio','sigActeLoc','sigActeT1','sigActeT2'].forEach(id=>clearPad(id,true));
   $('klBailTitre').textContent='Nouveau contrat de bail & acte de reconnaissance';
@@ -1750,6 +1902,8 @@ function editBail(id){
   $('klBailCommune').value=L.commune||'';$('klBailAdresse').value=L.adresse||'';$('klBailTelephone').value=L.telephone||'';
   const ph=safeImgSrc(L.photo);$('boxPhotoLoc').innerHTML=ph?'<img src="'+ph+'">':'PHOTO';$('boxPhotoLoc').dataset.photo=ph;
   $('klBailBien').value=b.bienId;$('klBailStatut').value=b.statut||'actif';
+  $('klBailOrigine').value=b.reprisePapier?'reprise':'nouveau';onBailOrigineChange();
+  const now=new Date();$('klBailPapierPaye').checked=isPapierPaye(b,now.getMonth()+1,now.getFullYear());
   $('klBailDebut').value=b.debut;$('klBailDuree').value=b.duree;
   $('klBailLoyer').value=b.loyer;$('klBailDevise').value=b.devise;
   $('klBailGarantMontant').value=b.garantMontant||'';$('klBailGarantMois').value=b.garantMois||'';
@@ -1771,6 +1925,11 @@ function saveBail(){
     if(clash&&!confirm('Ce bien possède déjà un bail actif ('+locNom(clash)+'). Souhaitez-vous continuer ?'))return;
   }
   const b=idxBaux.get(id)||{id};b.statut=statut;
+  b.reprisePapier=($('klBailOrigine').value==='reprise');
+  const now=new Date(),curKey=ymKey(now.getMonth()+1,now.getFullYear());
+  let pm=Array.isArray(b.papierMois)?[...b.papierMois]:[];
+  if($('klBailPapierPaye').checked){if(!pm.includes(curKey))pm.push(curKey);}else pm=pm.filter(k=>k!==curKey);
+  b.papierMois=pm;
   b.locataire={nom,postnom:$('klBailPostnom').value.trim(),prenoms:$('klBailPrenoms').value.trim(),etatCivil:$('klBailEtatCivil').value,province:$('klBailProvince').value.trim(),commune:$('klBailCommune').value.trim(),adresse:$('klBailAdresse').value.trim(),telephone:$('klBailTelephone').value.trim(),photo:$('boxPhotoLoc').dataset.photo||''};
   const sigIds=['sigActeProprio','sigActeLoc','sigActeT1','sigActeT2'];
   const anyDirty=sigIds.some(sid=>$(sid)&&$(sid).dataset.dirty==='1');
@@ -1790,15 +1949,16 @@ function acteHTML(b){
   if(!b)return '';
   const bi=bienOf(b),p=parcOf(bi),B=S.bailleur;
   const sigs=[b.sigs&&safeImgSrc(b.sigs.proprio),b.sigs&&safeImgSrc(b.sigs.loc),b.sigs&&safeImgSrc(b.sigs.t1),b.sigs&&safeImgSrc(b.sigs.t2)];
-  return `<div style="font-family:Georgia,serif;color:#202020">
-    <h2 style="text-align:center;margin:0">ACTE DE RECONNAISSANCE</h2>
-    <p style="text-align:center;margin:4px 0 14px"><b>KOLO LOPANGO</b> — Contrat de location (${b.statut==='cloture'?'CLÔTURÉ':'ACTIF'})</p>
-    <p>Propriétaire : <b>${esc(B.nom)} ${esc(B.postnom)}</b>, parcelle avenue <b>${esc(p.avenue||'—')}</b> N° <b>${esc(p.numero||'—')}</b>, Quartier <b>${esc(p.quartier||'—')}</b>, Commune <b>${esc(p.commune||'—')}</b>, Ville de <b>${esc(p.ville||'—')}</b>.</p>
-    <p>Garantie locative : <b>${dispFC(toFC(b.garantMontant,b.devise))}</b> (${b.garantMois||0} mois) reçue de <b>${esc(locNom(b))}</b>.</p>
-    <p>Loyer mensuel : <b>${dispFC(toFC(b.loyer,b.devise))}</b> pour le bien : <b>${esc(bi.label||'—')}</b>.</p>
-    <p>Durée du bail : du <b>${esc(b.debut)}</b> pour <b>${b.duree} mois</b>. Témoins : <b>${esc(b.temoin1||'—')}</b>, <b>${esc(b.temoin2||'—')}</b>.</p>
+  return `<div style="font-family:Georgia,serif;color:#202020;line-height:1.65">
+    <h2 style="text-align:center;margin:0;letter-spacing:1px">ACTE DE RECONNAISSANCE</h2>
+    <p style="text-align:center;margin:4px 0 16px"><b>KOLO LOPANGO</b> — Contrat de location (${b.statut==='cloture'?'CLÔTURÉ':'ACTIF'})</p>
+    <p>Entre les soussignés, Mme ou Mr <b>${esc(B.nom||'—')} ${esc(B.postnom||'')} ${esc(B.prenoms||'')}</b>, propriétaire de la parcelle sise sur l'avenue <b>${esc(p.avenue||'—')}</b> N° <b>${esc(p.numero||'—')}</b>, Quartier <b>${esc(p.quartier||'—')}</b>, Commune de <b>${esc(p.commune||'—')}</b>, Ville de <b>${esc(p.ville||'—')}</b>, ci-après dénommé(e) « le Bailleur » ;</p>
+    <p>D'une part, et Mme ou Mr <b>${esc(locNom(b))} ${esc((b.locataire||{}).prenoms||'')}</b>, ci-après dénommé(e) « le Locataire » ;</p>
+    <p>Le Bailleur a reconnu avoir reçu la somme de <b>${dispFC(toFC(b.garantMontant,b.devise))}</b> à titre de <b>garantie locative</b>, soit l'équivalent de <b>${b.garantMois||0} mois</b> de loyer, entre les mains de Mme ou Mr <b>${esc(locNom(b))}</b>.</p>
+    <p>Les frais de loyer sont fixés à <b>${dispFC(toFC(b.loyer,b.devise))}</b> par mois pour le bien désigné : <b>${esc(bi.label||'—')}</b> (${esc(bi.type||'—')}).</p>
+    <p>Le présent bail prend cours le <b>${esc(b.debut)}</b> pour une durée de <b>${b.duree} mois</b>. En foi de quoi, les parties ont signé en présence des témoins : 1er Témoin : <b>${esc(b.temoin1||'—')}</b> • 2e Témoin : <b>${esc(b.temoin2||'—')}</b>.</p>
     ${b.sigsAt?`<p class="muted" style="font-size:11px">Signatures horodatées : ${esc(b.sigsAt)}</p>`:''}
-    <table style="width:100%;margin-top:16px"><tr>
+    <table style="width:100%;margin-top:18px;border-collapse:collapse"><tr>
     ${['Le Propriétaire','Le Locataire','1er Témoin','2e Témoin'].map((t,i)=>`<td style="width:25%;text-align:center;padding:8px;vertical-align:bottom">${sigs[i]?`<img src="${sigs[i]}" style="width:100%;max-width:160px;height:52px;object-fit:contain;display:block;margin:0 auto">`:'<div style="height:52px"></div>'}________<br><b>${t}</b></td>`).join('')}
     </tr></table></div>`;
 }
@@ -1867,11 +2027,17 @@ function printQuittance(){printVia($('quittanceContent').innerHTML);}
 function renderCahier(){
   const bid=$('loyLocataire').value,y=+$('loyAnnee').value||new Date().getFullYear(),tb=$('tbLoyMois');
   if(!bid){tb.innerHTML='<tr><td colspan="8" class="muted">Sélectionnez un locataire.</td></tr>';return;}
+  const curBail=idxBaux.get(bid);
   const payMap=new Map();
   S.paiements.forEach(x=>{if(x.bailId===bid&&x.annee===y&&x.type==='loyer'){if(!payMap.has(x.mois))payMap.set(x.mois,[]);payMap.get(x.mois).push(x);}});
   tb.innerHTML=MOIS.map((m,i)=>{
     const list=payMap.get(i+1)||[];
-    if(!list.length)return `<tr><td>—</td><td><b>${m}</b></td><td class="num">—</td><td class="num">—</td><td><span class="pill warn">—</span></td><td><span class="pill warn">—</span></td><td></td><td><button type="button" class="btn or sm" onclick="KL.preEncaisser('${esc(bid)}',${i+1},${y})">+</button></td></tr>`;
+    if(!list.length){
+      if(isPapierPaye(curBail,i+1,y)){
+        return `<tr><td>Cahier papier</td><td><b>${m}</b></td><td class="num">Réglé (papier)</td><td class="num">—</td><td><span class="pill info">Papier</span></td><td><span class="pill info">Papier</span></td><td>Payé avant installation</td><td><button type="button" class="btn or sm" onclick="KL.preEncaisser('${esc(bid)}',${i+1},${y})">+</button></td></tr>`;
+      }
+      return `<tr><td>—</td><td><b>${m}</b></td><td class="num">—</td><td class="num">—</td><td><span class="pill warn">—</span></td><td><span class="pill warn">—</span></td><td></td><td><button type="button" class="btn or sm" onclick="KL.preEncaisser('${esc(bid)}',${i+1},${y})">+</button></td></tr>`;
+    }
     const totFC=list.reduce((s,p)=>s+p.montantFC,0),dates=list.map(p=>p.date).join('<br>');
     const allLoc=list.every(p=>p.sigLoc),anyLoc=list.some(p=>p.sigLoc),allBail=list.every(p=>p.sigBail),anyBail=list.some(p=>p.sigBail);
     const obs=list.map(p=>p.obs).filter(Boolean).join(' / ');
@@ -1892,7 +2058,7 @@ function preEncaisser(bid,m,y){aller('encaissements');$('encaLocataire').value=b
 function printCahier(){
   const bid=$('loyLocataire').value,y=+$('loyAnnee').value;if(!bid)return toast('Veuillez sélectionner un locataire.','warn');
   const b=idxBaux.get(bid);
-  printVia(`<h2 style="font-family:Georgia,serif">CAHIER DE LOYERS — ${esc(bailLbl(b))} — ${y}</h2><table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:12px"><tr><th>DATE(S)</th><th>MOIS</th><th>MONTANT CUMULÉ (FC)</th><th>SIGN. LOC.</th><th>SIGN. BAIL.</th><th>OBS.</th></tr>${MOIS.map((m,i)=>{const list=S.paiements.filter(x=>x.bailId===bid&&x.annee===y&&x.mois===i+1&&x.type==='loyer');const tot=list.reduce((s,x)=>s+x.montantFC,0);return `<tr><td>${list.map(x=>x.date).join(', ')}</td><td>${m}</td><td>${list.length?fmt(tot)+' FC':''}</td><td>${list.length&&list.every(x=>x.sigLoc)?'Signé':''}</td><td>${list.length&&list.every(x=>x.sigBail)?'Signé':''}</td><td>${list.map(x=>esc(x.obs||'')).filter(Boolean).join(' / ')}</td></tr>`;}).join('')}</table>`);
+  printVia(`<h2 style="font-family:Georgia,serif">CAHIER DE LOYERS — ${esc(bailLbl(b))} — ${y}</h2><table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:12px"><tr><th>DATE(S)</th><th>MOIS</th><th>MONTANT CUMULÉ (FC)</th><th>SIGN. LOC.</th><th>SIGN. BAIL.</th><th>OBS.</th></tr>${MOIS.map((m,i)=>{const list=S.paiements.filter(x=>x.bailId===bid&&x.annee===y&&x.mois===i+1&&x.type==='loyer');if(!list.length&&isPapierPaye(b,i+1,y))return `<tr><td>Cahier papier</td><td>${m}</td><td>Réglé (papier)</td><td>Papier</td><td>Papier</td><td>Payé avant installation</td></tr>`;const tot=list.reduce((s,x)=>s+x.montantFC,0);return `<tr><td>${list.map(x=>x.date).join(', ')}</td><td>${m}</td><td>${list.length?fmt(tot)+' FC':''}</td><td>${list.length&&list.every(x=>x.sigLoc)?'Signé':''}</td><td>${list.length&&list.every(x=>x.sigBail)?'Signé':''}</td><td>${list.map(x=>esc(x.obs||'')).filter(Boolean).join(' / ')}</td></tr>`;}).join('')}</table>`);
 }
 
 /* ================= UTILITIES ================= */
@@ -2452,10 +2618,10 @@ function calcAlertes(){
   const A=[],now=new Date(),m=now.getMonth()+1,y=now.getFullYear(),d=now.getDate();
   const paidThisMonth=new Set(S.paiements.filter(p=>p.mois===m&&p.annee===y&&p.type==='loyer').map(p=>p.bailId));
   actifs().forEach(b=>{
-    if(!paidThisMonth.has(b.id)&&d>7)A.push(['bad','[CRITIQUE] Loyer impayé > 7 jours : '+bailLbl(b)+' ('+moisLbl(m)+').']);
+    if(!paidThisMonth.has(b.id)&&!isPapierPaye(b,m,y)&&d>7)A.push(['bad','[CRITIQUE] Loyer impayé > 7 jours : '+bailLbl(b)+' ('+moisLbl(m)+').']);
     const fin=moisDebut(b.debut);fin.setMonth(fin.getMonth()+b.duree);const j=(fin-now)/864e5;
     if(j>0&&j<30)A.push(['warn','[ATTENTION] Bail arrivant à échéance dans '+Math.round(j)+' jour(s) : '+bailLbl(b)+'.']);
-    if(!S.etatsLieux.some(e=>e.bailId===b.id&&e.type==='entree'))A.push(['warn','[INFO] Bail actif sans état des lieux d\'entrée : '+bailLbl(b)+'.']);
+    if(!b.reprisePapier&&!S.etatsLieux.some(e=>e.bailId===b.id&&e.type==='entree'))A.push(['warn','[INFO] Nouveau bail sans état des lieux d\'entrée : '+bailLbl(b)+'.']);
   });
   S.baux.filter(b=>b.statut==='cloture').forEach(b=>{if(!S.etatsLieux.some(e=>e.bailId===b.id&&e.type==='sortie'))A.push(['warn','[INFO] Bail clôturé sans état des lieux de sortie : '+bailLbl(b)+'.']);});
   S.arrieres.filter(a=>a.type==='arriere'&&(a.reste==null?a.montant:a.reste)>0).forEach(a=>{if((now-parseLocalDate(a.date))/864e5>30){const b=idxBaux.get(a.bailId);if(b)A.push(['bad','[CRITIQUE] Arriéré > 30 jours : '+bailLbl(b)+' — solde dû '+dispFC(a.reste!=null?a.reste:a.montant)+'.']);}});
@@ -2490,7 +2656,7 @@ function exportCSV(kind){
   if(!requireGerant())return;
   const rows=[];
   if(kind==='billets'){rows.push(['Date','Locataire','Coupure','N° série','État','Sortie prioritaire']);S.billets.forEach(x=>{const b=idxBaux.get(x.bailId);rows.push([x.date,b?locNom(b):'',x.coupure,x.serie||'',x.etat,x.sortie?'Oui':'Non']);});}
-  else if(kind==='loyers'){const y=+$('loyAnnee').value||new Date().getFullYear();rows.push(['Locataire','Bien','Année','Mois','Date(s)','Montant cumulé FC','≈ USD','Signatures L+B']);S.baux.forEach(b=>{MOIS.forEach((m,i)=>{const list=S.paiements.filter(p=>p.bailId===b.id&&p.annee===y&&p.mois===i+1&&p.type==='loyer');const tot=list.reduce((s,p)=>s+p.montantFC,0);const signed=list.length&&list.every(p=>p.sigLoc&&p.sigBail)?'Oui':'Non';rows.push([locNom(b),bienOf(b).label||'',y,m,list.map(p=>p.date).join(' / '),tot,(tot/S.parite).toFixed(2),list.length?signed:'—']);});});}
+  else if(kind==='loyers'){const y=+$('loyAnnee').value||new Date().getFullYear();rows.push(['Locataire','Bien','Année','Mois','Date(s)','Montant cumulé FC','≈ USD','Signatures L+B']);S.baux.forEach(b=>{MOIS.forEach((m,i)=>{const list=S.paiements.filter(p=>p.bailId===b.id&&p.annee===y&&p.mois===i+1&&p.type==='loyer');if(!list.length&&isPapierPaye(b,i+1,y)){rows.push([locNom(b),bienOf(b).label||'',y,m,'Cahier papier',0,'0.00','Papier']);return;}const tot=list.reduce((s,p)=>s+p.montantFC,0);const signed=list.length&&list.every(p=>p.sigLoc&&p.sigBail)?'Oui':'Non';rows.push([locNom(b),bienOf(b).label||'',y,m,list.map(p=>p.date).join(' / '),tot,(tot/S.parite).toFixed(2),list.length?signed:'—']);});});}
   else if(kind==='paiements'){rows.push(['Date','Locataire','Bien','Mois','Année','Type','Montant','Devise','Montant FC','Équivalent USD','N° Quittance','Horodatage','Observations']);S.paiements.forEach(p=>{const b=idxBaux.get(p.bailId);rows.push([p.date,b?locNom(b):'',b?bienOf(b).label:'',moisLbl(p.mois),p.annee,p.type,p.montant,p.devise,p.montantFC,(p.montantFC/S.parite).toFixed(2),p.num||'',p.signedAt||'',p.obs||'']);});}
   else if(kind==='utilities'){rows.push(['Date','Locataire','Bien','Année','Mois','REGIDESO FC','SNEL FC','Observations']);S.utilities.forEach(u=>{const b=idxBaux.get(u.bailId);rows.push([u.date,b?locNom(b):'',b?bienOf(b).label:'',u.annee,moisLbl(u.mois),u.regideso,u.snel,u.obs||'']);});}
   else if(kind==='arrieres'){rows.push(['Locataire','Année','Type','Montant FC','Date','Reste FC','Observations']);S.arrieres.forEach(a=>{const b=idxBaux.get(a.bailId);rows.push([b?locNom(b):'',a.annee,a.type,a.montant,a.date,a.reste!=null?a.reste:a.montant,a.obs||'']);});}
@@ -2558,8 +2724,16 @@ function renderKPIs(){
 function renderDashboard(){
   const now=new Date(),m=now.getMonth()+1,y=now.getFullYear();
   const paidSet=new Set(S.paiements.filter(p=>p.mois===m&&p.annee===y&&p.type==='loyer').map(p=>p.bailId));
-  $('tbEcheancier').innerHTML=actifs().map(b=>{const paye=paidSet.has(b.id);return `<tr><td><b>${esc(locNom(b))}</b></td><td>${esc(bienOf(b).label||'')}</td><td class="num">${dispFC(toFC(b.loyer,b.devise))}</td><td>${moisLbl(m)} ${y}</td><td>${paye?'<span class="pill ok">Payé</span>':'<span class="pill bad">En attente</span>'}</td><td>${paye?'—':`<button type="button" class="btn ghost sm" onclick="KL.relance('${esc(b.id)}')">Relancer</button>`}</td></tr>`;}).join('')||'<tr><td colspan="6" class="muted">Aucun bail actif.</td></tr>';
-  $('tbDashParcelles').innerHTML=S.biens.map(bi=>{const p=parcOf(bi),b=actifs().find(x=>x.bienId===bi.id),last=b?S.paiements.filter(x=>x.bailId===b.id).sort((a,c)=>c.date.localeCompare(a.date))[0]:null;return `<tr><td>${esc(p.avenue||'')} N°${esc(p.numero||'')}</td><td>${esc(bi.label)}</td><td>${b?esc(locNom(b)):'<span class="muted">Libre</span>'}</td><td class="num">${dispFC(toFC(bi.loyer,bi.devise))}</td><td>${b?(paidSet.has(b.id)?'<span class="pill ok">Payé</span>':'<span class="pill warn">À payer</span>'):'—'}</td><td>${last?last.date:'—'}</td></tr>`;}).join('')||'<tr><td colspan="6" class="muted">Aucun bien enregistré.</td></tr>';
+  $('tbEcheancier').innerHTML=actifs().map(b=>{
+    const payeApp=paidSet.has(b.id),payePap=!payeApp&&isPapierPaye(b,m,y);
+    const pill=payeApp?'<span class="pill ok">Payé</span>':(payePap?'<span class="pill info">Payé (papier)</span>':'<span class="pill bad">En attente</span>');
+    return `<tr><td><b>${esc(locNom(b))}</b></td><td>${esc(bienOf(b).label||'')}</td><td class="num">${dispFC(toFC(b.loyer,b.devise))}</td><td>${moisLbl(m)} ${y}</td><td>${pill}</td><td>${(payeApp||payePap)?'—':`<button type="button" class="btn ghost sm" onclick="KL.relance('${esc(b.id)}')">Relancer</button>`}</td></tr>`;
+  }).join('')||'<tr><td colspan="6" class="muted">Aucun bail actif.</td></tr>';
+  $('tbDashParcelles').innerHTML=S.biens.map(bi=>{
+    const p=parcOf(bi),b=actifs().find(x=>x.bienId===bi.id),last=b?S.paiements.filter(x=>x.bailId===b.id).sort((a,c)=>c.date.localeCompare(a.date))[0]:null;
+    const st=b?(paidSet.has(b.id)?'<span class="pill ok">Payé</span>':(isPapierPaye(b,m,y)?'<span class="pill info">Payé (papier)</span>':'<span class="pill warn">À payer</span>')):'—';
+    return `<tr><td>${esc(p.avenue||'')} N°${esc(p.numero||'')}</td><td>${esc(bi.label)}</td><td>${b?esc(locNom(b)):'<span class="muted">Libre</span>'}</td><td class="num">${dispFC(toFC(bi.loyer,bi.devise))}</td><td>${st}</td><td>${last?last.date:(b&&isPapierPaye(b,m,y)?'Cahier papier':'—')}</td></tr>`;
+  }).join('')||'<tr><td colspan="6" class="muted">Aucun bien enregistré.</td></tr>';
   $('tbDashPaiements').innerHTML=S.paiements.slice(-8).reverse().map(p=>{const b=idxBaux.get(p.bailId)||{locataire:{nom:'?'}};return `<tr><td>${p.date}</td><td>${esc(locNom(b))}</td><td>${moisLbl(p.mois)} ${p.annee}</td><td class="num">${fmt(p.montantFC)}</td><td class="num">≈ ${(p.montantFC/S.parite).toFixed(2)}</td><td>${(p.billets||[]).length} coupure(s)</td><td>${p.sigLoc&&p.sigBail?'<span class="pill ok">L+B</span>':'<span class="pill warn">Partiel</span>'}</td></tr>`;}).join('')||'<tr><td colspan="7" class="muted">Aucun paiement récent.</td></tr>';
 }
 function renderBailleur(){
@@ -2576,7 +2750,11 @@ function renderParcelles(){
 }
 function renderBaux(){
   const flt=($('filtreBauxStatut')&&$('filtreBauxStatut').value)||'all',rows=S.baux.filter(b=>flt==='all'||b.statut===flt);
-  $('tbBaux').innerHTML=rows.map(b=>{const bi=bienOf(b),p=parcOf(bi);return `<tr><td><b>${esc(locNom(b))}</b></td><td>${esc((b.locataire||{}).telephone||'—')}</td><td>${esc((p.avenue||'')+' N°'+(p.numero||'')+' / '+(bi.label||''))}</td><td class="num">${dispFC(toFC(b.loyer,b.devise))}</td><td class="num">${dispFC(toFC(b.garantMontant||0,b.devise))} (${b.garantMois||0} m.)</td><td>${esc(b.debut)}</td><td>${esc(b.temoin1||'—')} / ${esc(b.temoin2||'—')}</td><td>${b.sigs&&b.sigs.proprio&&b.sigs.loc?'<span class="pill ok">Signé</span>':'<span class="pill warn">Incomplet</span>'}</td><td><span class="pill ${b.statut==='actif'?'ok':'warn'}">${esc(b.statut==='cloture'?'clôturé':b.statut)}</span></td><td><button type="button" class="btn ghost sm" onclick="KL.editBail('${esc(b.id)}')">Modifier</button> <button type="button" class="btn ghost sm" onclick="KL.printActeOf('${esc(b.id)}')">Imprimer</button> <button type="button" class="btn danger sm" onclick="KL.delBail('${esc(b.id)}')">Suppr.</button></td></tr>`;}).join('')||'<tr><td colspan="10" class="muted">Aucun contrat de bail.</td></tr>';
+  $('tbBaux').innerHTML=rows.map(b=>{
+    const bi=bienOf(b),p=parcOf(bi);
+    const sigPill=(b.sigs&&b.sigs.proprio&&b.sigs.loc)?'<span class="pill ok">Signé</span>':(b.reprisePapier?'<span class="pill info">Contrat papier</span>':'<span class="pill warn">Incomplet</span>');
+    return `<tr><td><b>${esc(locNom(b))}</b></td><td>${esc((b.locataire||{}).telephone||'—')}</td><td>${esc((p.avenue||'')+' N°'+(p.numero||'')+' / '+(bi.label||''))}</td><td class="num">${dispFC(toFC(b.loyer,b.devise))}</td><td class="num">${dispFC(toFC(b.garantMontant||0,b.devise))} (${b.garantMois||0} m.)</td><td>${esc(b.debut)}</td><td>${esc(b.temoin1||'—')} / ${esc(b.temoin2||'—')}</td><td>${sigPill}</td><td><span class="pill ${b.statut==='actif'?'ok':'warn'}">${esc(b.statut==='cloture'?'clôturé':b.statut)}</span></td><td><button type="button" class="btn ghost sm" onclick="KL.editBail('${esc(b.id)}')">Modifier</button> <button type="button" class="btn ghost sm" onclick="KL.printActeOf('${esc(b.id)}')">Imprimer</button> <button type="button" class="btn danger sm" onclick="KL.delBail('${esc(b.id)}')">Suppr.</button></td></tr>`;
+  }).join('')||'<tr><td colspan="10" class="muted">Aucun contrat de bail.</td></tr>';
 }
 function renderBillets(){
   $('tbBillets').innerHTML=S.billets.slice().reverse().map(x=>{const b=idxBaux.get(x.bailId),risk=(x.etat==='Usé'||x.etat==='Déchiré (refusable)')?'<span class="pill bad">Élevé</span>':'<span class="pill ok">Faible</span>';return `<tr><td>${x.date}</td><td>${b?esc(locNom(b)):'—'}</td><td class="num">${esc(x.coupure)}</td><td>${esc(x.serie||'—')}</td><td>${esc(x.etat)}</td><td>${risk}</td><td>${x.sortie?'<span class="pill ok">Sélectionné</span>':`<button type="button" class="btn ghost sm" onclick="KL.sortieBillet('${esc(x.id)}')">Sortie prioritaire</button>`}</td></tr>`;}).join('')||'<tr><td colspan="7" class="muted">Aucune coupure journalisée.</td></tr>';
@@ -2648,6 +2826,7 @@ window.KL={
   sonsToggle,usdToggle,ouvrirParite,majPariteEq,pariteAppliquer,
   ouvrirGerant,lockGerant,gerantOuvrir,gerantCfgShow,gerantSave,genRecKey,recAck,gerantUnlock,reset,resetConfirmer,
   aller,saveBailleur,nouvelleParcelle,editParcelle,saveParcelle,delParcelle,voirBiens,nouveauBien,editBien,saveBien,delBien,
+  ouvrirRepriseRapide,onRepParcelleChange,onRepSoldeChange,saveRepriseRapide,onBailOrigineChange,
   nouveauBail,editBail,saveBail,delBail,renderBaux,onSelectBienBail,clearActeSigs,printActe,printActeOf,
   nouvelEncaissement,majEquiv,addBillet,encaisser,quittance,printQuittance,renderCahier,preEncaisser,printCahier,
   nouvelUtil,editUtil,saveUtil,renderUtil,nouvelUtilM,
