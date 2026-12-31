@@ -1,6 +1,6 @@
 const CACHE = 'kolo-v2.3';
 const HTML = './index.html';
-const EXTRA = ['./', './manifest.json', './icon.png'];
+const EXTRA = ['./', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(
