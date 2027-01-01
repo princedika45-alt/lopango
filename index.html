@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Kolo Lopango — Chaque loyer compte</title>
 <!-- ============================================================
-     KOLO LOPANGO V2.5 PRO — PARTIE 1/4
+     KOLO LOPANGO V2.7 PRO — PARTIE 1/4
      ============================================================ -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#B89452">
@@ -259,7 +259,13 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
   </div>
 
   <div class="panel">
-    <h3>Suivi des échéances du mois en cours</h3>
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h3 style="margin:0">Suivi des échéances du mois en cours</h3>
+      <div class="row no-print">
+        <button type="button" class="btn or sm" onclick="KL.ouvrirRelances('campagne')">Campagne de relances</button>
+        <button type="button" class="btn ghost sm" onclick="KL.ouvrirRelances('hist')">Templates &amp; Historique (<span id="lblNbRelances">0</span>)</button>
+      </div>
+    </div>
     <div class="tbl-wrap">
       <table class="tbl">
         <thead><tr><th>Locataire</th><th>Bien</th><th class="num">Loyer mensuel</th><th>Mois concerné</th><th>Statut</th><th>Relance</th></tr></thead>
@@ -290,7 +296,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 </section>
 <!-- ====== @@COLLER_LA_PARTIE_2_ICI@@ ====== -->
 <!-- ============================================================
-     KOLO LOPANGO V2.5 PRO — PARTIE 2/4
+     KOLO LOPANGO V2.7 PRO — PARTIE 2/4
      ============================================================ -->
 
 <!-- ==================== PARCELLES & BIENS [PIN] ==================== -->
@@ -605,12 +611,13 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
       <button type="button" class="btn ghost sm" onclick="KL.exportCSV('travaux')">Travaux &amp; déductions (.csv)</button>
       <button type="button" class="btn ghost sm" onclick="KL.exportCSV('garanties')">Garanties (.csv)</button>
       <button type="button" class="btn ghost sm" onclick="KL.exportCSV('billets')">Journal des coupures USD (.csv)</button>
+      <button type="button" class="btn ghost sm" onclick="KL.exportCSV('relances')">Historique des relances (.csv)</button>
     </div>
   </div>
 
   <div class="panel">
     <h3>Sauvegarde intégrale &amp; restauration [PIN]</h3>
-    <p class="muted">Exportez l'ensemble de vos données (parcelles, baux, cahiers, signatures, coupures, états des lieux et photographies) afin de sécuriser vos archives ou changer d'appareil sans perte.</p>
+    <p class="muted">Exportez l'ensemble de vos données (parcelles, baux, cahiers, signatures, coupures, états des lieux, relances et photographies) afin de sécuriser vos archives ou changer d'appareil sans perte.</p>
     <div class="row no-print">
       <button type="button" class="btn or sm" onclick="KL.backup()">Télécharger l'archive (.json)</button>
       <label class="btn ghost sm">Restaurer une sauvegarde<input type="file" id="klRestoreFile" accept=".json" hidden onchange="KL.restore(this)"></label>
@@ -650,7 +657,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 </section>
 </main>
 <!-- ============================================================
-     KOLO LOPANGO V2.5 PRO — PARTIE 3/4 (MODALES)
+     KOLO LOPANGO V2.7 PRO — PARTIE 3/4 (MODALES)
      ============================================================ -->
 
 <!-- ==================== MODALES SÉCURITÉ & SYSTÈME ==================== -->
@@ -838,7 +845,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
   </div>
 </div></div>
 
-<!-- ==================== MODALE REPRISE RAPIDE (LOCATAIRE DÉJÀ EN PLACE) ==================== -->
+<!-- ==================== MODALE REPRISE RAPIDE ==================== -->
 <div class="modal" id="modReprise" role="dialog" aria-modal="true"><div class="card" style="max-width:780px">
   <h3>Reprise rapide — Locataire déjà en place</h3>
   <p class="muted">Enregistrez un locataire déjà présent avant l'installation de l'application (reprise de votre cahier papier) sans refaire les 4 signatures ni fausser la caisse du mois.</p>
@@ -1120,14 +1127,79 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
   </div>
 </div>
 
-<!-- ==================== MODALE RECHERCHE GLOBALE ==================== -->
-<div class="modal" id="modSearch" role="dialog" aria-modal="true">
-  <div class="card" style="max-width:980px">
-    <h3>Recherche globale</h3>
-    <div class="fld">
-      <input id="klSearchInput" placeholder="Nom, téléphone, bien, n° quittance, n° de série, montant..." oninput="KL.renderSearch()">
+<!-- ==================== MODALE RELANCES, TEMPLATES & HISTORIQUE ==================== -->
+<div class="modal" id="modRelances" role="dialog" aria-modal="true">
+  <div class="card" style="max-width:960px">
+    <h3>Relances automatiques, Modèles WhatsApp &amp; Historique</h3>
+    <div class="row no-print" style="margin-bottom:10px">
+      <button type="button" class="btn or sm" id="tabRelCamp" onclick="KL.switchRelTab('campagne')">Campagne / Envoi</button>
+      <button type="button" class="btn ghost sm" id="tabRelTpl" onclick="KL.switchRelTab('templates')">Modèles de messages (4)</button>
+      <button type="button" class="btn ghost sm" id="tabRelHist" onclick="KL.switchRelTab('hist')">Historique (<span id="relHistCount">0</span>)</button>
     </div>
-    <div class="row" style="margin-bottom:8px">
+
+    <div id="relPaneCampagne">
+      <div class="alert ok" id="relQueueBanner">Sélectionnez un locataire ou lancez la file guidée sur les loyers en attente.</div>
+      <div class="grid2">
+        <div class="fld"><label>Locataire ciblé</label><select id="relBailSel" onchange="KL.onRelBailChange()"></select></div>
+        <div class="fld"><label>Niveau de relance (template)</label>
+          <select id="relTplSel" onchange="KL.majRelPreview()">
+            <option value="rappel">Rappel d'échéance (courtois)</option>
+            <option value="douce">Relance douce (retard léger)</option>
+            <option value="ferme">Relance ferme (sous 48 h)</option>
+            <option value="demeure">Mise en demeure (formelle 72 h)</option>
+          </select>
+        </div>
+      </div>
+      <div class="fld"><label>Message prêt à envoyer (personnalisable)</label><textarea id="relMsgPreview" rows="4"></textarea></div>
+      <div class="row no-print">
+        <button type="button" class="btn or sm" onclick="KL.envoyerRelanceWA()">Envoyer via WhatsApp &amp; Suivant</button>
+        <button type="button" class="btn dark sm" onclick="KL.marquerRelanceAutre()">Marquer relancé (SMS / Appel / Main propre)</button>
+        <button type="button" class="btn ghost sm" onclick="KL.imprimerRelance()">Imprimer lettre / Mise en demeure</button>
+        <button type="button" class="btn ghost sm" onclick="KL.copier('relMsgPreview')">Copier</button>
+        <button type="button" class="btn ghost sm" id="btnRelNext" onclick="KL.relSuivant()">Suivant dans la file</button>
+      </div>
+    </div>
+
+    <div id="relPaneTemplates" style="display:none">
+      <p class="muted">Variables disponibles : <code>{nom}</code>, <code>{bien}</code>, <code>{mois}</code>, <code>{montant}</code>, <code>{bailleur}</code>.</p>
+      <div class="fld"><label>1. Rappel d'échéance</label><textarea id="tplRappel" rows="2"></textarea></div>
+      <div class="fld"><label>2. Relance douce</label><textarea id="tplDouce" rows="2"></textarea></div>
+      <div class="fld"><label>3. Relance ferme</label><textarea id="tplFerme" rows="2"></textarea></div>
+      <div class="fld"><label>4. Mise en demeure</label><textarea id="tplDemeure" rows="3"></textarea></div>
+      <div class="row no-print">
+        <button type="button" class="btn or sm" onclick="KL.saveRelTemplates()">Enregistrer les modèles</button>
+        <button type="button" class="btn ghost sm" onclick="KL.resetRelTemplates()">Rétablir les modèles par défaut</button>
+      </div>
+    </div>
+
+    <div id="relPaneHist" style="display:none">
+      <p class="muted">Journal horodaté conservant la preuve de chaque relance effectuée (WhatsApp, SMS/Appel ou lettre imprimée).</p>
+      <div class="tbl-wrap" style="max-height:52vh">
+        <table class="tbl">
+          <thead><tr><th>Date &amp; heure</th><th>Locataire</th><th>Bien</th><th>Mois</th><th>Niveau</th><th class="num">Montant réclamé</th><th>Canal</th></tr></thead>
+          <tbody id="tbRelancesHist"></tbody>
+        </table>
+      </div>
+      <div class="row no-print" style="margin-top:8px">
+        <button type="button" class="btn ghost sm" onclick="KL.exportCSV('relances')">Exporter l'historique (.csv)</button>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:12px">
+      <button type="button" class="btn ghost sm" onclick="KL.fermer('modRelances')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODALE RECHERCHE & FILTRES GLOBAUX ==================== -->
+<div class="modal" id="modSearch" role="dialog" aria-modal="true">
+  <div class="card" style="max-width:1000px">
+    <h3>Recherche &amp; filtres globaux</h3>
+    <div class="row">
+      <div class="fld" style="flex:1;margin:0"><input id="klSearchInput" placeholder="Mot-clé : nom, téléphone, bien, n° quittance, n° de série, montant..." oninput="KL.renderSearch()"></div>
+      <button type="button" class="btn ghost sm" id="btnSearchAdv" onclick="KL.toggleSearchAdv()">Filtres avancés</button>
+    </div>
+    <div class="row" style="margin:8px 0">
       <select id="klSearchType" onchange="KL.renderSearch()" style="width:auto">
         <option value="all">Tout</option>
         <option value="baux">Locataires / Baux [PIN]</option>
@@ -1135,11 +1207,40 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
         <option value="billets">Coupures USD</option>
         <option value="biens">Biens / Parcelles [PIN]</option>
         <option value="etatslieux">États des lieux [PIN]</option>
+        <option value="relances">Historique des relances</option>
       </select>
       <span class="muted" id="klSearchCount"></span>
     </div>
-    <div id="klSearchResults" style="max-height:65vh;overflow:auto"></div>
+
+    <div id="klSearchAdv" class="panel" style="display:none;padding:12px;margin:8px 0;background:#fff">
+      <div class="grid3">
+        <div class="fld"><label>Mois</label><select id="klFltMois" onchange="KL.renderSearch()"></select></div>
+        <div class="fld"><label>Année</label><select id="klFltAnnee" onchange="KL.renderSearch()"></select></div>
+        <div class="fld"><label>Bien</label><select id="klFltBien" onchange="KL.renderSearch()"></select></div>
+        <div class="fld"><label>Statut</label>
+          <select id="klFltStatut" onchange="KL.renderSearch()">
+            <option value="">Tous</option>
+            <option value="actif">Actif</option>
+            <option value="cloture">Clôturé</option>
+            <option value="signe">Signé (L+B)</option>
+            <option value="partiel">Signature partielle / incomplète</option>
+            <option value="risque">Coupure usée / déchirée</option>
+            <option value="entree">État d'entrée</option>
+            <option value="sortie">État de sortie</option>
+          </select>
+        </div>
+        <div class="fld"><label>Montant min (FC)</label><input id="klFltMin" type="number" min="0" placeholder="0" oninput="KL.renderSearch()"></div>
+        <div class="fld"><label>Montant max (FC)</label><input id="klFltMax" type="number" min="0" placeholder="Illimité" oninput="KL.renderSearch()"></div>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button type="button" class="btn ghost sm" onclick="KL.resetSearchFilters()">Réinitialiser les filtres</button>
+      </div>
+    </div>
+
+    <div id="klSearchSummary" class="alert ok" style="display:none"></div>
+    <div id="klSearchResults" style="max-height:56vh;overflow:auto"></div>
     <div class="row" style="margin-top:10px">
+      <button type="button" class="btn or sm" onclick="KL.exportSearchCSV()">Exporter ces résultats (.csv)</button>
       <button type="button" class="btn ghost sm" onclick="KL.fermer('modSearch')">Fermer</button>
     </div>
   </div>
@@ -1170,9 +1271,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 <div id="klPrintArea" class="print-only"></div>
 <div id="klToast" class="alert ok" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1200;display:none;max-width:90%;box-shadow:var(--shadow)"></div>
 <!-- ====== @@COLLER_LA_PARTIE_4_ICI@@ ====== -->
-
 <!-- ============================================================
-     KOLO LOPANGO V2.5 PRO — PARTIE 4/4 (MOTEUR JS)
+     KOLO LOPANGO V2.7 PRO — PARTIE 4/4 (MOTEUR JS)
      ============================================================ -->
 <script>
 (()=>{
@@ -1182,6 +1282,19 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 const $=id=>document.getElementById(id);
 const MOIS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 const moisLbl=n=>MOIS[(+n||0)-1]||('Mois '+(n||'?'));
+
+const DEFAULT_REL_TEMPLATES={
+  rappel:'Bonjour {nom}, rappel courtois Kolo Lopango : votre loyer de {mois} ({montant}) pour le bien {bien} arrive à échéance. Merci de votre ponctualité.',
+  douce:'Bonjour {nom}, sauf erreur de notre part, votre loyer de {mois} ({montant}) pour le bien {bien} reste en attente. Merci de régulariser dès que possible.',
+  ferme:'Bonjour {nom}, malgré notre précédent rappel, le loyer de {mois} ({montant}) pour le bien {bien} demeure impayé. Nous vous prions de bien vouloir solder ce montant sous 48 heures.',
+  demeure:'MISE EN DEMEURE — Mme/Mr {nom}, votre loyer de {mois} ({montant}) pour le bien {bien} reste impayé. À défaut de règlement intégral sous 72 heures à compter de ce jour, le Bailleur ({bailleur}) engagera les dispositions prévues par le contrat de bail.'
+};
+const TPL_LABELS={
+  rappel:"Rappel d'échéance",
+  douce:'Relance douce',
+  ferme:'Relance ferme',
+  demeure:'Mise en demeure'
+};
 
 const CONFIG={
   storageKey:'KOLO_LOPANGO_V1_5',
@@ -1214,6 +1327,7 @@ let S=null, curParcelle=null, pendingTab=null, AC=null, lastAlerts=[];
 let idxParcelles=new Map(), idxBiens=new Map(), idxBaux=new Map(), curTab='dashboard';
 let totpTimer=null, liveSalt='', printCssInjected=false;
 let curEL=null, deferredInstallPrompt=null;
+let relQueue=[], relIdx=-1, lastSearchHits=[];
 
 /* ================= CRYPTO ================= */
 const hashStr=s=>{let h=0x811c9dc5;const str=String(s||'');for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193);}return (h>>>0).toString(16).padStart(8,'0');};
@@ -1372,7 +1486,8 @@ function defaultState(){
     parite:CONFIG.defaultParite,affUSD:false,sons:true,
     bailleur:{nom:'',postnom:'',prenoms:'',etatCivil:'Célibataire',province:'',adresse:'',commune:'',telephone:'',photo:''},
     proprioWhatsapp:'',
-    parcelles:[],biens:[],baux:[],paiements:[],utilities:[],billets:[],arrieres:[],travaux:[],etatsLieux:[],journal:[],seq:1
+    relanceTemplates:Object.assign({},DEFAULT_REL_TEMPLATES),
+    parcelles:[],biens:[],baux:[],paiements:[],utilities:[],billets:[],arrieres:[],travaux:[],etatsLieux:[],relances:[],journal:[],seq:1
   };
 }
 function normalizeState(raw){
@@ -1387,7 +1502,8 @@ function normalizeState(raw){
   if(!s.masterCfg.totpSecret)s.masterCfg.totpSecret=def.masterCfg.totpSecret;
   s.gerant=Object.assign(def.gerant,s.gerant||{});
   s.bailleur=Object.assign(def.bailleur,s.bailleur||{});
-  ['parcelles','biens','baux','paiements','utilities','billets','arrieres','travaux','etatsLieux','journal','usedTokens'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[];});
+  s.relanceTemplates=Object.assign({},DEFAULT_REL_TEMPLATES,s.relanceTemplates||{});
+  ['parcelles','biens','baux','paiements','utilities','billets','arrieres','travaux','etatsLieux','relances','journal','usedTokens'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[];});
   return s;
 }
 function save(){
@@ -1721,8 +1837,8 @@ function reset(){
 }
 function resetConfirmer(){
   if(!verifySecret($('klResetPin').value,S.gerant.pinHash))return toast('Code PIN incorrect.','danger');
-  const lic=S.lic,ut=S.usedTokens,mc=S.masterCfg,parite=S.parite,affUSD=S.affUSD,sons=S.sons;
-  S=defaultState();S.lic=lic;S.usedTokens=ut;S.masterCfg=mc;S.parite=parite;S.affUSD=affUSD;S.sons=sons;
+  const lic=S.lic,ut=S.usedTokens,mc=S.masterCfg,parite=S.parite,affUSD=S.affUSD,sons=S.sons,rt=S.relanceTemplates;
+  S=defaultState();S.lic=lic;S.usedTokens=ut;S.masterCfg=mc;S.parite=parite;S.affUSD=affUSD;S.sons=sons;S.relanceTemplates=rt;
   curParcelle=null;save();fermer('modReset');
   toast('Réinitialisation effectuée.');gerantCfgShow(true);renderAll();checkStorage();
 }
@@ -2155,12 +2271,155 @@ function restituerGarantie(id){
   b.garantieRestituee=true;b.garantieDate=today();save();toast('Garantie restituée.');renderAll();
 }
 function sortieBillet(id){const b=S.billets.find(x=>x.id===id);if(!b)return;b.sortie=true;save();toast('Coupure marquée en sortie prioritaire.');renderAll();}
-function relance(id){
-  const b=idxBaux.get(id);if(!b)return;
-  const t=(b.locataire.telephone||'').replace(/\D/g,'');
-  const msg='Bonjour '+locNom(b)+', rappel Kolo Lopango : le loyer de '+MOIS[new Date().getMonth()]+' ('+dispFC(toFC(b.loyer,b.devise))+') reste à régler pour le bien '+(bienOf(b).label||'')+'. Merci.';
-  location.href='https://wa.me/'+t+'?text='+encodeURIComponent(msg);
+
+/* ================= RELANCES WHATSAPP, TEMPLATES & HISTORIQUE ================= */
+function updateRelBadges(){
+  const n=(S.relances||[]).length;
+  if($('lblNbRelances'))$('lblNbRelances').textContent=n;
+  if($('relHistCount'))$('relHistCount').textContent=n;
 }
+function renderRelHist(){
+  updateRelBadges();
+  const tb=$('tbRelancesHist');if(!tb)return;
+  tb.innerHTML=S.relances.slice().reverse().map(r=>{
+    return `<tr><td>${esc(r.dateTime||r.date)}</td><td><b>${esc(r.locNom||'—')}</b></td><td>${esc(r.bienLabel||'—')}</td><td>${moisLbl(r.mois)} ${r.annee}</td><td><span class="pill ${r.templateKey==='demeure'?'bad':(r.templateKey==='ferme'?'warn':'info')}">${esc(r.templateLabel||r.templateKey)}</span></td><td class="num">${dispFC(r.montantFC||0)}</td><td>${esc(r.canal||'WhatsApp')}</td></tr>`;
+  }).join('')||'<tr><td colspan="7" class="muted">Aucune relance enregistrée.</td></tr>';
+}
+function switchRelTab(tab){
+  $('relPaneCampagne').style.display=(tab==='campagne')?'block':'none';
+  $('relPaneTemplates').style.display=(tab==='templates')?'block':'none';
+  $('relPaneHist').style.display=(tab==='hist')?'block':'none';
+  $('tabRelCamp').className='btn sm '+(tab==='campagne'?'or':'ghost');
+  $('tabRelTpl').className='btn sm '+(tab==='templates'?'or':'ghost');
+  $('tabRelHist').className='btn sm '+(tab==='hist'?'or':'ghost');
+  if(tab==='hist')renderRelHist();
+}
+function formatRelMsg(tplKey,b){
+  if(!b)return '';
+  const now=new Date(),m=now.getMonth()+1,y=now.getFullYear();
+  const tpl=(S.relanceTemplates&&S.relanceTemplates[tplKey])||DEFAULT_REL_TEMPLATES[tplKey]||DEFAULT_REL_TEMPLATES.douce;
+  const bailleur=((S.bailleur.nom||'')+' '+(S.bailleur.postnom||'')).trim()||'le Bailleur';
+  return tpl
+    .replace(/\{nom\}/g,locNom(b))
+    .replace(/\{bien\}/g,bienOf(b).label||'votre logement')
+    .replace(/\{mois\}/g,moisLbl(m)+' '+y)
+    .replace(/\{montant\}/g,dispFC(toFC(b.loyer,b.devise)))
+    .replace(/\{bailleur\}/g,bailleur);
+}
+function majRelPreview(){
+  const b=idxBaux.get($('relBailSel').value);
+  $('relMsgPreview').value=b?formatRelMsg($('relTplSel').value,b):'';
+}
+function updateRelBanner(){
+  const bEl=$('relQueueBanner'),curId=$('relBailSel').value;
+  if(!relQueue.length){
+    bEl.className='alert ok';
+    bEl.textContent='Tous les locataires actifs sont à jour pour le mois en cours. Vous pouvez toutefois envoyer un rappel préventif.';
+    $('btnRelNext').style.display='none';
+    return;
+  }
+  const pos=relQueue.indexOf(curId);
+  bEl.className='alert warn';
+  bEl.textContent=(pos>=0?`Campagne en cours : locataire ${pos+1} / ${relQueue.length} en attente ce mois-ci.`:`${relQueue.length} locataire(s) en attente de règlement ce mois-ci.`);
+  $('btnRelNext').style.display=(relQueue.length>1)?'inline-flex':'none';
+}
+function onRelBailChange(){
+  relIdx=relQueue.indexOf($('relBailSel').value);
+  updateRelBanner();
+  majRelPreview();
+}
+function ouvrirRelances(tab='campagne',targetBailId=null){
+  const now=new Date(),m=now.getMonth()+1,y=now.getFullYear(),d=now.getDate();
+  const paidSet=new Set(S.paiements.filter(p=>p.mois===m&&p.annee===y&&p.type==='loyer').map(p=>p.bailId));
+  const allActifs=actifs();
+  const overdue=allActifs.filter(b=>!paidSet.has(b.id)&&!isPapierPaye(b,m,y));
+  const upToDate=allActifs.filter(b=>paidSet.has(b.id)||isPapierPaye(b,m,y));
+  relQueue=overdue.map(b=>b.id);
+  const sel=$('relBailSel');
+  sel.innerHTML=overdue.map(b=>`<option value="${esc(b.id)}">[En attente] ${esc(bailLbl(b))}</option>`).join('')+
+    upToDate.map(b=>`<option value="${esc(b.id)}">[À jour] ${esc(bailLbl(b))}</option>`).join('');
+  if(!allActifs.length)sel.innerHTML='<option value="">Aucun bail actif</option>';
+  if(targetBailId&&idxBaux.has(targetBailId)){sel.value=targetBailId;relIdx=relQueue.indexOf(targetBailId);}
+  else if(relQueue.length){sel.value=relQueue[0];relIdx=0;}
+  else if(allActifs.length){sel.value=allActifs[0].id;relIdx=-1;}
+  $('relTplSel').value=(d<=5?'rappel':(d<=15?'douce':(d<=25?'ferme':'demeure')));
+  $('tplRappel').value=S.relanceTemplates.rappel;
+  $('tplDouce').value=S.relanceTemplates.douce;
+  $('tplFerme').value=S.relanceTemplates.ferme;
+  $('tplDemeure').value=S.relanceTemplates.demeure;
+  updateRelBanner();majRelPreview();renderRelHist();
+  switchRelTab(tab);
+  ouvrir('modRelances');
+}
+function logRelance(b,tplKey,canal,msg){
+  const now=new Date();
+  S.relances.push({
+    id:uid(),date:today(),dateTime:nowDateTime(),bailId:b.id,
+    locNom:locNom(b),bienLabel:bienOf(b).label||'—',
+    mois:now.getMonth()+1,annee:now.getFullYear(),
+    montantFC:toFC(b.loyer,b.devise),
+    templateKey:tplKey,templateLabel:TPL_LABELS[tplKey]||tplKey,
+    canal,message:msg
+  });
+  save();renderRelHist();
+}
+function relSuivant(silent){
+  if(!relQueue.length)return;
+  const curPos=relQueue.indexOf($('relBailSel').value);
+  const nextPos=(curPos+1)%relQueue.length;
+  relIdx=nextPos;
+  $('relBailSel').value=relQueue[nextPos];
+  updateRelBanner();majRelPreview();
+  if(!silent)toast(`Locataire ${nextPos+1} / ${relQueue.length} sélectionné.`);
+}
+function envoyerRelanceWA(){
+  const b=idxBaux.get($('relBailSel').value);if(!b)return toast('Aucun locataire sélectionné.','warn');
+  const msg=$('relMsgPreview').value.trim();if(!msg)return toast('Le message est vide.','warn');
+  const tel=((b.locataire&&b.locataire.telephone)||'').replace(/\D/g,'');
+  logRelance(b,$('relTplSel').value,'WhatsApp',msg);
+  if(relQueue.length>1)relSuivant(true);
+  toast('Relance enregistrée dans l\'historique.');
+  location.href='https://wa.me/'+tel+'?text='+encodeURIComponent(msg);
+}
+function marquerRelanceAutre(){
+  const b=idxBaux.get($('relBailSel').value);if(!b)return toast('Aucun locataire sélectionné.','warn');
+  const msg=$('relMsgPreview').value.trim();
+  logRelance(b,$('relTplSel').value,'SMS / Appel / Main propre',msg);
+  if(relQueue.length>1)relSuivant(true);
+  toast('Relance consignée dans l\'historique.');
+}
+function imprimerRelance(){
+  const b=idxBaux.get($('relBailSel').value);if(!b)return toast('Aucun locataire sélectionné.','warn');
+  const msg=$('relMsgPreview').value.trim(),tplKey=$('relTplSel').value,B=S.bailleur,bi=bienOf(b),p=parcOf(bi);
+  logRelance(b,tplKey,'Lettre imprimée',msg);
+  printVia(`<div style="font-family:Georgia,serif;color:#202020;line-height:1.7;padding:10px">
+    <p style="text-align:right">${esc(p.ville||'Kinshasa')}, le ${esc(today())}</p>
+    <p><b>De :</b> Mme ou Mr ${esc(B.nom||'—')} ${esc(B.postnom||'')} (Bailleur)<br>Tél. : ${esc(B.telephone||'—')}</p>
+    <p><b>À :</b> Mme ou Mr ${esc(locNom(b))} (Locataire)<br>Bien occupé : ${esc(bi.label||'—')} — ${esc(p.avenue||'')} N°${esc(p.numero||'')}</p>
+    <h2 style="text-align:center;margin:20px 0;text-transform:uppercase">${esc(TPL_LABELS[tplKey]||'Avis de relance')}</h2>
+    <p style="white-space:pre-line;font-size:14.5px;border:1px solid #ccc;padding:16px;background:#faf7f2">${esc(msg)}</p>
+    <table style="width:100%;margin-top:42px"><tr>
+      <td style="width:50%"><b>Accusé de réception (Locataire)</b><br><br><br>______________________</td>
+      <td style="width:50%;text-align:right"><b>Le Bailleur / Régisseur</b><br><br><br>______________________</td>
+    </tr></table>
+  </div>`);
+}
+function saveRelTemplates(){
+  S.relanceTemplates={
+    rappel:$('tplRappel').value.trim()||DEFAULT_REL_TEMPLATES.rappel,
+    douce:$('tplDouce').value.trim()||DEFAULT_REL_TEMPLATES.douce,
+    ferme:$('tplFerme').value.trim()||DEFAULT_REL_TEMPLATES.ferme,
+    demeure:$('tplDemeure').value.trim()||DEFAULT_REL_TEMPLATES.demeure
+  };
+  save();majRelPreview();toast('Modèles de messages enregistrés.');
+}
+function resetRelTemplates(){
+  S.relanceTemplates=Object.assign({},DEFAULT_REL_TEMPLATES);
+  $('tplRappel').value=S.relanceTemplates.rappel;$('tplDouce').value=S.relanceTemplates.douce;
+  $('tplFerme').value=S.relanceTemplates.ferme;$('tplDemeure').value=S.relanceTemplates.demeure;
+  save();majRelPreview();toast('Modèles par défaut rétablis.');
+}
+function relance(id){ouvrirRelances('campagne',id);}
 
 /* ================= ÉTATS DES LIEUX ================= */
 async function checkStorage(){
@@ -2567,57 +2826,134 @@ function exportIconsFromPNG(){
   im.src='./logo.png';
 }
 
-/* ================= RECHERCHE GLOBALE ================= */
+/* ================= RECHERCHE & FILTRES GLOBAUX ================= */
+function populateSearchFilters(){
+  const fm=$('klFltMois'),fa=$('klFltAnnee'),fb=$('klFltBien');
+  if(fm)fm.innerHTML='<option value="">Tous</option>'+MOIS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+  const years=new Set([new Date().getFullYear()]);
+  S.paiements.forEach(p=>{if(p.annee)years.add(+p.annee);});
+  S.baux.forEach(b=>{if(b.debut)years.add(parseLocalDate(b.debut).getFullYear());});
+  S.etatsLieux.forEach(e=>{if(e.date)years.add(parseLocalDate(e.date).getFullYear());});
+  S.relances.forEach(r=>{if(r.annee)years.add(+r.annee);});
+  if(fa)fa.innerHTML='<option value="">Toutes</option>'+[...years].sort((a,b)=>b-a).map(y=>`<option value="${y}">${y}</option>`).join('');
+  if(fb){
+    if(gerantOK()){
+      fb.innerHTML='<option value="">Tous les biens</option>'+S.biens.map(bi=>{const pa=parcOf(bi);return `<option value="${esc(bi.id)}">${esc((pa.avenue||'')+' N°'+(pa.numero||'')+' / '+bi.label)}</option>`;}).join('');
+      fb.disabled=false;
+    }else{
+      fb.innerHTML='<option value="">Tous (PIN requis pour filtrer par bien)</option>';
+      fb.disabled=true;
+    }
+  }
+}
+function toggleSearchAdv(){
+  const adv=$('klSearchAdv'),btn=$('btnSearchAdv');
+  const show=(adv.style.display==='none');
+  adv.style.display=show?'block':'none';
+  btn.classList.toggle('or',show);btn.classList.toggle('ghost',!show);
+}
+function resetSearchFilters(){
+  $('klSearchInput').value='';$('klSearchType').value='all';
+  ['klFltMois','klFltAnnee','klFltBien','klFltStatut','klFltMin','klFltMax'].forEach(id=>{if($(id))$(id).value='';});
+  renderSearch();
+}
 function ouvrirRecherche(){
-  $('klSearchInput').value='';$('klSearchType').value='all';renderSearch();ouvrir('modSearch');
+  populateSearchFilters();
+  $('klSearchInput').value='';$('klSearchType').value='all';
+  ['klFltMois','klFltAnnee','klFltBien','klFltStatut','klFltMin','klFltMax'].forEach(id=>{if($(id))$(id).value='';});
+  renderSearch();ouvrir('modSearch');
   setTimeout(()=>{try{$('klSearchInput').focus();}catch(e){}},80);
 }
 function renderSearch(){
-  const q=($('klSearchInput').value||'').trim().toLowerCase(),type=$('klSearchType').value,out=$('klSearchResults');
-  if(!q){out.innerHTML='<div class="alert ok">Saisissez un critère de recherche (nom, téléphone, numéro de quittance, numéro de série, montant, bien...).</div>';$('klSearchCount').textContent='';return;}
+  const q=($('klSearchInput').value||'').trim().toLowerCase(),type=$('klSearchType').value,out=$('klSearchResults'),sumEl=$('klSearchSummary');
+  const fltM=+($('klFltMois')?.value||0),fltY=+($('klFltAnnee')?.value||0),fltBien=($('klFltBien')?.value||'');
+  const fltSt=($('klFltStatut')?.value||'');
+  const minRaw=$('klFltMin')?.value,maxRaw=$('klFltMax')?.value;
+  const fltMin=(minRaw!==''&&minRaw!=null)?+minRaw:null,fltMax=(maxRaw!==''&&maxRaw!=null)?+maxRaw:null;
+  const hasFilter=Boolean(q||fltM||fltY||fltBien||fltSt||fltMin!==null||fltMax!==null);
+  if(!hasFilter){
+    lastSearchHits=[];sumEl.style.display='none';$('klSearchCount').textContent='';
+    out.innerHTML='<div class="alert ok">Saisissez un mot-clé ou ouvrez « Filtres avancés » (mois, année, bien, statut, montant).</div>';
+    return;
+  }
   const hits=[],canAdmin=gerantOK();
-  const match=(...vals)=>vals.some(v=>String(v||'').toLowerCase().includes(q));
+  const match=(...vals)=>!q||vals.some(v=>String(v||'').toLowerCase().includes(q));
+  const pass=(meta)=>{
+    if(fltM){const mVal=meta.mois||(meta.date?parseLocalDate(meta.date).getMonth()+1:0);if(mVal!==fltM)return false;}
+    if(fltY){const yVal=meta.annee||(meta.date?parseLocalDate(meta.date).getFullYear():0);if(yVal!==fltY)return false;}
+    if(fltBien&&meta.bienId!==fltBien)return false;
+    if(fltSt&&!(meta.statuts||[]).includes(fltSt))return false;
+    if(fltMin!==null&&(meta.amountFC==null||meta.amountFC<fltMin))return false;
+    if(fltMax!==null&&(meta.amountFC==null||meta.amountFC>fltMax))return false;
+    return true;
+  };
   if(canAdmin&&(type==='all'||type==='baux')){
     S.baux.forEach(b=>{
-      const bi=bienOf(b),p=parcOf(bi),L=b.locataire||{};
-      if(match(locNom(b),L.prenoms,L.telephone,L.adresse,bi.label,p.avenue,p.quartier,p.commune,p.ville))
-        hits.push({cat:'Bail / Locataire',title:locNom(b)+' — '+(bi.label||''),sub:(L.telephone||'—')+' • '+(bi.label||'')+' • '+b.statut,act:`KL.editBail('${esc(b.id)}')`});
+      const bi=bienOf(b),p=parcOf(bi),L=b.locataire||{},amt=toFC(b.loyer,b.devise);
+      const sts=[b.statut,(b.sigs&&b.sigs.proprio&&b.sigs.loc)?'signe':(b.reprisePapier?'signe':'partiel')];
+      if(match(locNom(b),L.prenoms,L.telephone,L.adresse,bi.label,p.avenue,p.quartier,p.commune,p.ville)&&pass({date:b.debut,bienId:b.bienId,statuts:sts,amountFC:amt}))
+        hits.push({cat:'Bail / Locataire',title:locNom(b)+' — '+(bi.label||''),sub:(L.telephone||'—')+' • '+fmt(amt)+' FC/mois • '+b.statut,amountFC:amt,act:`KL.editBail('${esc(b.id)}')`});
     });
   }
   if(type==='all'||type==='paiements'){
     S.paiements.forEach(p=>{
       const b=idxBaux.get(p.bailId)||{locataire:{nom:'?'}};
-      if(match(p.num,locNom(b),p.date,p.montantFC,p.montant,p.obs,moisLbl(p.mois),p.annee,p.type))
-        hits.push({cat:'Quittance',title:(p.num||'—')+' — '+locNom(b),sub:p.date+' • '+fmt(p.montantFC)+' FC • '+moisLbl(p.mois)+' '+p.annee,act:`KL.quittance('${esc(p.id)}')`});
+      const sts=[(p.sigLoc&&p.sigBail)?'signe':'partiel'];
+      if(match(p.num,locNom(b),p.date,p.montantFC,p.montant,p.obs,moisLbl(p.mois),p.annee,p.type)&&pass({mois:p.mois,annee:p.annee,date:p.date,bienId:b.bienId||'',statuts:sts,amountFC:p.montantFC}))
+        hits.push({cat:'Quittance',title:(p.num||'—')+' — '+locNom(b),sub:p.date+' • '+fmt(p.montantFC)+' FC • '+moisLbl(p.mois)+' '+p.annee,amountFC:p.montantFC,act:`KL.quittance('${esc(p.id)}')`});
     });
   }
   if(type==='all'||type==='billets'){
     S.billets.forEach(x=>{
-      const b=idxBaux.get(x.bailId);
-      if(match(x.serie,x.coupure,x.etat,x.date,b?locNom(b):''))
-        hits.push({cat:'Coupure USD',title:(x.coupure||'')+' — n° '+(x.serie||'—'),sub:(b?locNom(b):'—')+' • '+x.etat+' • '+x.date,act:`KL.aller('encaissements')`});
+      const b=idxBaux.get(x.bailId),amt=toFC(parseFloat(x.coupure)||0,'USD');
+      const isBad=(x.etat==='Usé'||x.etat==='Déchiré (refusable)');
+      if(match(x.serie,x.coupure,x.etat,x.date,b?locNom(b):'')&&pass({date:x.date,bienId:b?b.bienId:'',statuts:isBad?['risque']:[],amountFC:amt}))
+        hits.push({cat:'Coupure USD',title:(x.coupure||'')+' — n° '+(x.serie||'—'),sub:(b?locNom(b):'—')+' • '+x.etat+' • '+x.date,amountFC:amt,act:`KL.aller('encaissements')`});
     });
   }
   if(canAdmin&&(type==='all'||type==='biens')){
     S.parcelles.forEach(pa=>{
-      if(match(pa.avenue,pa.numero,pa.quartier,pa.commune,pa.ville,pa.obs))
-        hits.push({cat:'Parcelle',title:pa.avenue+' N°'+pa.numero,sub:(pa.quartier||'')+' / '+(pa.commune||'')+' / '+(pa.ville||''),act:`KL.aller('parcelles')`});
+      if(match(pa.avenue,pa.numero,pa.quartier,pa.commune,pa.ville,pa.obs)&&pass({statuts:[],amountFC:null}))
+        hits.push({cat:'Parcelle',title:pa.avenue+' N°'+pa.numero,sub:(pa.quartier||'')+' / '+(pa.commune||'')+' / '+(pa.ville||''),amountFC:null,act:`KL.aller('parcelles')`});
     });
     S.biens.forEach(bi=>{
-      const pa=parcOf(bi);
-      if(match(bi.label,bi.type,bi.obs,pa.avenue,pa.numero))
-        hits.push({cat:'Bien',title:bi.label+' ('+bi.type+')',sub:fmt(toFC(bi.loyer,bi.devise))+' FC/mois • '+pa.avenue+' N°'+pa.numero,act:`KL.aller('parcelles')`});
+      const pa=parcOf(bi),amt=toFC(bi.loyer,bi.devise),occ=actifs().some(x=>x.bienId===bi.id);
+      if(match(bi.label,bi.type,bi.obs,pa.avenue,pa.numero)&&pass({bienId:bi.id,statuts:[occ?'actif':'cloture'],amountFC:amt}))
+        hits.push({cat:'Bien',title:bi.label+' ('+bi.type+')',sub:fmt(amt)+' FC/mois • '+pa.avenue+' N°'+pa.numero,amountFC:amt,act:`KL.aller('parcelles')`});
     });
   }
   if(canAdmin&&(type==='all'||type==='etatslieux')){
     S.etatsLieux.forEach(el=>{
-      const b=idxBaux.get(el.bailId);
-      if(match(el.date,el.observations,b?locNom(b):'',el.type))
-        hits.push({cat:'État des lieux',title:(el.type==='entree'?'Entrée':'Sortie')+' — '+(b?locNom(b):''),sub:el.date+' • '+pieceTotalPhotos(el.pieces)+' photo(s) • '+pieceTotalRetenues(el.pieces)+' FC retenues',act:`KL.editEtatLieu('${esc(el.id)}')`});
+      const b=idxBaux.get(el.bailId),ret=pieceTotalRetenues(el.pieces);
+      const sts=[el.type,(el.sigLoc&&el.sigBail)?'signe':'partiel'];
+      if(match(el.date,el.observations,b?locNom(b):'',el.type)&&pass({date:el.date,bienId:b?b.bienId:'',statuts:sts,amountFC:ret}))
+        hits.push({cat:'État des lieux',title:(el.type==='entree'?'Entrée':'Sortie')+' — '+(b?locNom(b):''),sub:el.date+' • '+pieceTotalPhotos(el.pieces)+' photo(s) • '+fmt(ret)+' FC retenues',amountFC:ret,act:`KL.editEtatLieu('${esc(el.id)}')`});
     });
   }
-  $('klSearchCount').textContent=hits.length+' résultat(s)'+(canAdmin?'':' (session Gérant requise pour consulter les baux, biens et états des lieux)');
+  if(type==='all'||type==='relances'){
+    S.relances.forEach(r=>{
+      const b=idxBaux.get(r.bailId);
+      if(match(r.locNom,r.bienLabel,r.templateLabel,r.canal,r.date,r.message)&&pass({mois:r.mois,annee:r.annee,date:r.date,bienId:b?b.bienId:'',statuts:[],amountFC:r.montantFC}))
+        hits.push({cat:'Relance',title:(r.templateLabel||r.templateKey)+' — '+(r.locNom||'—'),sub:(r.dateTime||r.date)+' • '+(r.bienLabel||'—')+' • '+fmt(r.montantFC||0)+' FC • '+r.canal,amountFC:r.montantFC||0,act:`KL.ouvrirRelances('hist')`});
+    });
+  }
+  lastSearchHits=hits;
+  const totFC=hits.reduce((s,h)=>s+(h.amountFC||0),0);
+  $('klSearchCount').textContent=hits.length+' résultat(s)'+(canAdmin?'':' (session Gérant requise pour baux, biens et états des lieux)');
+  if(hits.length&&totFC>0){
+    sumEl.style.display='block';
+    sumEl.innerHTML=`<b>Cumul des montants affichés :</b> ${fmt(totFC)} FC (≈ ${(totFC/S.parite).toFixed(2)} $) sur ${hits.length} résultat(s).`;
+  }else sumEl.style.display='none';
   out.innerHTML=hits.length?hits.slice(0,200).map(h=>`<div class="panel" style="padding:10px 12px;margin:6px 0;cursor:pointer" onclick="KL.fermer('modSearch');${h.act}"><div class="row" style="justify-content:space-between"><div><span class="pill info">${esc(h.cat)}</span> <b>${esc(h.title)}</b></div><span class="muted">Consulter →</span></div><div class="muted" style="margin-top:4px">${esc(h.sub)}</div></div>`).join(''):'<div class="alert warn">Aucun résultat correspondant.</div>';
+}
+function exportSearchCSV(){
+  if(!requireGerant())return;
+  if(!lastSearchHits.length)return toast('Aucun résultat à exporter.','warn');
+  const rows=[['Catégorie','Titre','Détails','Montant FC','≈ USD']];
+  lastSearchHits.forEach(h=>rows.push([h.cat,h.title,h.sub,h.amountFC!=null?h.amountFC:'',h.amountFC!=null?(h.amountFC/S.parite).toFixed(2):'']));
+  const csv='\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+  downloadFile('kolo_lopango_recherche_'+today()+'.csv',csv,'text/csv;charset=utf-8');
+  toast('Export CSV de la recherche prêt.');
 }
 
 /* ================= ALERTES / RAPPORTS ================= */
@@ -2646,7 +2982,8 @@ function genRapport(){
   const gar=S.baux.filter(b=>!b.garantieRestituee).reduce((s,b)=>s+toFC(b.garantMontant||0,b.devise||'FC'),0);
   const trv=S.travaux.reduce((s,t)=>s+travReste(t),0);
   const badBil=S.billets.filter(x=>!x.sortie&&(x.etat==='Usé'||x.etat==='Déchiré (refusable)')).length;
-  const txt=`RAPPORT MENSUEL KOLO LOPANGO — ${moisLbl(m)} ${y}\n----------------------------------------\nEncaissements : ${fmt(tot)} FC (≈ ${(tot/S.parite).toFixed(2)} $) sur ${ps.length} paiement(s).\nArriérés cumulés : ${fmt(arr)} FC.\nAvances locataires : ${fmt(av)} FC.\nGaranties dues (passif) : ${fmt(gar)} FC.\nTravaux restant à déduire : ${fmt(trv)} FC.\nCoupures USD altérées : ${badBil}.\n----------------------------------------\nGénéré le ${today()}`;
+  const relM=S.relances.filter(r=>r.mois===m&&r.annee===y).length;
+  const txt=`RAPPORT MENSUEL KOLO LOPANGO — ${moisLbl(m)} ${y}\n----------------------------------------\nEncaissements : ${fmt(tot)} FC (≈ ${(tot/S.parite).toFixed(2)} $) sur ${ps.length} paiement(s).\nArriérés cumulés : ${fmt(arr)} FC.\nAvances locataires : ${fmt(av)} FC.\nGaranties dues (passif) : ${fmt(gar)} FC.\nTravaux restant à déduire : ${fmt(trv)} FC.\nCoupures USD altérées : ${badBil}.\nRelances envoyées ce mois : ${relM}.\n----------------------------------------\nGénéré le ${today()}`;
   $('rapportPrev').value=txt;return txt;
 }
 function rapportWhatsapp(){const num=($('proprioWhatsapp').value||'').replace(/\D/g,'');const txt=genRapport();location.href=(num?'https://wa.me/'+num:'https://wa.me/')+'?text='+encodeURIComponent(txt);}
@@ -2669,6 +3006,7 @@ function exportCSV(kind){
   else if(kind==='arrieres'){rows.push(['Locataire','Année','Type','Montant FC','Date','Reste FC','Observations']);S.arrieres.forEach(a=>{const b=idxBaux.get(a.bailId);rows.push([b?locNom(b):'',a.annee,a.type,a.montant,a.date,a.reste!=null?a.reste:a.montant,a.obs||'']);});}
   else if(kind==='travaux'){rows.push(['Date','Locataire','Description','Montant FC','Déduction','Début','Reste à déduire','Justificatif']);S.travaux.forEach(t=>{const b=idxBaux.get(t.bailId);rows.push([t.date,b?locNom(b):'',t.desc||'',t.montant,t.deduction,t.debut,travReste(t),t.justif]);});}
   else if(kind==='garanties'){rows.push(['Locataire','Bien','Montant','Devise','Mois couverts','Statut','Date']);S.baux.forEach(b=>{rows.push([locNom(b),bienOf(b).label||'',b.garantMontant||0,b.devise||'FC',b.garantMois||0,b.garantieRestituee?'Restituée':'Détenue',b.garantieDate||b.debut||'']);});}
+  else if(kind==='relances'){rows.push(['Date et heure','Locataire','Bien','Mois','Année','Niveau','Montant FC','Canal','Message']);S.relances.forEach(r=>{rows.push([r.dateTime||r.date,r.locNom||'',r.bienLabel||'',moisLbl(r.mois),r.annee,r.templateLabel||r.templateKey,r.montantFC||0,r.canal||'',r.message||'']);});}
   const csv='\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
   downloadFile('kolo_lopango_'+kind+'_'+today()+'.csv',csv,'text/csv;charset=utf-8');
   toast('Export CSV prêt (compatible Excel Mobile).');
@@ -2783,7 +3121,7 @@ function renderTab(sec){
   else if(sec==='rapports'){calcAlertes();}
 }
 function renderAll(){
-  rebuildIndexes();syncActivationUI();syncGerantUI();
+  rebuildIndexes();syncActivationUI();syncGerantUI();updateRelBadges();
   $('klPariteLbl').textContent='1$ = '+fmt(S.parite)+' FC';
   $('btnUSD').classList.toggle('on',S.affUSD);
   $('btnSons').classList.toggle('on',S.sons);$('btnSons').textContent='Sons : '+(S.sons?'ON':'OFF');
@@ -2839,6 +3177,7 @@ window.KL={
   nouvelUtil,editUtil,saveUtil,renderUtil,nouvelUtilM,
   nouvelArriere,saveArriere,reglerArriere,nouveauTravail,editTravail,saveTravail,delTravail,
   restituerGarantie,sortieBillet,relance,
+  ouvrirRelances,switchRelTab,onRelBailChange,majRelPreview,envoyerRelanceWA,marquerRelanceAutre,imprimerRelance,relSuivant,saveRelTemplates,resetRelTemplates,
   calcAlertes,alertesWhatsapp,genRapport,rapportWhatsapp,
   exportCSV,backup,restore,partager,
   clearPad,clearSig,fermer,
@@ -2848,7 +3187,8 @@ window.KL={
   renderPiecesEL,onELTypeChange,renderEtatsLieux,
   comparePrompt,renderCompare,printCompare,
   printEtatLieu,printEtatLieuById,
-  ouvrirRecherche,renderSearch,ouvrirVerifQR,verifyQRText,scanQR,verifQRQuittance,
+  ouvrirRecherche,toggleSearchAdv,resetSearchFilters,renderSearch,exportSearchCSV,
+  ouvrirVerifQR,verifyQRText,scanQR,verifQRQuittance,
   pdfQuittance,exportLogoPNG,exportIconsFromPNG,
   _debug:()=>({S,curTab,gerantOK:gerantOK(),alerts:lastAlerts,config:CONFIG,storageSize:storageSize()})
 };
