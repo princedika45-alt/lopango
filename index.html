@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Kolo Lopango — Chaque loyer compte</title>
 <!-- ============================================================
-     KOLO LOPANGO V2.7 PRO — PARTIE 1/4
+     KOLO LOPANGO V2.8 LUXE — PARTIE 1/4
      ============================================================ -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#B89452">
@@ -38,93 +38,143 @@ const KL_LOGO_BASE64 = 'data:image/svg+xml;base64,' + btoa(KL_LOGO_SVG);
 
 <style>
 :root{
-  --beige:#EDE3D3; --creme:#FAF7F2; --anthracite:#202020; --noir:#111111; --or:#B89452;
-  --or-clair:#E4C88A; --or-fonce:#8A6B32; --ligne:#DCCFB8; --texte:#241F18; --muted:#7A6F5E;
+  --beige:#ECE3D4; --bg-grad:linear-gradient(180deg,#F4EFE6 0%,#E6DAC6 100%);
+  --creme:#FBF8F3; --surface:#FFFFFF; --surface-alt:#F7F1E7; --surface-hover:#EFE5D3;
+  --anthracite:#1F1D1A; --noir:#11100E; --or:#B89452; --or-clair:#E6CA8E; --or-fonce:#8A6B32;
+  --ligne:#DDD1BC; --texte:#241F18; --muted:#746856;
   --ok:#2F7D4F; --danger:#A3352C; --info:#3E6B8F;
-  --radius:16px; --shadow:0 12px 34px rgba(17,17,17,.14);
+  --radius:16px; --shadow:0 8px 24px rgba(32,26,18,.08); --shadow-lg:0 18px 44px rgba(17,15,12,.22);
+}
+body.theme-nuit{
+  --beige:#12110F; --bg-grad:radial-gradient(1100px 550px at 50% -10%,#28231B 0%,#11100E 100%);
+  --creme:#1B1916; --surface:#23201C; --surface-alt:#2A2620; --surface-hover:#332E27;
+  --anthracite:#2E2922; --noir:#0A0908; --ligne:#3E362A; --texte:#F3ECE0; --muted:#B5A78E;
+  --shadow:0 10px 28px rgba(0,0,0,.38); --shadow-lg:0 22px 52px rgba(0,0,0,.6);
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--beige);color:var(--texte);-webkit-font-smoothing:antialiased}
+html,body{margin:0;min-height:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg-grad);background-attachment:fixed;color:var(--texte);-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
 h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif;letter-spacing:.3px}
 .muted{color:var(--muted);font-size:12.5px}
 .contact{font-size:12.5px;color:var(--muted)}
 .hr{border:none;border-top:1px dashed var(--ligne);margin:14px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 
-.overlay{position:fixed;inset:0;background:radial-gradient(1200px 650px at 50% -10%,#2e2c28,var(--noir));display:flex;align-items:center;justify-content:center;z-index:850;padding:20px;overflow:auto}
+/* Overlays & Cartes */
+.overlay{position:fixed;inset:0;background:radial-gradient(1000px 600px at 50% 0%,#2d271d,#0e0d0b 75%);display:flex;align-items:center;justify-content:center;z-index:850;padding:20px;overflow:auto}
 .overlay.hidden{display:none}
-.card{background:var(--creme);border:1px solid var(--ligne);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;max-width:580px;width:100%}
-.card.auth{text-align:center;border-top:6px solid var(--or);background:linear-gradient(180deg,#FFFDF9 0%,var(--creme) 100%)}
+.card{background:var(--creme);border:1px solid var(--ligne);border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:24px;max-width:580px;width:100%;animation:pop .2s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.card.auth{text-align:center;border-top:5px solid var(--or);background:linear-gradient(180deg,var(--surface) 0%,var(--creme) 100%)}
+.logo-halo{width:116px;height:116px;margin:0 auto;border-radius:50%;padding:4px;background:radial-gradient(circle,rgba(230,202,142,.38),transparent 70%);display:flex;align-items:center;justify-content:center}
 .slogan{color:var(--muted);font-style:italic;margin:4px 0 12px}
 .panel{background:var(--creme);border:1px solid var(--ligne);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
-.panel h3{margin:0 0 10px;color:var(--anthracite);border-left:4px solid var(--or);padding-left:10px}
+.panel h3{margin:0 0 12px;color:var(--texte);border-left:4px solid var(--or);padding-left:10px;font-size:17px}
 
-.badge{display:inline-block;padding:4px 11px;border-radius:999px;background:var(--anthracite);color:var(--beige);font-size:12px;font-weight:600}
-.badge.warn{background:var(--danger)} .badge.ok{background:var(--ok)}
-.badge.or{background:linear-gradient(135deg,var(--or-clair),var(--or));color:var(--noir)}
-.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+/* Badges & Pills */
+.badge{display:inline-block;padding:4px 11px;border-radius:999px;background:var(--anthracite);color:#EDE3D3;font-size:12px;font-weight:600;border:1px solid rgba(184,148,82,.25)}
+.badge.warn{background:var(--danger);color:#fff;border-color:transparent}
+.badge.ok{background:var(--ok);color:#fff;border-color:transparent}
+.badge.or{background:linear-gradient(135deg,var(--or-clair),var(--or));color:#181510;border-color:var(--or-fonce)}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
 .pill.ok{background:#E4F1E7;color:#22543A;border:1px solid #9CC7A8}
 .pill.warn{background:#FBF0DC;color:#6B4E12;border:1px solid #E4C77F}
 .pill.bad{background:#F8E3E0;color:#7C2A22;border:1px solid #D89A92}
 .pill.info{background:#E5EFF7;color:#244B6B;border:1px solid #9FBED8}
+body.theme-nuit .pill.ok{background:rgba(47,125,79,.22);color:#9BE2B5;border-color:rgba(155,226,181,.35)}
+body.theme-nuit .pill.warn{background:rgba(184,148,82,.22);color:#F3D89A;border-color:rgba(243,216,154,.35)}
+body.theme-nuit .pill.bad{background:rgba(163,53,44,.28);color:#F8ABA4;border-color:rgba(248,171,164,.35)}
+body.theme-nuit .pill.info{background:rgba(62,107,143,.28);color:#A8D3F5;border-color:rgba(168,211,245,.35)}
 
-.btn{border:none;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;transition:.16s;display:inline-flex;align-items:center;justify-content:center;gap:5px}
-.btn.or{background:linear-gradient(135deg,var(--or-clair),var(--or) 55%,var(--or-fonce));color:#FFF8EC;border:1px solid var(--or-fonce)}
-.btn.or:hover{filter:brightness(1.07)}
-.btn.dark{background:var(--anthracite);color:var(--beige)}
-.btn.ghost{background:transparent;border:1px solid var(--ligne);color:var(--texte)}
-.btn.ghost:hover{background:#F2EAD9}
+/* Boutons */
+.btn{border:none;border-radius:11px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;transition:.16s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:active{transform:scale(.98)}
+.btn.or{background:linear-gradient(135deg,#F0D79D,var(--or) 55%,var(--or-fonce));color:#1A150C;border:1px solid var(--or-fonce);box-shadow:0 4px 12px rgba(184,148,82,.25)}
+.btn.or:hover{filter:brightness(1.06)}
+.btn.dark{background:#24211D;color:#F3ECE0;border:1px solid #4A4235}
+.btn.dark:hover{border-color:var(--or)}
+.btn.ghost{background:var(--surface);border:1px solid var(--ligne);color:var(--texte)}
+.btn.ghost:hover{background:var(--surface-hover);border-color:var(--or)}
 .btn.danger{background:var(--danger);color:#fff}
-.btn.sm{padding:6px 11px;font-size:12px;border-radius:8px}
-.tbtn{background:#242424;border:1px solid #3a3a3a;color:var(--beige);border-radius:999px;padding:6px 11px;font-size:12px;cursor:pointer;transition:.15s}
-.tbtn:hover{border-color:var(--or)}
-.tbtn.on{background:var(--or);color:var(--noir);border-color:var(--or);font-weight:700}
+.btn.sm{padding:6px 12px;font-size:12px;border-radius:9px}
+.tbtn{background:rgba(255,255,255,.06);border:1px solid rgba(230,202,142,.24);color:#F2EAE0;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:5px}
+.tbtn:hover{border-color:var(--or-clair);background:rgba(184,148,82,.16)}
+.tbtn.on{background:linear-gradient(135deg,var(--or-clair),var(--or));color:#14120E;border-color:var(--or-clair);font-weight:700}
+.tbtn svg,.tab svg,.mob-btn svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
+/* Formulaires */
 .fld{display:flex;flex-direction:column;gap:4px;margin:8px 0}
 .fld label{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
-input,select,textarea{background:#fff;border:1px solid var(--ligne);border-radius:10px;padding:10px 12px;font:inherit;color:var(--texte);width:100%}
+input,select,textarea{background:var(--surface);border:1px solid var(--ligne);border-radius:10px;padding:10px 12px;font:inherit;color:var(--texte);width:100%;transition:border-color .15s,box-shadow .15s}
 input[type="checkbox"]{width:auto;transform:scale(1.15);accent-color:var(--or-fonce)}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or);box-shadow:0 0 0 3px rgba(184,148,82,.18)}
-input[readonly],textarea[readonly]{background:#F7F2E8;color:#4B4236}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or);box-shadow:0 0 0 3px rgba(184,148,82,.2)}
+input[readonly],textarea[readonly]{background:var(--surface-alt);color:var(--muted)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 
-.topbar{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,#161616,var(--noir));color:var(--beige);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:2px solid var(--or)}
-.brand{display:flex;gap:10px;align-items:center}
-.brand img{width:46px;height:46px;object-fit:contain;flex:none;border-radius:8px}
-.brand strong{font-family:Georgia,serif;color:var(--or-clair);letter-spacing:1.5px;font-size:17px}
-.brand small{display:block;color:#cbbfa8;font-size:11px;font-style:italic}
+/* Topbar épurée & Navigation */
+.topbar{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,#1A1815,var(--noir));color:#F3ECE0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;border-bottom:2px solid var(--or);box-shadow:0 4px 18px rgba(0,0,0,.22)}
+.brand{display:flex;gap:11px;align-items:center}
+.brand img{width:42px;height:42px;object-fit:contain;flex:none;border-radius:10px;border:1px solid rgba(230,202,142,.3)}
+.brand strong{font-family:Georgia,serif;color:var(--or-clair);letter-spacing:1.4px;font-size:16.5px}
+.brand small{display:block;color:#CBBFA8;font-size:11px;font-style:italic}
 .top-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--creme);border-bottom:1px solid var(--ligne);scrollbar-width:thin}
-.tab{white-space:nowrap;border:1px solid var(--ligne);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:700;font-size:13px;color:var(--muted);transition:.15s}
+
+.tabs{display:flex;gap:7px;overflow-x:auto;padding:10px 14px;background:var(--creme);border-bottom:1px solid var(--ligne);scrollbar-width:thin}
+.tab{white-space:nowrap;border:1px solid var(--ligne);background:var(--surface);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:700;font-size:12.5px;color:var(--muted);transition:.15s;display:inline-flex;align-items:center;gap:6px}
 .tab:hover{border-color:var(--or);color:var(--texte)}
-.tab.active{background:var(--anthracite);color:var(--or-clair);border-color:var(--anthracite)}
-main{padding:16px;max-width:1200px;margin:0 auto}
+.tab.active{background:linear-gradient(135deg,#2B2721,#161411);color:var(--or-clair);border-color:var(--or-fonce);box-shadow:0 4px 12px rgba(17,17,17,.16)}
+.tab.active svg{stroke:var(--or-clair)}
+
+main{padding:18px 16px 32px;max-width:1220px;margin:0 auto}
 section{display:none}
-section.active{display:block;animation:fade .2s ease}
+section.active{display:block;animation:fade .22s ease}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:14px}
-.kpi{background:linear-gradient(160deg,#fff,var(--creme));border:1px solid var(--ligne);border-radius:12px;padding:12px;position:relative;overflow:hidden}
-.kpi b{display:block;font-size:20px;color:var(--anthracite);font-variant-numeric:tabular-nums}
-.kpi span{font-size:12px;color:var(--muted)}
-.kpi::after{content:"";position:absolute;right:-14px;top:-14px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 30% 30%,var(--or-clair),var(--or));opacity:.18}
-.kpi.alert b{color:var(--danger)} .kpi.ok b{color:var(--ok)}
+/* Carte Héro Financière & KPIs */
+.hero-card{
+  background:radial-gradient(600px 260px at 90% 0%,rgba(230,202,142,.18),transparent 70%),linear-gradient(135deg,#24201B 0%,#141210 100%);
+  color:#F6EFE2; border:1px solid var(--or-fonce); border-radius:18px;
+  padding:20px 22px; margin-bottom:16px; box-shadow:var(--shadow-lg);
+  display:grid; grid-template-columns:1.35fr 1fr; gap:18px; align-items:center;
+}
+.hero-lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:1.1px;color:var(--or-clair);font-weight:700}
+.hero-val{font-family:Georgia,serif;font-size:30px;font-weight:700;color:#FFF8EC;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.hero-sub{font-size:13px;color:#CBBFA8}
+.prog-track{height:9px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden;margin:10px 0 5px;border:1px solid rgba(230,202,142,.22)}
+.prog-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--or),var(--or-clair));border-radius:999px;transition:width .45s ease}
+.hero-side{background:rgba(255,255,255,.04);border:1px solid rgba(230,202,142,.2);border-radius:14px;padding:14px}
+.hero-occ{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.hero-occ b{font-size:24px;color:var(--or-clair);font-variant-numeric:tabular-nums}
 
-.tbl-wrap{overflow:auto;border:1px solid var(--ligne);border-radius:12px;background:#fff;max-height:520px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--ligne);border-left:4px solid var(--or);border-radius:12px;padding:13px 14px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.kpi b{display:block;font-size:19px;color:var(--texte);font-variant-numeric:tabular-nums;margin-bottom:2px}
+.kpi span{font-size:12px;color:var(--muted)}
+.kpi.alert{border-left-color:var(--danger)} .kpi.alert b{color:#C84B40}
+.kpi.ok{border-left-color:var(--ok)} .kpi.ok b{color:var(--ok)}
+
+/* Tableaux */
+.tbl-wrap{overflow:auto;border:1px solid var(--ligne);border-radius:12px;background:var(--surface);max-height:520px}
 table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
-.tbl th{background:var(--anthracite);color:var(--or-clair);text-align:left;padding:9px 10px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;position:sticky;top:0;z-index:2}
-.tbl td{padding:8px 10px;border-top:1px solid #eee5d6;vertical-align:middle}
-.tbl tr:nth-child(even) td{background:#FBF8F3}
-.tbl tr:hover td{background:#F4EBDD}
+.tbl th{background:#211E1A;color:var(--or-clair);text-align:left;padding:10px 11px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;position:sticky;top:0;z-index:2}
+.tbl td{padding:9px 11px;border-top:1px solid var(--ligne);vertical-align:middle}
+.tbl tr:nth-child(even) td{background:var(--surface-alt)}
+.tbl tr:hover td{background:var(--surface-hover)}
 .tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
-.modal{position:fixed;inset:0;background:rgba(10,10,10,.6);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;z-index:900;padding:24px;overflow:auto}
+/* Modales */
+.modal{position:fixed;inset:0;background:rgba(10,9,8,.66);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;z-index:900;padding:20px;overflow:auto}
 .modal.open{display:flex}
-.modal .card{max-width:780px}
-.modal h3{margin-top:0;color:var(--anthracite);border-left:4px solid var(--or);padding-left:10px}
+.modal .card{max-width:780px;border-top:4px solid var(--or)}
+.modal h3{margin-top:0;color:var(--texte);border-left:4px solid var(--or);padding-left:10px}
 
+/* Grille Menu Réglages */
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.menu-tile{background:var(--surface);border:1px solid var(--ligne);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.menu-tile small{color:var(--muted);font-size:11.5px}
+
+/* TOTP Authenticator UI */
 .totp-box{background:#181715;color:#F7E7C4;border:1px solid var(--or-fonce);border-radius:14px;padding:14px;text-align:center;margin:10px 0;position:relative;overflow:hidden}
 .totp-ring-wrap{position:relative;width:104px;height:104px;margin:0 auto 8px}
 .totp-ring-wrap svg{transform:rotate(-90deg);width:104px;height:104px}
@@ -136,27 +186,49 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 .totp-display{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:22px;font-weight:800;letter-spacing:2px;color:#FFF0C7;margin:4px 0;word-break:break-all}
 
 .sig-pad{border:2px dashed var(--or);border-radius:10px;background:#fff;touch-action:none;width:100%;height:120px;display:block;cursor:crosshair}
-.photo-box{width:86px;height:100px;border:1px solid var(--ligne);border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;overflow:hidden;flex:none}
+.photo-box{width:86px;height:100px;border:1px solid var(--ligne);border-radius:8px;background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;overflow:hidden;flex:none}
 .photo-box img{width:100%;height:100%;object-fit:cover}
 .brow{display:grid;grid-template-columns:110px 1fr 165px 62px;gap:8px;margin:6px 0;align-items:center}
 
+/* Alertes */
 .alert{border-radius:10px;padding:10px 12px;font-size:13px;margin:8px 0}
 .alert.warn{background:#FBF0DC;border:1px solid #E4C77F;color:#6B4E12}
 .alert.danger{background:#F8E3E0;border:1px solid #D89A92;color:#7C2A22}
 .alert.ok{background:#E4F1E7;border:1px solid #9CC7A8;color:#22543A}
+body.theme-nuit .alert.warn{background:rgba(184,148,82,.16);border-color:rgba(230,202,142,.35);color:#F2D89B}
+body.theme-nuit .alert.danger{background:rgba(163,53,44,.22);border-color:rgba(248,171,164,.35);color:#F9B4AD}
+body.theme-nuit .alert.ok{background:rgba(47,125,79,.2);border-color:rgba(155,226,181,.35);color:#A8E8BF}
+
+/* Barre de navigation basse mobile */
+.mob-nav{display:none}
 
 .print-only{display:none}
 @media print{
-  .topbar,.tabs,.no-print,.modal,.overlay,main,#klToast{display:none!important}
-  body{background:#fff}
+  .topbar,.tabs,.mob-nav,.no-print,.modal,.overlay,main,#klToast{display:none!important}
+  body,body.theme-nuit{background:#fff!important;color:#111!important}
   .print-only{display:block;padding:10px}
   tr,td,th{page-break-inside:avoid}
 }
-@media (max-width:720px){
-  .grid2,.grid3,.brow{grid-template-columns:1fr}
-  .topbar{flex-direction:column;align-items:stretch}
-  .brand{justify-content:center}
-  .top-actions{justify-content:center}
+@media (max-width:760px){
+  .hero-card{grid-template-columns:1fr;padding:16px}
+  .grid2,.grid3,.brow,.menu-grid{grid-template-columns:1fr}
+  .topbar{padding:10px 12px}
+  .brand small{display:none}
+  main{padding:14px 12px 86px}
+  .mob-nav{
+    position:fixed;left:0;right:0;bottom:0;z-index:70;
+    background:linear-gradient(180deg,#1F1C18,#100F0D);
+    border-top:1.5px solid var(--or-fonce);
+    display:grid;grid-template-columns:repeat(5,1fr);
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));
+    box-shadow:0 -6px 20px rgba(0,0,0,.28);
+  }
+  .mob-btn{
+    background:none;border:none;color:#BFB39D;font:inherit;font-size:10.5px;font-weight:700;
+    display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;cursor:pointer;
+  }
+  .mob-btn.active{color:var(--or-clair)}
+  .mob-btn.active svg{stroke:var(--or-clair)}
 }
 </style>
 </head>
@@ -165,8 +237,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 <!-- ÉCRAN D'ACTIVATION OFFICIELLE -->
 <div id="klActivation" class="overlay">
   <div class="card auth">
-    <div id="klActLogo" style="width:110px;height:110px;margin:0 auto"></div>
-    <h1 style="margin:8px 0 0;color:var(--anthracite)">KOLO LOPANGO</h1>
+    <div class="logo-halo" id="klActLogo"></div>
+    <h1 style="margin:8px 0 0;color:var(--texte)">KOLO LOPANGO</h1>
     <p class="slogan">« Kolo Lopango — chaque loyer compte. »</p>
     <div><span class="badge warn" id="klActState">Non activée</span></div>
     <hr class="hr">
@@ -189,64 +261,99 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
   </div>
 </div>
 
-<!-- BARRE SUPÉRIEURE -->
+<!-- BARRE SUPÉRIEURE ÉPURÉE -->
 <header class="topbar no-print">
   <div class="brand">
     <span id="logoSlot"></span>
     <div><strong>KOLO LOPANGO</strong><small>Chaque loyer compte — RDC</small></div>
   </div>
   <div class="top-actions">
-    <span class="badge warn" id="klLicBadge">Non activée</span>
-    <button type="button" class="tbtn" id="btnInstall" style="display:none" onclick="KL.installApp()">Installer l'application</button>
-    <span class="badge" id="klStorageBadge" style="display:none;font-size:10px">0 Mo</span>
-    <button type="button" class="tbtn" onclick="KL.ouvrirRecherche()">Rechercher</button>
-    <button type="button" class="tbtn" onclick="KL.ouvrirVerifQR()">Contrôle QR</button>
-    <button type="button" class="tbtn" id="btnSons" onclick="KL.sonsToggle()">Sons : ON</button>
-    <button type="button" class="tbtn" onclick="KL.ouvrirLicences()">Licences</button>
-    <button type="button" class="tbtn" onclick="KL.ouvrirParite()"><span id="klPariteLbl">1$ = 2 800 FC</span></button>
-    <button type="button" class="tbtn" id="btnUSD" onclick="KL.usdToggle()">Afficher en USD</button>
+    <button type="button" class="tbtn" onclick="KL.ouvrirRecherche()" title="Recherche globale">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <span>Rechercher</span>
+    </button>
+    <button type="button" class="tbtn" onclick="KL.ouvrirVerifQR()" title="Contrôle QR d'authenticité">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 19h2v2h-2zM14 20h3"/></svg>
+      <span>Contrôle QR</span>
+    </button>
     <button type="button" class="tbtn" id="btnGerant" onclick="KL.ouvrirGerant()">Gérant [PIN]</button>
     <button type="button" class="tbtn" id="btnLockGerant" style="display:none" onclick="KL.lockGerant()">Verrouiller</button>
-    <button type="button" class="tbtn" onclick="KL.reset()">Réinitialiser</button>
+    <button type="button" class="tbtn" onclick="KL.ouvrirMenuOutils()" title="Réglages et outils">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09c-.74.02-1.25.43-1.51 1z"/></svg>
+      <span>Réglages</span>
+    </button>
   </div>
 </header>
 
-<!-- ONGLETS -->
+<!-- ONGLETS AVEC ICÔNES VECTORIELLES FINES -->
 <nav class="tabs no-print" id="klTabs">
-  <button type="button" class="tab active" data-sec="dashboard">Tableau de bord</button>
-  <button type="button" class="tab" data-sec="parcelles">Parcelles &amp; Biens [PIN]</button>
-  <button type="button" class="tab" data-sec="baux">Baux &amp; Locataires [PIN]</button>
-  <button type="button" class="tab" data-sec="loyers">Cahier de loyers</button>
-  <button type="button" class="tab" data-sec="utilities">Eau &amp; Courant</button>
-  <button type="button" class="tab" data-sec="encaissements">Encaissements &amp; Billets</button>
-  <button type="button" class="tab" data-sec="arrieres">Arriérés, Avances &amp; Travaux [PIN]</button>
-  <button type="button" class="tab" data-sec="etatslieux">États des lieux [PIN]</button>
-  <button type="button" class="tab" data-sec="rapports">Rapports &amp; Exports [PIN]</button>
+  <button type="button" class="tab active" data-sec="dashboard">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+    Tableau de bord
+  </button>
+  <button type="button" class="tab" data-sec="parcelles">
+    <svg viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+    Parcelles &amp; Biens [PIN]
+  </button>
+  <button type="button" class="tab" data-sec="baux">
+    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+    Baux &amp; Locataires [PIN]
+  </button>
+  <button type="button" class="tab" data-sec="loyers">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    Cahier de loyers
+  </button>
+  <button type="button" class="tab" data-sec="utilities">
+    <svg viewBox="0 0 24 24"><path d="M12 2.7l5.7 6.7a7 7 0 1 1-11.4 0z"/></svg>
+    Eau &amp; Courant
+  </button>
+  <button type="button" class="tab" data-sec="encaissements">
+    <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+    Encaissements &amp; Billets
+  </button>
+  <button type="button" class="tab" data-sec="arrieres">
+    <svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    Arriérés, Avances &amp; Travaux [PIN]
+  </button>
+  <button type="button" class="tab" data-sec="etatslieux">
+    <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    États des lieux [PIN]
+  </button>
+  <button type="button" class="tab" data-sec="rapports">
+    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    Rapports &amp; Exports [PIN]
+  </button>
 </nav>
 
 <main id="klMain">
 
 <!-- ==================== TABLEAU DE BORD ==================== -->
 <section id="sec-dashboard" class="active">
-  <div class="panel no-print" style="padding:12px 16px;background:linear-gradient(90deg,#FAF7F2,#F4EBDD)">
-    <div class="row" style="justify-content:space-between">
-      <div>
-        <strong style="font-family:Georgia,serif;color:var(--anthracite)">Démarrage rapide — Vous avez déjà des locataires ?</strong>
-        <div class="muted">Enregistrez en 30 secondes un locataire déjà en place (reprise du cahier papier) sans refaire d'acte de reconnaissance.</div>
+  <!-- CARTE HÉRO FINANCIÈRE -->
+  <div class="hero-card">
+    <div>
+      <div class="hero-lbl">Encaissé du mois en cours</div>
+      <div class="hero-val" id="kpiMoisFC">0 FC</div>
+      <div class="hero-sub"><span id="kpiMoisUSD">≈ 0 $</span> • taux du jour</div>
+      <div class="prog-track"><div class="prog-fill" id="heroProgBar"></div></div>
+      <div class="hero-sub" id="heroProgMeta">Collecte : 0 % des loyers actifs</div>
+    </div>
+    <div class="hero-side">
+      <div class="hero-occ">
+        <span class="hero-lbl">Occupation du parc</span>
+        <b id="kpiOccup">0%</b>
       </div>
-      <div class="row">
-        <button type="button" class="btn or sm" onclick="KL.ouvrirRepriseRapide()">+ Reprise rapide (locataire déjà en place)</button>
-        <button type="button" class="btn dark sm" onclick="KL.aller('encaissements')">Encaisser un loyer</button>
+      <div class="row no-print">
+        <button type="button" class="btn or sm" style="flex:1" onclick="KL.aller('encaissements')">+ Encaisser un loyer</button>
+        <button type="button" class="btn dark sm" style="flex:1" onclick="KL.ouvrirRepriseRapide()">+ Reprise rapide</button>
       </div>
     </div>
   </div>
 
+  <!-- COMPTEURS SECONDAIRES -->
   <div class="kpis">
-    <div class="kpi"><b id="kpiMoisFC">0 FC</b><span>Encaissé ce mois (tous biens)</span></div>
-    <div class="kpi"><b id="kpiMoisUSD">≈ 0 $</b><span>Indicatif USD — taux du jour</span></div>
-    <div class="kpi ok"><b id="kpiOccup">0%</b><span>Occupation du parc (loués / totaux)</span></div>
     <div class="kpi alert"><b id="kpiArrieres">0 FC</b><span>Arriérés cumulés (toutes années)</span></div>
-    <div class="kpi"><b id="kpiAvances">0 FC</b><span>Avances locataires (crédit locataire)</span></div>
+    <div class="kpi ok"><b id="kpiAvances">0 FC</b><span>Avances locataires (crédit locataire)</span></div>
     <div class="kpi"><b id="kpiGarantie">0 FC</b><span>Garantie locative due (dette bailleur)</span></div>
     <div class="kpi alert"><b id="kpiUtil">0 FC</b><span>Eau &amp; courant non validés (REGIDESO / SNEL)</span></div>
     <div class="kpi"><b id="kpiTravaux">0 FC</b><span>Travaux locataire restant à déduire</span></div>
@@ -296,7 +403,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 </section>
 <!-- ====== @@COLLER_LA_PARTIE_2_ICI@@ ====== -->
 <!-- ============================================================
-     KOLO LOPANGO V2.7 PRO — PARTIE 2/4
+     KOLO LOPANGO V2.8 LUXE — PARTIE 2/4
      ============================================================ -->
 
 <!-- ==================== PARCELLES & BIENS [PIN] ==================== -->
@@ -571,7 +678,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
     <h3>Règles de gestion</h3>
     <div class="alert warn">Un <b>état des lieux d'entrée</b> est recommandé pour chaque nouveau locataire dès la signature du bail.</div>
     <div class="alert warn">L'<b>état des lieux de sortie</b> permet d'établir les <b>retenues sur garantie</b> (frais de remise en état, dégradations) et d'arrêter le solde à restituer.</div>
-    <div class="alert ok">Les photographies sont archivées dans la base locale haute capacité de votre appareil (IndexedDB). L'indicateur en haut à droite affiche l'espace de stockage utilisé.</div>
+    <div class="alert ok">Les photographies sont archivées dans la base locale haute capacité de votre appareil (IndexedDB). Consultez l'espace occupé dans « Réglages ».</div>
   </div>
 </section>
 
@@ -657,8 +764,48 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 </section>
 </main>
 <!-- ============================================================
-     KOLO LOPANGO V2.7 PRO — PARTIE 3/4 (MODALES)
+     KOLO LOPANGO V2.8 LUXE — PARTIE 3/4 (MODALES & NAV MOBILE)
      ============================================================ -->
+
+<!-- ==================== MODALE MENU RÉGLAGES / OUTILS ==================== -->
+<div class="modal" id="modMenuOutils" role="dialog" aria-modal="true"><div class="card">
+  <h3>Réglages &amp; Outils de l'application</h3>
+  <div class="menu-grid">
+    <div class="menu-tile">
+      <span class="muted">Statut de la licence</span>
+      <span class="badge warn" id="klLicBadge">Non activée</span>
+      <button type="button" class="btn ghost sm" onclick="KL.fermer('modMenuOutils');KL.ouvrirLicences()">Gérer les licences / Master</button>
+    </div>
+    <div class="menu-tile">
+      <span class="muted">Devise &amp; Parité du jour</span>
+      <strong id="klPariteLbl" style="font-size:15px">1$ = 2 800 FC</strong>
+      <div class="row">
+        <button type="button" class="btn ghost sm" onclick="KL.fermer('modMenuOutils');KL.ouvrirParite()">Modifier le taux</button>
+        <button type="button" class="btn ghost sm" id="btnUSD" onclick="KL.usdToggle()">Afficher en USD</button>
+      </div>
+    </div>
+    <div class="menu-tile">
+      <span class="muted">Apparence visuelle</span>
+      <button type="button" class="btn or sm" id="btnTheme" onclick="KL.themeToggle()">Thème : Clair</button>
+      <small>Basculez en « Nuit Dorée » pour un rendu noir mat &amp; or.</small>
+    </div>
+    <div class="menu-tile">
+      <span class="muted">Retours sonores &amp; Stockage</span>
+      <div class="row">
+        <button type="button" class="btn ghost sm" id="btnSons" onclick="KL.sonsToggle()">Sons : ON</button>
+        <span class="badge" id="klStorageBadge" style="display:none">0 Mo</span>
+      </div>
+      <small>Espace utilisé dans la mémoire locale sécurisée.</small>
+    </div>
+  </div>
+  <div class="row" style="justify-content:space-between;margin-top:12px">
+    <div class="row">
+      <button type="button" class="btn or sm" id="btnInstall" style="display:none" onclick="KL.installApp()">Installer l'application</button>
+      <button type="button" class="btn danger sm" onclick="KL.fermer('modMenuOutils');KL.reset()">Réinitialiser (Purge)</button>
+    </div>
+    <button type="button" class="btn ghost sm" onclick="KL.fermer('modMenuOutils')">Fermer</button>
+  </div>
+</div></div>
 
 <!-- ==================== MODALES SÉCURITÉ & SYSTÈME ==================== -->
 <div class="modal" id="modMaster" role="dialog" aria-modal="true"><div class="card">
@@ -854,7 +1001,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
     <label>Parcelle *</label>
     <select id="repParcelleSel" onchange="KL.onRepParcelleChange()"></select>
   </div>
-  <div id="repNewParcBox" class="panel" style="padding:12px;margin:6px 0;background:#fff">
+  <div id="repNewParcBox" class="panel" style="padding:12px;margin:6px 0">
     <div class="grid2">
       <div class="fld"><label>Avenue *</label><input id="repAvenue" placeholder="Ex. Kiyedi"></div>
       <div class="fld"><label>N° *</label><input id="repNumero" placeholder="Ex. 02"></div>
@@ -1061,7 +1208,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
 
 <div class="modal" id="modQuittance" role="dialog" aria-modal="true"><div class="card">
   <h3>Quittance de loyer</h3>
-  <div id="quittanceContent" style="border:1px solid var(--ligne);border-radius:10px;background:#fff;padding:16px"></div>
+  <div id="quittanceContent" style="border:1px solid var(--ligne);border-radius:10px;background:#fff;color:#202020;padding:16px"></div>
   <div class="row" style="margin-top:10px">
     <button type="button" class="btn or sm" onclick="KL.pdfQuittance()">Télécharger en PDF</button>
     <button type="button" class="btn ghost sm" onclick="KL.verifQRQuittance()">Contrôler l'authenticité (QR)</button>
@@ -1085,7 +1232,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
       </div>
       <div class="fld"><label>Date</label><input id="klELDate" type="date"></div>
     </div>
-    <h4 style="border-left:4px solid var(--or);padding-left:10px;color:var(--anthracite)">Pièces</h4>
+    <h4 style="border-left:4px solid var(--or);padding-left:10px">Pièces</h4>
     <div id="klELPieces"></div>
     <div class="row no-print" style="margin:8px 0 12px">
       <button type="button" class="btn ghost sm" onclick="KL.addPiece()">+ Ajouter une pièce</button>
@@ -1212,7 +1359,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
       <span class="muted" id="klSearchCount"></span>
     </div>
 
-    <div id="klSearchAdv" class="panel" style="display:none;padding:12px;margin:8px 0;background:#fff">
+    <div id="klSearchAdv" class="panel" style="display:none;padding:12px;margin:8px 0">
       <div class="grid3">
         <div class="fld"><label>Mois</label><select id="klFltMois" onchange="KL.renderSearch()"></select></div>
         <div class="fld"><label>Année</label><select id="klFltAnnee" onchange="KL.renderSearch()"></select></div>
@@ -1268,11 +1415,35 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
   </div>
 </div>
 
+<!-- BARRE BASSE MOBILE -->
+<nav class="mob-nav no-print" id="klMobNav">
+  <button type="button" class="mob-btn active" data-sec="dashboard" onclick="KL.aller('dashboard')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+    <span>Accueil</span>
+  </button>
+  <button type="button" class="mob-btn" data-sec="loyers" onclick="KL.aller('loyers')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span>Loyers</span>
+  </button>
+  <button type="button" class="mob-btn" data-sec="encaissements" onclick="KL.aller('encaissements')">
+    <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>
+    <span>Encaisser</span>
+  </button>
+  <button type="button" class="mob-btn" data-sec="baux" onclick="KL.aller('baux')">
+    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    <span>Baux</span>
+  </button>
+  <button type="button" class="mob-btn" onclick="KL.ouvrirMenuOutils()">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09c-.74.02-1.25.43-1.51 1z"/></svg>
+    <span>Réglages</span>
+  </button>
+</nav>
+
 <div id="klPrintArea" class="print-only"></div>
-<div id="klToast" class="alert ok" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1200;display:none;max-width:90%;box-shadow:var(--shadow)"></div>
+<div id="klToast" class="alert ok" style="position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:1200;display:none;max-width:90%;box-shadow:var(--shadow-lg)"></div>
 <!-- ====== @@COLLER_LA_PARTIE_4_ICI@@ ====== -->
 <!-- ============================================================
-     KOLO LOPANGO V2.7 PRO — PARTIE 4/4 (MOTEUR JS)
+     KOLO LOPANGO V2.8 LUXE — PARTIE 4/4 (MOTEUR JS)
      ============================================================ -->
 <script>
 (()=>{
@@ -1483,7 +1654,7 @@ function defaultState(){
     usedTokens:[], master:false,
     masterCfg:{codeHash:sha256Hex('KL-MASTER-243'),q:'Quel est le nom de votre mère ?',aHash:sha256Hex('dika'),totpSecret:'KLOPANGO-AUTH-2026-SECRET'},
     gerant:{pinHash:'',q:'',aHash:'',rec:'',session:0},
-    parite:CONFIG.defaultParite,affUSD:false,sons:true,
+    parite:CONFIG.defaultParite,affUSD:false,sons:true,theme:'clair',
     bailleur:{nom:'',postnom:'',prenoms:'',etatCivil:'Célibataire',province:'',adresse:'',commune:'',telephone:'',photo:''},
     proprioWhatsapp:'',
     relanceTemplates:Object.assign({},DEFAULT_REL_TEMPLATES),
@@ -1503,6 +1674,7 @@ function normalizeState(raw){
   s.gerant=Object.assign(def.gerant,s.gerant||{});
   s.bailleur=Object.assign(def.bailleur,s.bailleur||{});
   s.relanceTemplates=Object.assign({},DEFAULT_REL_TEMPLATES,s.relanceTemplates||{});
+  if(s.theme!=='nuit')s.theme='clair';
   ['parcelles','biens','baux','paiements','utilities','billets','arrieres','travaux','etatsLieux','relances','journal','usedTokens'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[];});
   return s;
 }
@@ -1531,6 +1703,20 @@ const parcOf=bi=>idxParcelles.get((bi||{}).parcelleId)||{};
 const locNom=b=>b&&b.locataire?((b.locataire.nom||'')+' '+(b.locataire.postnom||'')).trim():'?';
 const bailLbl=b=>locNom(b)+' — '+(bienOf(b).label||'?');
 const actifs=()=>S.baux.filter(b=>b.statut==='actif');
+
+/* ================= THÈME & MENU RÉGLAGES ================= */
+function applyTheme(){
+  const isNuit=(S.theme==='nuit');
+  document.body.classList.toggle('theme-nuit',isNuit);
+  const b=$('btnTheme');
+  if(b){b.textContent='Thème : '+(isNuit?'Nuit Dorée':'Clair');b.classList.toggle('on',isNuit);}
+}
+function themeToggle(){
+  S.theme=(S.theme==='nuit')?'clair':'nuit';
+  save();applyTheme();beep();
+  toast('Thème « '+(S.theme==='nuit'?'Nuit Dorée':'Clair')+' » activé.');
+}
+function ouvrirMenuOutils(){checkStorage();ouvrir('modMenuOutils');}
 
 /* ================= AUDIO / TOAST ================= */
 function beep(f=880){
@@ -1837,8 +2023,8 @@ function reset(){
 }
 function resetConfirmer(){
   if(!verifySecret($('klResetPin').value,S.gerant.pinHash))return toast('Code PIN incorrect.','danger');
-  const lic=S.lic,ut=S.usedTokens,mc=S.masterCfg,parite=S.parite,affUSD=S.affUSD,sons=S.sons,rt=S.relanceTemplates;
-  S=defaultState();S.lic=lic;S.usedTokens=ut;S.masterCfg=mc;S.parite=parite;S.affUSD=affUSD;S.sons=sons;S.relanceTemplates=rt;
+  const lic=S.lic,ut=S.usedTokens,mc=S.masterCfg,parite=S.parite,affUSD=S.affUSD,sons=S.sons,rt=S.relanceTemplates,th=S.theme;
+  S=defaultState();S.lic=lic;S.usedTokens=ut;S.masterCfg=mc;S.parite=parite;S.affUSD=affUSD;S.sons=sons;S.relanceTemplates=rt;S.theme=th;
   curParcelle=null;save();fermer('modReset');
   toast('Réinitialisation effectuée.');gerantCfgShow(true);renderAll();checkStorage();
 }
@@ -1857,6 +2043,7 @@ function aller(sec){
   document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
   $('sec-'+sec).classList.add('active');
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.sec===sec));
+  document.querySelectorAll('.mob-btn').forEach(b=>b.classList.toggle('active',b.dataset.sec===sec));
   renderTab(sec);
 }
 $('klTabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t)aller(t.dataset.sec);});
@@ -2122,19 +2309,19 @@ function quittance(id){
   const sL=safeImgSrc(p.sigLoc),sB=safeImgSrc(p.sigBail);
   const payload=qrPayload(p),qrSvg=QR.svg(payload,3);
   $('quittanceContent').innerHTML=`<div style="font-family:Georgia,serif;color:#202020">
-    <h3 style="margin:0;text-align:center">QUITTANCE DE LOYER N° ${esc(qNum)}</h3>
-    <p style="text-align:center;margin:2px 0 10px" class="muted">Kolo Lopango — ${esc(pa.avenue||'')} N° ${esc(pa.numero||'')}</p>
+    <h3 style="margin:0;text-align:center;color:#202020;border:none;padding:0">QUITTANCE DE LOYER N° ${esc(qNum)}</h3>
+    <p style="text-align:center;margin:2px 0 10px;color:#6D6252;font-size:12px">Kolo Lopango — ${esc(pa.avenue||'')} N° ${esc(pa.numero||'')}</p>
     <p>Reçu de <b>${esc(locNom(b))}</b> (${esc(bi.label||'')}) la somme de <b>${dispFC(p.montantFC)}</b> (${fmt(p.montant)} ${esc(p.devise)}) pour <b>${moisLbl(p.mois)} ${p.annee}</b>.</p>
-    ${p.billets&&p.billets.length?'<p class="muted">Coupures : '+p.billets.map(x=>esc(x.coupure)+' n°'+esc(x.serie||'—')).join(' • ')+'</p>':''}
-    <p class="muted">Nature : ${esc(p.type)} • Date : ${esc(p.date)}</p>
-    ${p.signedAt?`<p class="muted" style="font-size:11px">Signatures horodatées : ${esc(p.signedAt)}</p>`:''}
+    ${p.billets&&p.billets.length?'<p style="color:#6D6252;font-size:12px">Coupures : '+p.billets.map(x=>esc(x.coupure)+' n°'+esc(x.serie||'—')).join(' • ')+'</p>':''}
+    <p style="color:#6D6252;font-size:12px">Nature : ${esc(p.type)} • Date : ${esc(p.date)}</p>
+    ${p.signedAt?`<p style="color:#6D6252;font-size:11px">Signatures horodatées : ${esc(p.signedAt)}</p>`:''}
     <table style="width:100%;margin-top:14px"><tr>
       <td style="text-align:center;width:50%;vertical-align:bottom">${sL?`<img src="${sL}" style="width:100%;max-width:200px;height:58px;object-fit:contain;display:block;margin:0 auto">`:'<div style="height:58px"></div>'}________<br><b>Le Locataire</b></td>
       <td style="text-align:center;width:50%;vertical-align:bottom">${sB?`<img src="${sB}" style="width:100%;max-width:200px;height:58px;object-fit:contain;display:block;margin:0 auto">`:'<div style="height:58px"></div>'}________<br><b>Le Bailleur</b></td>
     </tr></table>
-    <div style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;border-top:1px dashed var(--ligne);padding-top:10px">
+    <div style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;border-top:1px dashed #DCCFB8;padding-top:10px">
       <div style="width:110px;flex:none">${qrSvg}</div>
-      <div class="muted" style="font-size:11px"><b>Code QR d'authenticité</b><br>Empreinte : ${esc(receiptFingerprint(p))}<br>Référence : <code style="font-size:10px;word-break:break-all">${esc(payload)}</code></div>
+      <div style="color:#6D6252;font-size:11px"><b>Code QR d'authenticité</b><br>Empreinte : ${esc(receiptFingerprint(p))}<br>Référence : <code style="font-size:10px;word-break:break-all">${esc(payload)}</code></div>
     </div>
   </div>`;
   ouvrir('modQuittance');
@@ -3057,6 +3244,14 @@ function renderKPIs(){
   const now=new Date(),m=now.getMonth()+1,y=now.getFullYear();
   const pMois=S.paiements.filter(p=>p.mois===m&&p.annee===y).reduce((s,p)=>s+p.montantFC,0);
   $('kpiMoisFC').textContent=dispFC(pMois);$('kpiMoisUSD').textContent='≈ '+(pMois/S.parite).toFixed(2)+' $';
+  const expectedFC=actifs().reduce((s,b)=>s+toFC(b.loyer,b.devise),0);
+  const paidLoyerMap=new Map();
+  S.paiements.filter(p=>p.mois===m&&p.annee===y&&p.type==='loyer').forEach(p=>paidLoyerMap.set(p.bailId,(paidLoyerMap.get(p.bailId)||0)+p.montantFC));
+  let settledFC=0;
+  actifs().forEach(b=>{const got=paidLoyerMap.get(b.id)||0;if(got>0)settledFC+=got;else if(isPapierPaye(b,m,y))settledFC+=toFC(b.loyer,b.devise);});
+  const pct=expectedFC>0?Math.min(100,Math.round((settledFC/expectedFC)*100)):0;
+  if($('heroProgBar'))$('heroProgBar').style.width=pct+'%';
+  if($('heroProgMeta'))$('heroProgMeta').textContent=expectedFC?(`Collecte : ${pct} % sur ${dispFC(expectedFC)} attendus (${actifs().length} bail/baux actifs)`):'Aucun bail actif ce mois-ci';
   const totalBiens=S.biens.length,occB=totalBiens?Math.round((actifs().length/totalBiens)*100):0;
   $('kpiOccup').textContent=occB+'%';
   const arr=S.arrieres.filter(a=>a.type==='arriere').reduce((s,a)=>s+(a.reste!=null?a.reste:a.montant),0);
@@ -3121,7 +3316,7 @@ function renderTab(sec){
   else if(sec==='rapports'){calcAlertes();}
 }
 function renderAll(){
-  rebuildIndexes();syncActivationUI();syncGerantUI();updateRelBadges();
+  rebuildIndexes();applyTheme();syncActivationUI();syncGerantUI();updateRelBadges();
   $('klPariteLbl').textContent='1$ = '+fmt(S.parite)+' FC';
   $('btnUSD').classList.toggle('on',S.affUSD);
   $('btnSons').classList.toggle('on',S.sons);$('btnSons').textContent='Sons : '+(S.sons?'ON':'OFF');
@@ -3152,7 +3347,7 @@ async function init(){
   await loadAsync();
   const logo='<img src="./logo.png" alt="Logo" onerror="this.onerror=null;this.src=\''+KL_LOGO_BASE64+'\'">';
   $('logoSlot').innerHTML=logo;
-  $('klActLogo').innerHTML='<img src="./logo.png" style="width:110px;height:110px;object-fit:contain" alt="Logo" onerror="this.onerror=null;this.src=\''+KL_LOGO_BASE64+'\'">';
+  $('klActLogo').innerHTML='<img src="./logo.png" style="width:104px;height:104px;object-fit:contain;border-radius:50%" alt="Logo" onerror="this.onerror=null;this.src=\''+KL_LOGO_BASE64+'\'">';
   const now=new Date(),curM=now.getMonth()+1,curY=now.getFullYear();
   ['loyAnnee','utilAnnee','encaAnnee','klUtilAnnee','klArrAnnee'].forEach(id=>{if($(id)&&!$(id).value)$(id).value=curY;});
   const mSel=$('encaMois'),uSel=$('klUtilMois');
@@ -3168,7 +3363,7 @@ window.KL={
   init,
   activer,ouvrirMaster,fermerMaster,masterValider,masterQShow,masterQValider,
   ouvrirLicences,genLicence,majTotpLive,copier,licWhatsapp,licActiverIci,saveMasterCfg,whatsEditeur,
-  sonsToggle,usdToggle,ouvrirParite,majPariteEq,pariteAppliquer,
+  sonsToggle,usdToggle,themeToggle,ouvrirMenuOutils,ouvrirParite,majPariteEq,pariteAppliquer,
   ouvrirGerant,lockGerant,gerantOuvrir,gerantCfgShow,gerantSave,genRecKey,recAck,gerantUnlock,reset,resetConfirmer,
   aller,saveBailleur,nouvelleParcelle,editParcelle,saveParcelle,delParcelle,voirBiens,nouveauBien,editBien,saveBien,delBien,
   ouvrirRepriseRapide,onRepParcelleChange,onRepSoldeChange,saveRepriseRapide,onBailOrigineChange,
