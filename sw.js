@@ -1,4 +1,4 @@
-const CACHE = 'kolo-v2.5';
+const CACHE = 'kolo-v2.7';
 const HTML = './index.html';
 const ASSETS = [
   './',
